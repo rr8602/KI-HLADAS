@@ -153,8 +153,7 @@ namespace KI_HLADAS
 		public void Create()
 		{
 			gLog.SetName("PGM");
-
-			PLCRead.Create("192.168.10.119");
+			//PLCRead.Create("192.168.10.119");
 
         }
 

@@ -1,4 +1,6 @@
-﻿using System;
+﻿
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -8,12 +10,13 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+
+
 namespace KI_HLADAS
 {
 	public partial class Frm_ConfigSetting : Form
 	{
         GlobalClass _GV = GlobalClass.Instance;
-
         public Frm_ConfigSetting()
 		{
 			InitializeComponent();
@@ -22,12 +25,10 @@ namespace KI_HLADAS
         {
             LoadSetting();
         }
-
         private void LoadSetting()
         {
             List<DB_DATA> rows = new List<DB_DATA>();
             rows = _GV.DBController.GetSettingData();
-
             if(rows == null || rows.Count < 1)
             {
                 return;
@@ -35,7 +36,6 @@ namespace KI_HLADAS
             DB_DATA dbData = rows[0];
             editCam1IP.Text = dbData.Get("CAM1_IP");
             editCam2IP.Text = dbData.Get("CAM2_IP");
-
         }
         private void BTN_CAM_SAVE_Click(object sender, EventArgs e)
         {
@@ -46,11 +46,7 @@ namespace KI_HLADAS
             data.Set("CAM2_IP", editCam2IP.Text);
             data.Set("CREATE_DATE", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             data.Set("IS_USE", "Y");
-
             _GV.DBController.InsertSetting(data);
-
         }
-
-
     }
 }
