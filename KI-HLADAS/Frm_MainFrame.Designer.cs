@@ -42,6 +42,7 @@
             this.BTN_IO = new KI_HLADAS.CButton();
             this.BTN_CONFIG = new KI_HLADAS.CButton();
             this.BTN_MAIN = new KI_HLADAS.CButton();
+            this.BTN_HLT = new KI_HLADAS.CButton();
             this.BTN_NOTICE_SHOW = new System.Windows.Forms.Button();
             this.BTN_NOTICE_HIDE = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -201,7 +202,30 @@
             this.BTN_CALIBRATION.Text = "Calibration";
             this.BTN_CALIBRATION.UseVisualStyleBackColor = false;
             this.BTN_CALIBRATION.Click += new System.EventHandler(this.BTN_CALIBRATION_Click);
-            // 
+            //
+            // BTN_HLT
+            //
+            this.BTN_HLT.BackColor = System.Drawing.Color.LightGray;
+            this.BTN_HLT.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_HLT.BorderSize = ((uint)(1u));
+            this.BTN_HLT.BottomLineColor = System.Drawing.Color.DarkSlateGray;
+            this.BTN_HLT.BottomLineSize = ((uint)(0u));
+            this.BTN_HLT.DisabledBackColor = System.Drawing.Color.DarkGray;
+            this.BTN_HLT.DisabledForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_HLT.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BTN_HLT.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_HLT.ForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.Location = new System.Drawing.Point(14, 619);
+            this.BTN_HLT.Name = "BTN_HLT";
+            this.BTN_HLT.NormalBackColor = System.Drawing.Color.LightGray;
+            this.BTN_HLT.NormalForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.Size = new System.Drawing.Size(102, 91);
+            this.BTN_HLT.TabIndex = 567;
+            this.BTN_HLT.Text = "HLT";
+            this.BTN_HLT.UseVisualStyleBackColor = false;
+            this.BTN_HLT.Click += new System.EventHandler(this.BTN_HLT_Click);
+            //
             // BTN_IO
             // 
             this.BTN_IO.BackColor = System.Drawing.Color.LightGray;
@@ -305,6 +329,7 @@
             this.Controls.Add(this.BTN_PLC);
             this.Controls.Add(this.pictureBox2);
             this.Controls.Add(this.label1);
+            this.Controls.Add(this.BTN_HLT);
             this.Controls.Add(this.BTN_CALIBRATION);
             this.Controls.Add(this.BTN_IO);
             this.Controls.Add(this.BTN_CONFIG);
@@ -335,6 +360,7 @@
 		private CButton BTN_CONFIG;
 		private CButton BTN_IO;
 		private CButton BTN_CALIBRATION;
+		private CButton BTN_HLT;
 		private System.Windows.Forms.PictureBox pictureBox2;
 		private System.Windows.Forms.Label label1;
 		private RoundLabel BTN_PLC;

@@ -84,9 +84,14 @@ namespace KI_HLADAS
 	}
     public struct HLT_MSG
     {
-        public String Command;
+        public String Command;    // "Position", "Status", "Judgment", "BeamType"
         public String XPos;
         public String YPos;
+        public String Status;     // "OK", "NG"
+        public String BeamType;   // "High", "Low"
+        public String Candela;    // 광도값
+        public String HAngle;     // 수평 각도
+        public String VAngle;     // 수직 각도
     }
 
 

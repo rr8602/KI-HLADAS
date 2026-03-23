@@ -14,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Linq;
+using KI_HLADAS.HLT;
 
 namespace KI_HLADAS
 {
@@ -125,8 +126,10 @@ namespace KI_HLADAS
 		public FileLog gLog = new FileLog();
 
 		public PLCRead	PLCRead = new PLCRead();
-		
+
 		public DBController DBController = new DBController();
+
+		public HLTController HLTController = new HLTController();
 
 
 		bool _bTestThreadRun = false;
@@ -155,11 +158,18 @@ namespace KI_HLADAS
 			gLog.SetName("PGM");
 			//PLCRead.Create("192.168.10.119");
 
+			// HLT 초기화 (캘리브레이션, 모델파라미터, 판정기준 로드)
+			HLTController.Initialize();
         }
 
 
 		public void ReleaseAll()
 		{
+			if (HLTController != null)
+			{
+				HLTController.Dispose();
+				HLTController = null;
+			}
 		}
 
 	}

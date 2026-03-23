@@ -3,6 +3,14 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# 빌드 결과물 (exe, dll, xml 문서)
+*.exe
+*.dll
+*.xml
+
+# 빌드 출력 폴더
+Execute/
+
 # User-specific files
 *.rsuser
 *.suo

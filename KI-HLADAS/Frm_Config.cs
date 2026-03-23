@@ -14,6 +14,7 @@ namespace KI_HLADAS
 	{
 		Frm_ConfigModel modelDlg = null;
 		Frm_ConfigSetting settingDlg = null;
+		Frm_ConfigHLT hltConfigDlg = null;
 
 		public Frm_Config()
 		{
@@ -34,26 +35,40 @@ namespace KI_HLADAS
 			CreateDlgs();
 			settingDlg.Show();
 			modelDlg.Hide();
+			hltConfigDlg.Hide();
 			BTN_MODEL.SetCheck(false);
 			BTN_SETTING.SetCheck(true);
+			BTN_HLT.SetCheck(false);
 		}
 
 		private void BTN_SETTING_Click(object sender, EventArgs e)
 		{
-			BTN_MODEL.SetCheck(false);
 			BTN_SETTING.SetCheck(true);
-
+			BTN_MODEL.SetCheck(false);
+			BTN_HLT.SetCheck(false);
 			if (settingDlg != null) settingDlg.Show();
 			if (modelDlg != null) modelDlg.Hide();
+			if (hltConfigDlg != null) hltConfigDlg.Hide();
 		}
 
 		private void BTN_MODEL_Click(object sender, EventArgs e)
 		{
-			BTN_MODEL.SetCheck(true);
 			BTN_SETTING.SetCheck(false);
-
+			BTN_MODEL.SetCheck(true);
+			BTN_HLT.SetCheck(false);
 			if (settingDlg != null) settingDlg.Hide();
 			if (modelDlg != null) modelDlg.Show();
+			if (hltConfigDlg != null) hltConfigDlg.Hide();
+		}
+
+		private void BTN_HLT_Click(object sender, EventArgs e)
+		{
+			BTN_SETTING.SetCheck(false);
+			BTN_MODEL.SetCheck(false);
+			BTN_HLT.SetCheck(true);
+			if (settingDlg != null) settingDlg.Hide();
+			if (modelDlg != null) modelDlg.Hide();
+			if (hltConfigDlg != null) hltConfigDlg.Show();
 		}
 		private void CreateDlgs()
 		{
@@ -74,6 +89,13 @@ namespace KI_HLADAS
 			modelDlg.Width = Constants.SubViewWidth - nWidth;
 			modelDlg.Height = Constants.SubViewHeight - 65;
 
+			hltConfigDlg = new Frm_ConfigHLT();
+			hltConfigDlg.TopLevel = false;
+			this.Controls.Add(hltConfigDlg);
+			hltConfigDlg.StartPosition = FormStartPosition.Manual;
+			hltConfigDlg.Location = new Point(10, 50);
+			hltConfigDlg.Width = Constants.SubViewWidth - nWidth;
+			hltConfigDlg.Height = Constants.SubViewHeight - 65;
 		}
 
 		private void Frm_Config_FormClosing(object sender, FormClosingEventArgs e)
@@ -90,7 +112,12 @@ namespace KI_HLADAS
 				modelDlg.Close();
 				modelDlg.Dispose();
 				modelDlg = null;
-
+			}
+			if (hltConfigDlg != null)
+			{
+				hltConfigDlg.Close();
+				hltConfigDlg.Dispose();
+				hltConfigDlg = null;
 			}
 		}
 	}
