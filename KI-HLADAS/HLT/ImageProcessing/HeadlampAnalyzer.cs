@@ -8,9 +8,6 @@ using KI_HLADAS.HLT.Models;
 
 namespace KI_HLADAS.HLT.ImageProcessing
 {
-    /// <summary>
-    /// 빔 타입
-    /// </summary>
     public enum BeamType
     {
         LowBeam = 0,
@@ -536,22 +533,18 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 return result;
             }
 
-            // Determine algorithm to use
             CutoffAlgorithm useAlgorithm = algorithm.HasValue ? algorithm.Value :
                 (_currentModelParameter != null ? _currentModelParameter.CutoffAlgorithmType : CutoffAlgorithm.Edge);
 
-            // Find hot point
             var (hotPoint, hotPointValue) = FindHotPoint();
             result.HotPoint = ApplyHotPointFilter(hotPoint);
             result.HotPointValue = hotPointValue;
 
-            // Find cutoff lines
             var cutoffLines = FindCutoffLines();
             result.CutoffLines = cutoffLines;
 
             if (cutoffLines.Count >= 2)
             {
-                // Find cross point
                 var crossPoint = FindCrossPoint(cutoffLines[0], cutoffLines[1]);
                 if (crossPoint.X != 0 || crossPoint.Y != 0)
                 {
@@ -559,7 +552,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 }
             }
 
-            // Apply algorithm-specific logic
             switch (useAlgorithm)
             {
                 case CutoffAlgorithm.None:
@@ -578,7 +570,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             result.UsedAlgorithm = useAlgorithm;
 
-            // Handle previous value logic
             if (_currentModelParameter != null && _currentModelParameter.UsePreviousValue)
             {
                 result = HandlePreviousValue(result);
@@ -598,12 +589,11 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 return result;
             }
 
-            // Find hot point for high beam
             var (hotPoint, hotPointValue) = FindHotPoint();
             result.HotPoint = ApplyHotPointFilter(hotPoint);
             result.HotPointValue = hotPointValue;
 
-            // For high beam, measurement point is typically the hot point
+            // High beam: 측정점 = Hot Point
             result.MeasurementPoint = new Point2f(result.HotPoint.X, result.HotPoint.Y);
             result.IsValid = hotPointValue > 0;
             result.UsedAlgorithm = CutoffAlgorithm.None;
@@ -613,7 +603,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private AnalysisResult CalculateAlgoNone(AnalysisResult result, LampPosition lampPosition)
         {
-            // Hot Point + Fixed Offset method
             int offsetX = GetOffsetX(lampPosition);
             int offsetY = GetOffsetY(lampPosition);
 
@@ -629,7 +618,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private AnalysisResult CalculateAlgoEdge(AnalysisResult result, LampPosition lampPosition)
         {
-            // Edge-based algorithm using cutoff lines
             if (result.CutoffLines.Count >= 2)
             {
                 if (result.CrossPoints.Count > 0)
@@ -646,7 +634,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
             else
             {
-                // Fall back to fixed offset if lines not found
                 result = CalculateAlgoNone(result, lampPosition);
             }
 
@@ -655,7 +642,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private AnalysisResult CalculateAlgoFog(AnalysisResult result, LampPosition lampPosition)
         {
-            // Fog light algorithm - Y value of hot point X on first line
             if (result.CutoffLines.Count > 0)
             {
                 var line = result.CutoffLines[0];
@@ -676,7 +662,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private AnalysisResult CalculateAlgoCombined(AnalysisResult result, LampPosition lampPosition)
         {
-            // Combined algorithm - auto offset calculation + Fog method
             if (!_autoOffsetCalculated)
             {
                 _autoOffsetFrameCount++;

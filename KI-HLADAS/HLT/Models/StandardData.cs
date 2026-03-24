@@ -121,9 +121,6 @@ namespace KI_HLADAS.HLT.Models
             ManualRightRight = 60;
         }
 
-        /// <summary>
-        /// 기본 판정 기준 생성
-        /// </summary>
         public static StandardData CreateDefault()
         {
             return new StandardData();

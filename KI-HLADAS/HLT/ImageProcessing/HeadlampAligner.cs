@@ -122,23 +122,16 @@ namespace KI_HLADAS.HLT.ImageProcessing
         public int ImageWidth => _currentImage != null ? _currentImage.Width : 0;
         public int ImageHeight => _currentImage != null ? _currentImage.Height : 0;
 
-        /// <summary>
-        /// 생성자
-        /// </summary>
         public HeadlampAligner()
         {
             SetAvgParameters(1, 0.0);
         }
 
-        /// <summary>
-        /// Moving Average 파라미터 설정
-        /// </summary>
         public void SetAvgParameters(int windowLen, double threshold)
         {
             _avgWindowLen = windowLen;
             _avgThreshold = threshold;
 
-            // 초기화
             for (int i = 0; i < LampCenterInfo.MAX_LAMP_NUM + 2; i++)
             {
                 _centerInfo.AvgSampleNum[i] = 0;
@@ -146,9 +139,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
         }
 
-        /// <summary>
-        /// 이미지 설정
-        /// </summary>
         public void SetImage(Mat image)
         {
             if (_disposed) return;
@@ -157,9 +147,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             _currentImage = image.Clone();
         }
 
-        /// <summary>
-        /// Bitmap에서 이미지 설정
-        /// </summary>
         public void SetImage(System.Drawing.Bitmap bitmap)
         {
             if (_disposed) return;
@@ -167,7 +154,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 _currentImage.Dispose();
             _currentImage = KI_HLADAS.HLT.Helpers.BitmapMatConverter.ToMat(bitmap);
 
-            // 그레이스케일 변환
             if (_currentImage.Channels() > 1)
             {
                 Mat gray = new Mat();
@@ -178,24 +164,21 @@ namespace KI_HLADAS.HLT.ImageProcessing
         }
 
         /// <summary>
-        /// 히스토그램 계산 및 지정 퍼센트 이상 픽셀값 구하기
+        /// 상위 percent% 밝기의 픽셀값 반환
         /// </summary>
         private int GetPercentPixel(double percent)
         {
             if (_currentImage == null) return 128;
 
-            // 히스토그램 계산
             Mat hist = new Mat();
             int[] histSize = { 256 };
             Rangef[] ranges = { new Rangef(0, 256) };
 
             Cv2.CalcHist(new Mat[] { _currentImage }, new int[] { 0 }, null, hist, 1, histSize, ranges);
 
-            // 전체 픽셀 수
             int totalPixels = _currentImage.Rows * _currentImage.Cols;
             int targetCount = (int)((100.0 - percent) / 100.0 * totalPixels);
 
-            // 누적 히스토그램으로 임계값 찾기
             int cumulative = 0;
             for (int i = 255; i >= 0; i--)
             {
@@ -211,9 +194,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return 1;
         }
 
-        /// <summary>
-        /// 이진화 이미지 생성
-        /// </summary>
         private void MakeBinary(int threshold)
         {
             if (_currentImage == null) return;
@@ -240,29 +220,19 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             try
             {
-                // 마진 적용 (테두리 영역 0으로 설정)
                 if (margin > 0)
-                {
                     ApplyMargin(margin);
-                }
 
-                // 경계 영역 적용
                 if (boundaryX > 0 || boundaryY > 0)
-                {
                     ApplyBoundary(boundaryX, boundaryY);
-                }
 
-                // 상위 1.3% 밝기에 해당하는 픽셀값 찾기
+                // 상위 1.3% 밝기 기준, 90%로 조정하여 이진화
                 int pixelValue = GetPercentPixel(1.3);
-
-                // 90%로 임계값 조정
                 pixelValue = (int)(pixelValue * 0.90);
                 if (pixelValue <= 0) pixelValue = 1;
-
-                // 이진화
                 MakeBinary(pixelValue);
 
-                // 모폴로지 연산
+                // 모폴로지: Open→Close→Open→Close
                 if (_processImage != null)
                     _processImage.Dispose();
                 _processImage = new Mat();
@@ -271,7 +241,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 Mat openKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(33, 33));
                 Mat closeKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(55, 55));
 
-                // Open -> Close -> Open -> Close
                 Mat temp = new Mat();
                 Cv2.MorphologyEx(_binaryImage, temp, MorphTypes.Open, smallKernel);
                 Cv2.MorphologyEx(temp, _processImage, MorphTypes.Close, closeKernel);
@@ -279,16 +248,14 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 Cv2.MorphologyEx(_processImage, _processImage, MorphTypes.Close, closeKernel);
                 temp.Dispose();
 
-                // Connected Components 분석 (1차: 큰 영역)
                 Mat labels = new Mat();
                 Mat stats = new Mat();
                 Mat centroids = new Mat();
 
                 int numLabels = Cv2.ConnectedComponentsWithStats(_processImage, labels, stats, centroids);
 
-                // 램프 중심 추출
                 int count = 0;
-                for (int i = 1; i < numLabels && count < LampCenterInfo.MAX_LAMP_NUM; i++) // 0은 배경
+                for (int i = 1; i < numLabels && count < LampCenterInfo.MAX_LAMP_NUM; i++)
                 {
                     int left = stats.At<int>(i, (int)ConnectedComponentsTypes.Left);
                     int top = stats.At<int>(i, (int)ConnectedComponentsTypes.Top);
@@ -296,7 +263,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
                     int height = stats.At<int>(i, (int)ConnectedComponentsTypes.Height);
                     int area = stats.At<int>(i, (int)ConnectedComponentsTypes.Area);
 
-                    // 이미지 경계에 닿은 영역은 제외
                     if (left == 0 || top == 0 ||
                         left + width >= _currentImage.Width ||
                         top + height >= _currentImage.Height)
@@ -311,17 +277,14 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 }
                 _centerInfo.Count = count;
 
-                // 크기 순서 정렬
                 CalculateSizeOrder();
 
-                // Connected Components 분석 (2차: 상세)
                 Mat labels2 = new Mat();
                 Mat stats2 = new Mat();
                 Mat centroids2 = new Mat();
 
                 int numLabels2 = Cv2.ConnectedComponentsWithStats(_binaryImage, labels2, stats2, centroids2);
 
-                // 경계 사각형 및 무게 중심 계산
                 CalculateBoundaryAndCentroid(stats2, centroids2, numLabels2);
 
                 labels.Dispose();
@@ -331,10 +294,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 stats2.Dispose();
                 centroids2.Dispose();
 
-                // Moving Average 적용
                 CalculateAvgLampPositions();
 
-                // 결과 설정
                 result.LampCount = _centerInfo.Count;
                 result.BoundaryCenter = GetBoundaryCenter(true);
                 result.Centroid = GetLampCentroid(true);
@@ -353,26 +314,16 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return result;
         }
 
-        /// <summary>
-        /// 마진 적용 (테두리 영역 0으로)
-        /// </summary>
         private void ApplyMargin(int margin)
         {
             if (_currentImage == null) return;
 
-            // 상단
             _currentImage.RowRange(0, margin).SetTo(0);
-            // 하단
             _currentImage.RowRange(_currentImage.Height - margin, _currentImage.Height).SetTo(0);
-            // 좌측
             _currentImage.ColRange(0, margin).SetTo(0);
-            // 우측
             _currentImage.ColRange(_currentImage.Width - margin, _currentImage.Width).SetTo(0);
         }
 
-        /// <summary>
-        /// 경계 영역 적용
-        /// </summary>
         private void ApplyBoundary(int boundaryX, int boundaryY)
         {
             if (_currentImage == null || (boundaryX == 0 && boundaryY == 0)) return;
@@ -395,16 +346,11 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
         }
 
-        /// <summary>
-        /// 크기 순서 계산
-        /// </summary>
         private void CalculateSizeOrder()
         {
-            // 초기화
             for (int i = 0; i < LampCenterInfo.MAX_LAMP_NUM; i++)
                 _centerInfo.SizeOrder[i] = -1;
 
-            // 크기 순서 계산
             for (int i = 0; i < _centerInfo.Count; i++)
             {
                 int order = 0;
@@ -417,9 +363,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
         }
 
-        /// <summary>
-        /// 경계 사각형 및 무게 중심 계산
-        /// </summary>
         private void CalculateBoundaryAndCentroid(Mat stats, Mat centroids, int numLabels)
         {
             if (_currentImage == null) return;
@@ -444,26 +387,22 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 int right = left + width;
                 int bottom = top + height;
 
-                // ROI 범위 체크
                 if (left < roiMargin || top < roiMargin ||
                     right > _currentImage.Width - roiMargin * 2 ||
                     bottom > _currentImage.Height - roiMargin * 2)
                     continue;
 
-                // 최소 면적 체크
                 if (area < minArea)
                     continue;
 
                 float cx = (float)centroids.At<double>(i, 0);
                 float cy = (float)centroids.At<double>(i, 1);
 
-                // 경계 사각형 업데이트
                 if (bdLeft > left) bdLeft = left;
                 if (bdTop > top) bdTop = top;
                 if (bdRight < right) bdRight = right;
                 if (bdBottom < bottom) bdBottom = bottom;
 
-                // 가중 무게 중심 계산
                 centroid.X = (centroid.X * sumArea + cx * area) / (sumArea + area);
                 centroid.Y = (centroid.Y * sumArea + cy * area) / (sumArea + area);
                 sumArea += area;
@@ -473,27 +412,21 @@ namespace KI_HLADAS.HLT.ImageProcessing
             _centerInfo.Centroid = centroid;
         }
 
-        /// <summary>
-        /// Moving Average 적용
-        /// </summary>
         private void CalculateAvgLampPositions()
         {
             if (_avgWindowLen < 0 || _centerInfo.Count <= 0 || _avgThreshold < 0.0)
                 return;
 
-            // 각 램프 중심에 대해 Moving Average 적용
             for (int idx = 0; idx < _centerInfo.Count; idx++)
             {
                 ApplyMovingAverage(idx, _centerInfo.Center[idx]);
             }
 
-            // Boundary center
             Point2f boundaryCenter = new Point2f(
                 _centerInfo.Boundary.X + _centerInfo.Boundary.Width / 2f,
                 _centerInfo.Boundary.Y + _centerInfo.Boundary.Height / 2f);
             ApplyMovingAverage(LampCenterInfo.MAX_LAMP_NUM, boundaryCenter);
 
-            // Centroid
             ApplyMovingAverage(LampCenterInfo.MAX_LAMP_NUM + 1, _centerInfo.Centroid);
         }
 
@@ -522,7 +455,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 }
                 else
                 {
-                    // 임계값 초과 - 리셋
                     _centerInfo.AvgCenter[idx] = current;
                     _centerInfo.AvgSampleNum[idx] = 1;
                 }
@@ -531,9 +463,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         #region Lamp Center Getters
 
-        /// <summary>
-        /// 가장 왼쪽 램프 중심
-        /// </summary>
         public Point2f GetLampCenterLeft(bool useAverage = false)
         {
             if (_centerInfo.Count <= 0)
@@ -549,9 +478,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return useAverage ? _centerInfo.AvgCenter[idx] : _centerInfo.Center[idx];
         }
 
-        /// <summary>
-        /// 가장 오른쪽 램프 중심
-        /// </summary>
         public Point2f GetLampCenterRight(bool useAverage = false)
         {
             if (_centerInfo.Count <= 0)
@@ -567,9 +493,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return useAverage ? _centerInfo.AvgCenter[idx] : _centerInfo.Center[idx];
         }
 
-        /// <summary>
-        /// 가장 위쪽 램프 중심
-        /// </summary>
         public Point2f GetLampCenterTop(bool useAverage = false)
         {
             if (_centerInfo.Count <= 0)
@@ -585,9 +508,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return useAverage ? _centerInfo.AvgCenter[idx] : _centerInfo.Center[idx];
         }
 
-        /// <summary>
-        /// 가장 아래쪽 램프 중심
-        /// </summary>
         public Point2f GetLampCenterBottom(bool useAverage = false)
         {
             if (_centerInfo.Count <= 0)
@@ -603,9 +523,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return useAverage ? _centerInfo.AvgCenter[idx] : _centerInfo.Center[idx];
         }
 
-        /// <summary>
-        /// 경계 사각형 중심
-        /// </summary>
         public Point2f GetBoundaryCenter(bool useAverage = false)
         {
             if (useAverage && _centerInfo.Count > 0)
@@ -622,9 +539,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return GetLampCenterBySizeOrder(0, useAverage);
         }
 
-        /// <summary>
-        /// 무게 중심
-        /// </summary>
         public Point2f GetLampCentroid(bool useAverage = false)
         {
             if (useAverage && _centerInfo.Count > 0)
@@ -633,9 +547,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return _centerInfo.Centroid;
         }
 
-        /// <summary>
-        /// 크기 순서로 램프 중심 가져오기
-        /// </summary>
         public Point2f GetLampCenterBySizeOrder(int order, bool useAverage = false)
         {
             if (_centerInfo.Count <= 0 || order >= _centerInfo.Count)
@@ -653,17 +564,11 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return new Point2f(-1, -1);
         }
 
-        /// <summary>
-        /// 검출된 램프 수
-        /// </summary>
         public int GetLampCount()
         {
             return _centerInfo.Count;
         }
 
-        /// <summary>
-        /// 경계 사각형
-        /// </summary>
         public Rect GetBoundary()
         {
             return _centerInfo.Boundary;

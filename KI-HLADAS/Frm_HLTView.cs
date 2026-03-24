@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using KI_HLADAS.HLT;
 using KI_HLADAS.HLT.Camera;
@@ -14,26 +16,31 @@ namespace KI_HLADAS
     {
         private HLTController _hltController;
 
-        // 검사 시퀀스 관리
         private HLTInspectionManager _inspectionMgr;
         private HLTDatabase _database;
         private HLTDataClient _dataClient;
         private HLTConfig _config;
         private Frm_HLTResult _resultForm;
 
-        // 분석 결과 오버레이용 마지막 결과 저장
         private AnalysisResult _lastAnalysis;
         private JudgmentResult _lastJudgment;
         private AlignmentResult _lastAlignment;
 
-        // 마지막 카메라 프레임 (오버레이 그리기용)
-        private Bitmap _lastCameraFrame;
-        private readonly object _frameLock = new object();
+        private byte[] _lastRawFrame;
+        private int _rawWidth, _rawHeight;
+        private bool _rawIsMono;
 
-        // 측정 모드에서 원본 프레임 직접 표시 억제 (오버레이 깜빡임 방지)
         private volatile bool _suppressRawDisplay;
+        private volatile bool _uiFramePending;
+        private Bitmap _displayBuffer;
+        private int _displayBufferW, _displayBufferH;
 
-        // 선택 상태 색상
+        private byte[] _scaledPixels;
+        private int _scaledStride;
+        private double _lastScale;
+        private int _lastOffsetX, _lastOffsetY;
+        private int _cachedPicW, _cachedPicH;
+
         private readonly Color COLOR_SELECTED = Color.FromArgb(0, 122, 204);
         private readonly Color COLOR_UNSELECTED = Color.FromArgb(80, 80, 85);
 
@@ -52,7 +59,6 @@ namespace KI_HLADAS
         {
             if (_inspectionMgr == null) return;
 
-            // Config에서 Priority 반영
             if (_config != null)
             {
                 _inspectionMgr.Priority = _config.Priority == "1"
@@ -75,8 +81,8 @@ namespace KI_HLADAS
             switch (view)
             {
                 case ViewState.Align:
-                    // 측정 중이면 정지
                     _suppressRawDisplay = false;
+                    _hltController.ResumeRender(picMainView.Handle);
                     if (_hltController.IsMeasurementRunning)
                         _hltController.StopMeasurement();
 
@@ -84,12 +90,11 @@ namespace KI_HLADAS
                     lblStepInfo.Visible = true;
                     lblStepInfo.Text = string.Format("[ {0} — {1} ]",
                         _inspectionMgr.Step, _inspectionMgr.CurrentSideName);
-                    // N02 (2번째 측) 진입 시에만 높이 초기화 — N01은 작업자가 이미 입력한 값 유지
+                    // N02 진입 시에만 높이 초기화
                     if (_inspectionMgr.Step == InspectionStep.N02)
                         txtHeight.Text = "0";
                     txtHeight.Focus();
 
-                    // 측 자동 설정
                     AutoSetSide();
                     break;
 
@@ -99,19 +104,13 @@ namespace KI_HLADAS
                     lblStepInfo.Text = string.Format("[ {0} — {1} — 측정 중 ]",
                         _inspectionMgr.Step, _inspectionMgr.CurrentSideName);
                     btnMeasureNext.Visible = true;
-
-                    // 측 자동 설정
                     AutoSetSide();
                     break;
 
                 case ViewState.Result:
                     lblStepInfo.Visible = false;
                     btnMeasureNext.Visible = false;
-
-                    // 오른쪽 패널 전체 숨기기 → 결과가 화면 전체를 사용
                     panelControls.Visible = false;
-
-                    // 결과 화면 표시
                     ShowResultForm();
                     break;
 
@@ -172,23 +171,19 @@ namespace KI_HLADAS
         {
             _hltController = GlobalClass.Instance.HLTController;
 
-            // DB 초기화
             string dbPath = System.IO.Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory, "..", "System", "Data.mdb");
             _database = new HLTDatabase(dbPath);
             try { _database.InitDB(); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[HLTView] DB 초기화 실패: " + ex.Message); }
 
-            // HLTController에 DB 연결 → StandardData를 MDB에서 로드
             _hltController.SetDatabase(_database);
 
-            // Config.ini 로드
             string iniPath = System.IO.Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory, "Config.ini");
             _config = new HLTConfig(iniPath);
             _config.Load();
 
-            // 서버 연결은 백그라운드에서 (UI 블로킹 방지)
             _dataClient = new HLTDataClient();
             var connectTask = System.Threading.Tasks.Task.Run(() =>
             {
@@ -196,63 +191,53 @@ namespace KI_HLADAS
                 catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[HLTView] 서버 연결 실패: " + ex.Message); }
             });
 
-            // 검사 시퀀스 관리자 초기화 (Connect 완료 대기 불필요 — 사용 시점에 연결 확인)
             _inspectionMgr = new HLTInspectionManager(_database, _dataClient);
             _inspectionMgr.OnViewChanged += InspectionMgr_OnViewChanged;
             _inspectionMgr.OnLog += msg => System.Diagnostics.Debug.WriteLine("[InspMgr] " + msg);
             _inspectionMgr.Priority = _config.Priority == "1"
                 ? SidePriority.RightFirst : SidePriority.LeftFirst;
 
-            // HLTController 이벤트 연결
-            _hltController.OnCameraImage += HLTController_OnCameraImage;
+            _hltController.OnRawCameraFrame += HLTController_OnRawCameraFrame;
             _hltController.OnAnalysisComplete += HLTController_OnAnalysisComplete;
             _hltController.OnAlignmentComplete += HLTController_OnAlignmentComplete;
             _hltController.OnStateChanged += HLTController_OnStateChanged;
             _hltController.OnError += HLTController_OnError;
 
-            // 알고리즘 콤보박스 이벤트 연결
+            typeof(System.Windows.Forms.PictureBox).InvokeMember("DoubleBuffered",
+                System.Reflection.BindingFlags.SetProperty | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                null, picMainView, new object[] { true });
+
+            _cachedPicW = picMainView.Width;
+            _cachedPicH = picMainView.Height;
+            picMainView.Resize += (s, ev) => { _cachedPicW = picMainView.Width; _cachedPicH = picMainView.Height; };
+
             cboAlgorithm.SelectedIndexChanged += cboAlgorithm_SelectedIndexChanged;
-
-            // 모델 콤보박스 초기화
             LoadModelList();
-
-            // 초기 모드: 정대 모드
             SwitchToAlignmentMode();
-
-            // 초기 상태 표시
             UpdateStatusDisplay();
 
-            // 카메라 목록은 백그라운드에서 조회 후 UI 업데이트
-            await System.Threading.Tasks.Task.Run(() => { /* 카메라 열거 대기 */ });
+            await System.Threading.Tasks.Task.Run(() => { });
             UpdateCameraList();
-
-            // 서버 연결 완료 대기 (타임아웃 무관하게 UI는 이미 표시됨)
             await connectTask;
         }
 
         private void Frm_HLTView_FormClosing(object sender, FormClosingEventArgs e)
         {
-            // 카메라 연결 해제
             if (_hltController != null)
             {
                 _hltController.DisconnectAlignmentCamera();
                 _hltController.DisconnectMeasurementCamera();
 
-                _hltController.OnCameraImage -= HLTController_OnCameraImage;
+                _hltController.OnRawCameraFrame -= HLTController_OnRawCameraFrame;
                 _hltController.OnAnalysisComplete -= HLTController_OnAnalysisComplete;
                 _hltController.OnAlignmentComplete -= HLTController_OnAlignmentComplete;
                 _hltController.OnStateChanged -= HLTController_OnStateChanged;
                 _hltController.OnError -= HLTController_OnError;
             }
 
-            lock (_frameLock)
-            {
-                if (_lastCameraFrame != null)
-                {
-                    _lastCameraFrame.Dispose();
-                    _lastCameraFrame = null;
-                }
-            }
+            _lastRawFrame = null;
+
+            if (_displayBuffer != null) { _displayBuffer.Dispose(); _displayBuffer = null; }
 
             if (_resultForm != null) { _resultForm.Close(); _resultForm.Dispose(); _resultForm = null; }
             if (_dataClient != null) { _dataClient.Dispose(); _dataClient = null; }
@@ -290,53 +275,253 @@ namespace KI_HLADAS
 
 
 
-        private void HLTController_OnCameraImage(Bitmap image)
+        /// <summary>카메라 프레임 수신 — SDK 렌더링 또는 C# 폴백</summary>
+        private void HLTController_OnRawCameraFrame(byte[] data, int w, int h, bool isMono)
         {
-            if (this.InvokeRequired)
+            _lastRawFrame = data;
+            _rawWidth = w;
+            _rawHeight = h;
+            _rawIsMono = isMono;
+
+            if (_suppressRawDisplay) return;
+            if (_uiFramePending) return;
+            _uiFramePending = true;
+
+            if (_hltController != null && _hltController.IsSdkRendering)
             {
-                // 카메라 콜백 스레드에서 복제 후 UI 스레드로 전달 (스레드 안전)
-                Bitmap cloned;
-                lock (_frameLock)
+                if (_lastAlignment != null)
                 {
-                    cloned = (Bitmap)image.Clone();
+                    this.BeginInvoke(new Action(DrawOverlayOnSdkRenderedFrame));
                 }
-                this.BeginInvoke(new Action<Bitmap>(DisplayCameraFrame), cloned);
+                else
+                {
+                    _uiFramePending = false;
+                }
                 return;
             }
 
-            DisplayCameraFrame(image);
+            int pw = _cachedPicW;
+            int ph = _cachedPicH;
+            if (pw <= 0 || ph <= 0) { _uiFramePending = false; return; }
+
+            double scale = Math.Min((double)pw / w, (double)ph / h);
+            int dw = (int)(w * scale);
+            int dh = (int)(h * scale);
+            int offsetX = (pw - dw) / 2;
+            int offsetY = (ph - dh) / 2;
+
+            int dstStride = ((pw * 3 + 3) / 4) * 4;
+            int dstBytes = dstStride * ph;
+
+            if (_scaledPixels == null || _scaledPixels.Length < dstBytes)
+                _scaledPixels = new byte[dstBytes];
+
+            Array.Clear(_scaledPixels, 0, dstBytes);
+
+            int srcStride = isMono ? w : w * 3;
+            int[] xMap = new int[dw];
+            for (int x = 0; x < dw; x++)
+            {
+                int sx = x * w / dw;
+                xMap[x] = (sx >= w) ? w - 1 : sx;
+            }
+
+            for (int y = 0; y < dh; y++)
+            {
+                int srcY = y * h / dh;
+                if (srcY >= h) srcY = h - 1;
+                int dstRowBase = (y + offsetY) * dstStride + offsetX * 3;
+                int srcRow = srcY * srcStride;
+
+                if (isMono)
+                {
+                    for (int x = 0; x < dw; x++)
+                    {
+                        byte v = data[srcRow + xMap[x]];
+                        int di = dstRowBase + x * 3;
+                        _scaledPixels[di] = v;
+                        _scaledPixels[di + 1] = v;
+                        _scaledPixels[di + 2] = v;
+                    }
+                }
+                else
+                {
+                    for (int x = 0; x < dw; x++)
+                    {
+                        int si = srcRow + xMap[x] * 3;
+                        int di = dstRowBase + x * 3;
+                        _scaledPixels[di] = data[si];
+                        _scaledPixels[di + 1] = data[si + 1];
+                        _scaledPixels[di + 2] = data[si + 2];
+                    }
+                }
+            }
+
+            _scaledStride = dstStride;
+            _lastScale = scale;
+            _lastOffsetX = offsetX;
+            _lastOffsetY = offsetY;
+
+            this.BeginInvoke(new Action(ApplyScaledFrame));
         }
 
-        private void DisplayCameraFrame(Bitmap frame)
+        /// <summary>SDK 렌더링 위에 오버레이만 그리기</summary>
+        private void DrawOverlayOnSdkRenderedFrame()
         {
-            lock (_frameLock)
+            _uiFramePending = false;
+
+            if (_rawWidth <= 0 || _rawHeight <= 0) return;
+
+            if (picMainView.Image != null)
             {
-                // 마지막 프레임 보관 (오버레이 그리기용)
-                Bitmap oldFrame = _lastCameraFrame;
-                _lastCameraFrame = frame;
+                Image old = picMainView.Image;
+                picMainView.Image = null;
+                if (old != null && old != _displayBuffer)
+                    old.Dispose();
+            }
 
-                if (_suppressRawDisplay)
+            AlignmentResult alignment = _lastAlignment;
+            if (alignment == null) return;
+
+            int pw = picMainView.Width;
+            int ph = picMainView.Height;
+            if (pw <= 0 || ph <= 0) return;
+
+            double scale = Math.Min((double)pw / _rawWidth, (double)ph / _rawHeight);
+            int offsetX = (pw - (int)(_rawWidth * scale)) / 2;
+            int offsetY = (ph - (int)(_rawHeight * scale)) / 2;
+
+            using (Graphics g = picMainView.CreateGraphics())
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                DrawAlignmentOverlayScaled(g, alignment, scale, offsetX, offsetY);
+            }
+        }
+
+        /// <summary>C# 폴백: 서브샘플링된 프레임 표시</summary>
+        private void ApplyScaledFrame()
+        {
+            _uiFramePending = false;
+
+            int pw = picMainView.Width;
+            int ph = picMainView.Height;
+            if (pw <= 0 || ph <= 0) return;
+
+            if (_displayBuffer == null || _displayBufferW != pw || _displayBufferH != ph)
+            {
+                if (_displayBuffer != null) _displayBuffer.Dispose();
+                _displayBuffer = new Bitmap(pw, ph, PixelFormat.Format24bppRgb);
+                _displayBufferW = pw;
+                _displayBufferH = ph;
+            }
+
+            var dstData = _displayBuffer.LockBits(
+                new Rectangle(0, 0, pw, ph),
+                ImageLockMode.WriteOnly,
+                PixelFormat.Format24bppRgb);
+
+            int copyBytes = Math.Min(_scaledStride * ph, dstData.Stride * ph);
+            if (_scaledPixels != null && _scaledPixels.Length >= copyBytes)
+            {
+                if (_scaledStride == dstData.Stride)
                 {
-                    // 측정 모드: 프레임만 저장, 화면 갱신은 오버레이 콜백에서 수행
-                    if (oldFrame != null && oldFrame != _lastCameraFrame)
+                    Marshal.Copy(_scaledPixels, 0, dstData.Scan0, copyBytes);
+                }
+                else
+                {
+                    int rowBytes = Math.Min(_scaledStride, dstData.Stride);
+                    for (int y = 0; y < ph; y++)
                     {
-                        oldFrame.Dispose();
+                        Marshal.Copy(_scaledPixels, y * _scaledStride,
+                            dstData.Scan0 + y * dstData.Stride, rowBytes);
                     }
-                    return;
                 }
+            }
 
-                // 정대 모드: 원본 프레임을 직접 화면에 표시
+            _displayBuffer.UnlockBits(dstData);
+
+            AlignmentResult alignment = _lastAlignment;
+            if (alignment != null)
+            {
+                using (Graphics g = Graphics.FromImage(_displayBuffer))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    DrawAlignmentOverlayScaled(g, alignment, _lastScale, _lastOffsetX, _lastOffsetY);
+                }
+            }
+
+            if (picMainView.Image != _displayBuffer)
+            {
                 Image oldImage = picMainView.Image;
-                picMainView.Image = _lastCameraFrame;
-
-                if (oldImage != null && oldImage != _lastCameraFrame && oldImage != oldFrame)
-                {
+                picMainView.Image = _displayBuffer;
+                if (oldImage != null && oldImage != _displayBuffer)
                     oldImage.Dispose();
-                }
-                if (oldFrame != null && oldFrame != _lastCameraFrame)
+            }
+            else
+            {
+                picMainView.Invalidate();
+            }
+        }
+
+        /// <summary>정대 오버레이 (스케일 좌표)</summary>
+        private void DrawAlignmentOverlayScaled(Graphics g, AlignmentResult alignment, double scale, int offsetX, int offsetY)
+        {
+            if (alignment.IsValid && alignment.LampCount > 0)
+            {
+                int lx = (int)(alignment.LeftLampCenter.X * scale) + offsetX;
+                int ly = (int)(alignment.LeftLampCenter.Y * scale) + offsetY;
+                if (lx > 0 || ly > 0)
                 {
-                    oldFrame.Dispose();
+                    using (Pen p = new Pen(Color.Cyan, 2))
+                    {
+                        g.DrawLine(p, lx - 25, ly, lx + 25, ly);
+                        g.DrawLine(p, lx, ly - 25, lx, ly + 25);
+                    }
+                    using (Font f = new Font("Arial", 14, FontStyle.Bold))
+                    using (SolidBrush b = new SolidBrush(Color.Cyan))
+                        g.DrawString("L", f, b, lx + 15, ly - 20);
                 }
+
+                if (alignment.LampCount >= 2)
+                {
+                    int rx = (int)(alignment.RightLampCenter.X * scale) + offsetX;
+                    int ry = (int)(alignment.RightLampCenter.Y * scale) + offsetY;
+                    if (rx > 0 || ry > 0)
+                    {
+                        using (Pen p = new Pen(Color.Cyan, 2))
+                        {
+                            g.DrawLine(p, rx - 25, ry, rx + 25, ry);
+                            g.DrawLine(p, rx, ry - 25, rx, ry + 25);
+                        }
+                        using (Font f = new Font("Arial", 14, FontStyle.Bold))
+                        using (SolidBrush b = new SolidBrush(Color.Cyan))
+                            g.DrawString("R", f, b, rx + 15, ry - 20);
+                    }
+                }
+
+                int bcx = (int)(alignment.BoundaryCenter.X * scale) + offsetX;
+                int bcy = (int)(alignment.BoundaryCenter.Y * scale) + offsetY;
+                if (bcx > 0 || bcy > 0)
+                {
+                    using (Pen p = new Pen(Color.Yellow, 2))
+                    {
+                        g.DrawLine(p, bcx - 30, bcy, bcx + 30, bcy);
+                        g.DrawLine(p, bcx, bcy - 30, bcx, bcy + 30);
+                        g.DrawEllipse(p, bcx - 15, bcy - 15, 30, 30);
+                    }
+                }
+            }
+
+            Color tc = alignment.IsValid ? Color.Cyan : Color.Red;
+            string txt = alignment.IsValid
+                ? string.Format("Alignment OK: {0} lamp(s)", alignment.LampCount)
+                : string.Format("Alignment: {0}", alignment.Message);
+            using (Font f = new Font("Arial", 14, FontStyle.Bold))
+            using (SolidBrush sb = new SolidBrush(Color.FromArgb(128, 0, 0, 0)))
+            using (SolidBrush tb = new SolidBrush(tc))
+            {
+                g.DrawString(txt, f, sb, 12, 12);
+                g.DrawString(txt, f, tb, 10, 10);
             }
         }
 
@@ -351,10 +536,7 @@ namespace KI_HLADAS
             _lastAnalysis = analysis;
             _lastJudgment = judgment;
 
-            // 분석 오버레이 그리기
             DrawMeasurementOverlay(analysis, judgment);
-
-            // 판정 결과 업데이트
             UpdateJudgmentDisplay(judgment);
         }
 
@@ -368,10 +550,6 @@ namespace KI_HLADAS
 
             _lastAlignment = alignment;
 
-            // 정대 오버레이 그리기
-            DrawAlignmentOverlay(alignment);
-
-            // 정대 상태 라벨 업데이트
             UpdateAlignmentStatus(alignment);
         }
 
@@ -434,20 +612,16 @@ namespace KI_HLADAS
             lblPhaseIndicator.Text = "[ 정대 모드 ]";
             lblPhaseIndicator.ForeColor = Color.Cyan;
 
-            // 정대 버튼 상태 초기화 - START는 카메라 연결 후에만 활성
             btnStartAlign.Enabled = _hltController != null && _hltController.IsAlignmentCameraConnected;
             btnStopAlign.Enabled = false;
             btnAlignNext.Enabled = true;
             lblAlignStatus.Text = "카메라를 선택하고 연결하세요";
             lblAlignStatus.ForeColor = Color.LimeGreen;
 
-            // 판정 초기화
             lblJudgment.Text = "";
             lblJudgment.ForeColor = Color.White;
             lblAngle.Text = "";
             lblCandela.Text = "";
-
-            // 이전 이미지 클리어
             ClearMainView();
 
             SetStatusBarAlignMode();
@@ -463,54 +637,37 @@ namespace KI_HLADAS
             lblPhaseIndicator.Text = "[ 측정 모드 ]";
             lblPhaseIndicator.ForeColor = Color.Yellow;
 
-            // 측정 버튼 상태 초기화 - START는 카메라 연결 후에만 활성
             btnStartMeasure.Enabled = _hltController != null && _hltController.IsMeasurementCameraConnected;
             btnStopMeasure.Enabled = false;
 
-            // 기본 선택 상태 반영
             UpdateBeamButtons();
             UpdateSideButtons();
 
-            // 알고리즘 콤보 활성/비활성 (High Beam이면 비활성)
             bool isLowBeam = (_hltController.CurrentBeamType == BeamType.LowBeam);
             cboAlgorithm.Enabled = isLowBeam;
             lblAlgorithmLabel.ForeColor = isLowBeam ? Color.White : Color.Gray;
 
-            // 판정 초기화
             lblJudgment.Text = "NOT TESTED";
             lblJudgment.ForeColor = Color.White;
             lblAngle.Text = "H: 0.0'  V: 0.0'";
             lblCandela.Text = "0 cd";
-
-            // 이전 이미지 클리어
             ClearMainView();
 
             SetStatusBarMeasureMode();
             lblMessage.Text = "카메라를 선택 후 연결하고 START를 누르세요";
             lblMessage.ForeColor = Color.LightGray;
 
-            // 파라미터 표시 갱신
             RefreshParameterDisplay();
         }
 
         private void ClearMainView()
         {
-            lock (_frameLock)
-            {
-                Image oldImage = picMainView.Image;
-                picMainView.Image = null;
-                if (oldImage != null)
-                {
-                    oldImage.Dispose();
-                }
+            Image oldImage = picMainView.Image;
+            picMainView.Image = null;
+            if (oldImage != null && oldImage != _displayBuffer)
+                oldImage.Dispose();
 
-                if (_lastCameraFrame != null)
-                {
-                    _lastCameraFrame.Dispose();
-                    _lastCameraFrame = null;
-                }
-            }
-
+            _lastRawFrame = null;
             _lastAnalysis = null;
             _lastJudgment = null;
             _lastAlignment = null;
@@ -520,46 +677,86 @@ namespace KI_HLADAS
 
         private void DrawMeasurementOverlay(AnalysisResult analysis, JudgmentResult judgment)
         {
-            Bitmap baseFrame;
-            lock (_frameLock)
+            if (_lastRawFrame == null) return;
+
+            byte[] data = _lastRawFrame;
+            int fw = _rawWidth;
+            int fh = _rawHeight;
+            bool isMono = _rawIsMono;
+            int pw = picMainView.Width;
+            int ph = picMainView.Height;
+            if (pw <= 0 || ph <= 0) return;
+
+            double scaleX = (double)pw / fw;
+            double scaleY = (double)ph / fh;
+            int dw = pw;
+            int dh = ph;
+            int offsetX = 0;
+            int offsetY = 0;
+
+            int srcStride = isMono ? fw : fw * 3;
+
+            Bitmap overlay = new Bitmap(pw, ph, PixelFormat.Format24bppRgb);
+            var dstData = overlay.LockBits(
+                new Rectangle(0, 0, pw, ph),
+                ImageLockMode.WriteOnly,
+                PixelFormat.Format24bppRgb);
+
+            int dstStride = dstData.Stride;
+            int dstBytes = dstStride * ph;
+            byte[] dstPx = new byte[dstBytes];
+
+            for (int y = 0; y < dh; y++)
             {
-                if (_lastCameraFrame == null) return;
-                baseFrame = (Bitmap)_lastCameraFrame.Clone();
+                int srcY = y * fh / dh;
+                if (srcY >= fh) srcY = fh - 1;
+                int dstRow = (y + offsetY) * dstStride;
+                int srcRow = srcY * srcStride;
+
+                for (int x = 0; x < dw; x++)
+                {
+                    int srcX = x * fw / dw;
+                    if (srcX >= fw) srcX = fw - 1;
+                    int di = dstRow + (x + offsetX) * 3;
+
+                    if (isMono)
+                    {
+                        byte v = data[srcRow + srcX];
+                        dstPx[di] = v; dstPx[di + 1] = v; dstPx[di + 2] = v;
+                    }
+                    else
+                    {
+                        int si = srcRow + srcX * 3;
+                        dstPx[di] = data[si]; dstPx[di + 1] = data[si + 1]; dstPx[di + 2] = data[si + 2];
+                    }
+                }
             }
 
-            Bitmap overlay = new Bitmap(baseFrame.Width, baseFrame.Height);
+            Marshal.Copy(dstPx, 0, dstData.Scan0, dstBytes);
+            overlay.UnlockBits(dstData);
+
             using (Graphics g = Graphics.FromImage(overlay))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                // 배경 = 카메라 이미지 복사
-                g.DrawImage(baseFrame, 0, 0);
-
-                // Hot Point 표시 (빨간 십자 + 원)
+                // Hot Point
                 if (analysis.HotPoint.X > 0 && analysis.HotPoint.Y > 0)
                 {
-                    int hx = analysis.HotPoint.X;
-                    int hy = analysis.HotPoint.Y;
+                    int hx = (int)(analysis.HotPoint.X * scaleX) + offsetX;
+                    int hy = (int)(analysis.HotPoint.Y * scaleY) + offsetY;
                     using (Pen redPen = new Pen(Color.Red, 2))
                     {
                         g.DrawLine(redPen, hx - 15, hy, hx + 15, hy);
                         g.DrawLine(redPen, hx, hy - 15, hx, hy + 15);
                     }
                     using (Pen redCircle = new Pen(Color.Red, 1))
-                    {
                         g.DrawEllipse(redCircle, hx - 10, hy - 10, 20, 20);
-                    }
-
-                    // Hot Point 값 표시
                     using (Font valFont = new Font("Arial", 9, FontStyle.Bold))
                     using (SolidBrush valBrush = new SolidBrush(Color.Red))
-                    {
-                        g.DrawString(string.Format("HP:{0}", analysis.HotPointValue),
-                            valFont, valBrush, hx + 15, hy - 20);
-                    }
+                        g.DrawString(string.Format("HP:{0}", analysis.HotPointValue), valFont, valBrush, hx + 15, hy - 20);
                 }
 
-                // Cutoff Lines 표시 (노란색)
+                // Cutoff Lines
                 if (analysis.CutoffLines != null && analysis.CutoffLines.Count > 0)
                 {
                     using (Pen yellowPen = new Pen(Color.Yellow, 2))
@@ -567,48 +764,41 @@ namespace KI_HLADAS
                         for (int i = 0; i < analysis.CutoffLines.Count; i++)
                         {
                             LineSegment line = analysis.CutoffLines[i];
-                            g.DrawLine(yellowPen, line.Left.X, line.Left.Y, line.Right.X, line.Right.Y);
+                            g.DrawLine(yellowPen,
+                                (int)(line.Left.X * scaleX) + offsetX, (int)(line.Left.Y * scaleY) + offsetY,
+                                (int)(line.Right.X * scaleX) + offsetX, (int)(line.Right.Y * scaleY) + offsetY);
                         }
                     }
                 }
 
-                // Cross Point 표시 (초록색 십자 + 원)
+                // Cross Point
                 if (judgment.HasCrossPoint)
                 {
-                    int cx = (int)judgment.CrossPoint.X;
-                    int cy = (int)judgment.CrossPoint.Y;
+                    int cx = (int)(judgment.CrossPoint.X * scaleX) + offsetX;
+                    int cy = (int)(judgment.CrossPoint.Y * scaleY) + offsetY;
                     using (Pen greenPen = new Pen(Color.LimeGreen, 2))
                     {
                         g.DrawLine(greenPen, cx - 20, cy, cx + 20, cy);
                         g.DrawLine(greenPen, cx, cy - 20, cx, cy + 20);
                     }
                     using (Pen greenCircle = new Pen(Color.LimeGreen, 1))
-                    {
                         g.DrawEllipse(greenCircle, cx - 8, cy - 8, 16, 16);
-                    }
-
-                    // Cross Point 좌표 표시
                     using (Font cpFont = new Font("Arial", 9, FontStyle.Bold))
                     using (SolidBrush cpBrush = new SolidBrush(Color.LimeGreen))
-                    {
-                        g.DrawString(string.Format("CP:({0},{1})", cx, cy),
-                            cpFont, cpBrush, cx + 12, cy + 12);
-                    }
+                        g.DrawString(string.Format("CP:({0},{1})", (int)judgment.CrossPoint.X, (int)judgment.CrossPoint.Y), cpFont, cpBrush, cx + 12, cy + 12);
                 }
 
-                // 판정 결과 텍스트 오버레이 (좌측 상단)
+                // 판정 결과
                 string statusText = judgment.Status == JudgmentStatus.Pass ? "OK" : "NG";
                 Color statusColor = judgment.Status == JudgmentStatus.Pass ? Color.LimeGreen : Color.Red;
                 using (Font statusFont = new Font("Arial", 28, FontStyle.Bold))
                 using (SolidBrush statusBrush = new SolidBrush(statusColor))
                 using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(128, 0, 0, 0)))
                 {
-                    // 그림자 효과
                     g.DrawString(statusText, statusFont, shadowBrush, 12, 12);
                     g.DrawString(statusText, statusFont, statusBrush, 10, 10);
                 }
 
-                // 각도 편차 표시 (우측 상단, DisplayType 반영)
                 DisplayUnit ovlUnit = DisplayUnit.DegreeMinute;
                 if (_config != null && _config.DisplayType == "1")
                     ovlUnit = DisplayUnit.Centimeter;
@@ -619,124 +809,25 @@ namespace KI_HLADAS
                 string deviationText = string.Format("H:{0}  V:{1}", hOvl, vOvl);
                 using (Font devFont = new Font("Arial", 12, FontStyle.Bold))
                 using (SolidBrush devBrush = new SolidBrush(Color.White))
-                using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(128, 0, 0, 0)))
+                using (SolidBrush shadowBrush2 = new SolidBrush(Color.FromArgb(128, 0, 0, 0)))
                 {
                     SizeF textSize = g.MeasureString(deviationText, devFont);
-                    float x = overlay.Width - textSize.Width - 15;
-                    g.DrawString(deviationText, devFont, shadowBrush, x + 1, 11);
-                    g.DrawString(deviationText, devFont, devBrush, x, 10);
+                    float tx = pw - textSize.Width - 15;
+                    g.DrawString(deviationText, devFont, shadowBrush2, tx + 1, 11);
+                    g.DrawString(deviationText, devFont, devBrush, tx, 10);
                 }
             }
 
-            baseFrame.Dispose();
-
-            // 메인뷰에 오버레이 적용
             Image oldImage = picMainView.Image;
             picMainView.Image = overlay;
-            if (oldImage != null)
-            {
+            if (oldImage != null && oldImage != _displayBuffer)
                 oldImage.Dispose();
-            }
-        }
-
-        private void DrawAlignmentOverlay(AlignmentResult alignment)
-        {
-            Bitmap baseFrame;
-            lock (_frameLock)
-            {
-                if (_lastCameraFrame == null) return;
-                baseFrame = (Bitmap)_lastCameraFrame.Clone();
-            }
-
-            Bitmap overlay = new Bitmap(baseFrame.Width, baseFrame.Height);
-            using (Graphics g = Graphics.FromImage(overlay))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.DrawImage(baseFrame, 0, 0);
-
-                if (alignment.IsValid && alignment.LampCount > 0)
-                {
-                    // 좌측 램프 중심 표시 (시안)
-                    int lx = (int)alignment.LeftLampCenter.X;
-                    int ly = (int)alignment.LeftLampCenter.Y;
-                    if (lx > 0 || ly > 0)
-                    {
-                        using (Pen cyanPen = new Pen(Color.Cyan, 2))
-                        {
-                            g.DrawLine(cyanPen, lx - 25, ly, lx + 25, ly);
-                            g.DrawLine(cyanPen, lx, ly - 25, lx, ly + 25);
-                        }
-                        using (Font numFont = new Font("Arial", 14, FontStyle.Bold))
-                        using (SolidBrush numBrush = new SolidBrush(Color.Cyan))
-                        {
-                            g.DrawString("L", numFont, numBrush, lx + 15, ly - 20);
-                        }
-                    }
-
-                    // 우측 램프 중심 표시 (시안, 2개 이상 검출 시)
-                    if (alignment.LampCount >= 2)
-                    {
-                        int rx = (int)alignment.RightLampCenter.X;
-                        int ry = (int)alignment.RightLampCenter.Y;
-                        if (rx > 0 || ry > 0)
-                        {
-                            using (Pen cyanPen = new Pen(Color.Cyan, 2))
-                            {
-                                g.DrawLine(cyanPen, rx - 25, ry, rx + 25, ry);
-                                g.DrawLine(cyanPen, rx, ry - 25, rx, ry + 25);
-                            }
-                            using (Font numFont = new Font("Arial", 14, FontStyle.Bold))
-                            using (SolidBrush numBrush = new SolidBrush(Color.Cyan))
-                            {
-                                g.DrawString("R", numFont, numBrush, rx + 15, ry - 20);
-                            }
-                        }
-                    }
-
-                    // 경계 중심 표시 (노란색)
-                    int bcx = (int)alignment.BoundaryCenter.X;
-                    int bcy = (int)alignment.BoundaryCenter.Y;
-                    if (bcx > 0 || bcy > 0)
-                    {
-                        using (Pen yellowPen = new Pen(Color.Yellow, 2))
-                        {
-                            g.DrawLine(yellowPen, bcx - 30, bcy, bcx + 30, bcy);
-                            g.DrawLine(yellowPen, bcx, bcy - 30, bcx, bcy + 30);
-                            g.DrawEllipse(yellowPen, bcx - 15, bcy - 15, 30, 30);
-                        }
-                    }
-                }
-
-                // 정대 상태 텍스트 (좌측 상단)
-                Color textColor = alignment.IsValid ? Color.Cyan : Color.Red;
-                string alignText = alignment.IsValid
-                    ? string.Format("Alignment OK: {0} lamp(s)", alignment.LampCount)
-                    : string.Format("Alignment: {0}", alignment.Message);
-                using (Font alignFont = new Font("Arial", 14, FontStyle.Bold))
-                using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(128, 0, 0, 0)))
-                using (SolidBrush alignBrush = new SolidBrush(textColor))
-                {
-                    g.DrawString(alignText, alignFont, shadowBrush, 12, 12);
-                    g.DrawString(alignText, alignFont, alignBrush, 10, 10);
-                }
-            }
-
-            baseFrame.Dispose();
-
-            // 메인뷰에 오버레이 적용
-            Image oldImage = picMainView.Image;
-            picMainView.Image = overlay;
-            if (oldImage != null)
-            {
-                oldImage.Dispose();
-            }
         }
 
 
 
         private void UpdateJudgmentDisplay(JudgmentResult judgment)
         {
-            // 각도 표시 (DisplayType에 따라 단위 변환)
             DisplayUnit unit = DisplayUnit.DegreeMinute;
             if (_config != null && _config.DisplayType == "1")
                 unit = DisplayUnit.Centimeter;
@@ -747,10 +838,8 @@ namespace KI_HLADAS
                 judgment.VerticalDeviation, judgment.VerticalDeviation >= 0 ? "상" : "하", unit);
             lblAngle.Text = string.Format("H: {0}  V: {1}", hText, vText);
 
-            // 광도 표시
             lblCandela.Text = string.Format("{0} cd", judgment.Candela);
 
-            // 판정 결과 표시
             if (judgment.Status == JudgmentStatus.Pass)
             {
                 lblJudgment.Text = "OK";
@@ -767,7 +856,6 @@ namespace KI_HLADAS
                 lblJudgment.ForeColor = Color.White;
             }
 
-            // 메시지 표시
             lblMessage.Text = judgment.Message;
             lblMessage.ForeColor = Color.LightGray;
         }
@@ -801,7 +889,6 @@ namespace KI_HLADAS
 
 
 
-        // 현재 상태바 모드 (정대/측정)
         private bool _statusBarMeasureMode = false;
 
         private void panelStatus_Resize(object sender, EventArgs e)
@@ -842,17 +929,15 @@ namespace KI_HLADAS
             if (w < 100 || h < 30) return;
 
             int pad = 8;
-            int sepW = 1; // 구분선 간격
+            int sepW = 1;
 
             if (_statusBarMeasureMode)
             {
-                // 측정 모드: 상단 행에 6개 항목, 하단 행에 메시지
                 int row1H = (h * 2) / 3;
                 int row2H = h - row1H;
                 int y1 = 0;
                 int y2 = row1H;
 
-                // 6개 항목의 폭 비율: 등화(8%), 차종(18%), 측(8%), 각도(22%), 광도(14%), 판정(30%)
                 int wBeam = (int)(w * 0.08);
                 int wModel = (int)(w * 0.18);
                 int wSide = (int)(w * 0.08);
@@ -873,12 +958,10 @@ namespace KI_HLADAS
                 x += wCandela + sepW;
                 lblJudgment.SetBounds(x, y1, wJudgment, row1H);
 
-                // 메시지: 하단 전폭
                 lblMessage.SetBounds(pad, y2, w - pad * 2, row2H);
             }
             else
             {
-                // 정대 모드: 1행에 3개 항목 + 메시지
                 int rowH = h;
                 int wBeam = (int)(w * 0.08);
                 int wModel = (int)(w * 0.18);
@@ -902,7 +985,6 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 이미 연결되어 있으면 연결 해제
             if (_hltController.IsAlignmentCameraConnected)
             {
                 _hltController.DisconnectAlignmentCamera();
@@ -929,6 +1011,8 @@ namespace KI_HLADAS
 
             if (_hltController.ConnectAlignmentCamera(selectedIndex))
             {
+                _hltController.SetAlignmentRenderTarget(picMainView.Handle);
+
                 string cameraInfo = _hltController.GetAlignmentCameraInfo();
                 lblAlignCameraStatus.Text = string.Format("연결됨 ({0})", cameraInfo);
                 lblAlignCameraStatus.ForeColor = Color.LimeGreen;
@@ -951,7 +1035,6 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 이미 연결되어 있으면 연결 해제
             if (_hltController.IsMeasurementCameraConnected)
             {
                 _hltController.DisconnectMeasurementCamera();
@@ -978,6 +1061,8 @@ namespace KI_HLADAS
 
             if (_hltController.ConnectMeasurementCamera(selectedIndex))
             {
+                _hltController.SetMeasurementRenderTarget(picMainView.Handle);
+
                 string cameraInfo = _hltController.GetMeasurementCameraInfo();
                 lblMeasureCameraStatus.Text = string.Format("연결됨 ({0})", cameraInfo);
                 lblMeasureCameraStatus.ForeColor = Color.LimeGreen;
@@ -1000,7 +1085,6 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 카메라 연결 확인
             if (!_hltController.IsAlignmentCameraConnected)
             {
                 lblMessage.Text = "정대 카메라가 연결되어 있지 않습니다. 먼저 연결하세요.";
@@ -1008,7 +1092,6 @@ namespace KI_HLADAS
                 return;
             }
 
-            // 검사 시퀀스가 아직 시작 안 됐으면 자동 시작
             if (_inspectionMgr != null && _inspectionMgr.Step == InspectionStep.N00)
             {
                 BeamType beam = _hltController.CurrentBeamType;
@@ -1019,7 +1102,6 @@ namespace KI_HLADAS
                 _inspectionMgr.StartInspection(beam, jsno, cno, kind, type);
             }
 
-            // 암흑모드 + 취득 시작
             if (_hltController.StartAlignment())
             {
                 btnStartAlign.Enabled = false;
@@ -1053,12 +1135,10 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 정대 카메라 취득 중지 (연결은 유지)
             _hltController.StopAlignment();
             btnAlignConnect.Enabled = true;
             cboAlignCamera.Enabled = true;
 
-            // 검사 시퀀스 진행 중이면 InspectionManager를 통해 전환
             if (_inspectionMgr != null && _inspectionMgr.Step != InspectionStep.N00)
             {
                 _inspectionMgr.SetHeight(txtHeight.Text);
@@ -1066,7 +1146,6 @@ namespace KI_HLADAS
             }
             else
             {
-                // 시퀀스 미사용 시 기존 동작
                 SwitchToMeasurementMode();
             }
         }
@@ -1075,7 +1154,6 @@ namespace KI_HLADAS
         {
             if (_inspectionMgr == null || _hltController == null) return;
 
-            // 판정 기준값 전달
             if (_hltController.CurrentStandard != null && _hltController.Calibration != null)
             {
                 var std = _hltController.CurrentStandard;
@@ -1100,13 +1178,11 @@ namespace KI_HLADAS
                     stdRi = std.LowHorizontalMax;
                 }
 
-                // 캘리브레이션 ZERO 좌표
                 int angleRefX = cal.HighZeroX;
                 int angleRefY = cal.HighZeroY;
                 _inspectionMgr.SetStandards(stdCD, stdUp, stdDn, stdLe, stdRi, angleRefX, angleRefY);
             }
 
-            // 현재 측정값을 InspectionManager에 전달
             if (_lastJudgment == null)
             {
                 // 측정 데이터가 없으면 진행 불가
@@ -1129,13 +1205,11 @@ namespace KI_HLADAS
                     signX, signY, hp);
             }
 
-            // 측정 중지
             _suppressRawDisplay = false;
+            _hltController.ResumeRender(picMainView.Handle);
             _hltController.StopMeasurement();
             btnMeasureConnect.Enabled = true;
             cboMeasureCamera.Enabled = true;
-
-            // 다음 단계로 진행
             _inspectionMgr.MeasureNext();
         }
 
@@ -1145,7 +1219,6 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 카메라 연결 확인
             if (!_hltController.IsMeasurementCameraConnected)
             {
                 lblMessage.Text = "측정 카메라가 연결되어 있지 않습니다. 먼저 연결하세요.";
@@ -1153,16 +1226,15 @@ namespace KI_HLADAS
                 return;
             }
 
-            // 알고리즘 선택 반영 (Low Beam일 때만)
             ApplySelectedAlgorithm();
 
-            // 암흑모드 + 취득 시작 (HLTController.StartMeasurement() 내부에서 처리)
             if (_hltController.StartMeasurement())
             {
-                _suppressRawDisplay = true; // 측정 중 원본 프레임 직접 표시 억제 (오버레이만 표시)
+                _suppressRawDisplay = true;
+                _hltController.PauseRender();
                 btnStartMeasure.Enabled = false;
                 btnStopMeasure.Enabled = true;
-                btnMeasureConnect.Enabled = false; // 취득 중 연결 해제 방지
+                btnMeasureConnect.Enabled = false;
                 cboMeasureCamera.Enabled = false;
             }
             else
@@ -1177,6 +1249,7 @@ namespace KI_HLADAS
             if (_hltController == null) return;
 
             _suppressRawDisplay = false;
+            _hltController.ResumeRender(picMainView.Handle);
             _hltController.StopMeasurement();
             btnStartMeasure.Enabled = true;
             btnStopMeasure.Enabled = false;
@@ -1201,8 +1274,8 @@ namespace KI_HLADAS
         {
             if (_hltController == null) return;
 
-            // 측정 중이면 중지
             _suppressRawDisplay = false;
+            _hltController.ResumeRender(picMainView.Handle);
             if (_hltController.IsMeasurementRunning)
             {
                 _hltController.StopMeasurement();
@@ -1211,7 +1284,6 @@ namespace KI_HLADAS
             btnMeasureConnect.Enabled = true;
             cboMeasureCamera.Enabled = true;
 
-            // 정대 모드로 전환
             SwitchToAlignmentMode();
         }
 
@@ -1224,7 +1296,6 @@ namespace KI_HLADAS
             lblBeamType.Text = "HIGH";
             UpdateBeamButtons();
 
-            // High Beam은 Hot Point만 사용 → 알고리즘 선택 불필요
             cboAlgorithm.Enabled = false;
             lblAlgorithmLabel.ForeColor = Color.Gray;
         }
@@ -1238,7 +1309,6 @@ namespace KI_HLADAS
             lblBeamType.Text = "LOW";
             UpdateBeamButtons();
 
-            // Low Beam은 알고리즘 선택 필요
             cboAlgorithm.Enabled = true;
             lblAlgorithmLabel.ForeColor = Color.White;
             ApplySelectedAlgorithm();
@@ -1278,7 +1348,6 @@ namespace KI_HLADAS
                 calForm.ShowDialog(this);
             }
 
-            // 캘리브레이션 완료 후 데이터 갱신 반영
             if (_hltController != null)
             {
                 _hltController.ReloadCalibration();
@@ -1295,10 +1364,8 @@ namespace KI_HLADAS
             _hltController.ResetFilters();
             lblModelName.Text = modelName;
 
-            // 캘리브레이션도 다시 로드
             _hltController.ReloadCalibration();
 
-            // 파라미터 표시 갱신
             RefreshParameterDisplay();
         }
 
@@ -1309,20 +1376,14 @@ namespace KI_HLADAS
             if (_hltController == null || _hltController.CurrentModelParameter == null)
                 return;
 
-            // Gain, BlackLevel은 카메라에서 직접 읽기
             int gain = _hltController.GetMeasurementGain();
             int blackLevel = _hltController.GetMeasurementBlackLevel();
             txtGainValue.Text = gain.ToString();
             txtBlackLevelValue.Text = blackLevel.ToString();
 
-            // TrackBar 위치 동기화
-            // Gain: TrackBar 범위 0-100
             trkGain.Value = Math.Max(trkGain.Minimum, Math.Min(trkGain.Maximum, gain));
-            // BlackLevel: TrackBar 범위 0-255
             trkBlackLevel.Value = Math.Max(trkBlackLevel.Minimum, Math.Min(trkBlackLevel.Maximum, blackLevel));
         }
-
-        // --- TrackBar Scroll 핸들러 ---
 
         private void trkGain_Scroll(object sender, EventArgs e)
         {
@@ -1339,8 +1400,6 @@ namespace KI_HLADAS
             _hltController.SetMeasurementBlackLevel(trkBlackLevel.Value);
             txtBlackLevelValue.Text = _hltController.GetMeasurementBlackLevel().ToString();
         }
-
-        // --- TextBox 직접 입력 핸들러 (Enter 키로 값 적용) ---
 
         private void txtGainValue_KeyDown(object sender, KeyEventArgs e)
         {

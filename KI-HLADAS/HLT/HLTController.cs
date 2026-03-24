@@ -32,7 +32,7 @@ namespace KI_HLADAS.HLT
         private ModelParameter _currentModel;
         private StandardData _currentStandard;
 
-        public event Action<Bitmap> OnCameraImage;
+        public event Action<byte[], int, int, bool> OnRawCameraFrame;
         public event Action<AnalysisResult, JudgmentResult> OnAnalysisComplete;
         public event Action<AlignmentResult> OnAlignmentComplete;
         public event Action<InspectionState> OnStateChanged;
@@ -187,16 +187,14 @@ namespace KI_HLADAS.HLT
 
             try
             {
-                // Prevent handle conflict if measurement camera is using the same physical camera
                 if (_measurementCamera != null && _measurementCamera.IsConnected)
                 {
-                    System.Diagnostics.Debug.WriteLine("[HLTController] Disconnecting measurement camera before alignment camera connect (handle conflict prevention)");
                     StopMeasurement();
                     DisconnectMeasurementCamera();
                 }
 
                 _alignmentCamera = new IDSCamera();
-                _alignmentCamera.ImageReceived += AlignmentCamera_ImageReceived;
+                _alignmentCamera.RawFrameReceived += AlignmentCamera_RawFrameReceived;
                 _alignmentCamera.ErrorOccurred += AlignmentCamera_ErrorOccurred;
 
                 if (!_alignmentCamera.Open(cameraIndex))
@@ -222,7 +220,7 @@ namespace KI_HLADAS.HLT
 
             if (_alignmentCamera != null)
             {
-                _alignmentCamera.ImageReceived -= AlignmentCamera_ImageReceived;
+                _alignmentCamera.RawFrameReceived -= AlignmentCamera_RawFrameReceived;
                 _alignmentCamera.ErrorOccurred -= AlignmentCamera_ErrorOccurred;
                 _alignmentCamera.Close();
                 _alignmentCamera.Dispose();
@@ -233,6 +231,22 @@ namespace KI_HLADAS.HLT
         public bool IsAlignmentCameraConnected
         {
             get { return _alignmentCamera != null && _alignmentCamera.IsConnected; }
+        }
+
+        public bool IsSdkRendering
+        {
+            get
+            {
+                if (_alignmentRunning && _alignmentCamera != null) return _alignmentCamera.IsSdkRendering;
+                if (_measurementRunning && _measurementCamera != null) return _measurementCamera.IsSdkRendering;
+                return false;
+            }
+        }
+
+        public void SetAlignmentRenderTarget(IntPtr hwnd)
+        {
+            if (_alignmentCamera != null)
+                _alignmentCamera.SetRenderTarget(hwnd);
         }
 
         public bool StartAlignment()
@@ -292,17 +306,14 @@ namespace KI_HLADAS.HLT
 
             try
             {
-                // Prevent handle conflict: two IDSCamera objects opening the same physical camera
-                // causes P/Invoke handle collision (is_SetExposureTime on one handle affects the other)
                 if (_alignmentCamera != null && _alignmentCamera.IsConnected)
                 {
-                    System.Diagnostics.Debug.WriteLine("[HLTController] Disconnecting alignment camera before measurement camera connect (handle conflict prevention)");
                     StopAlignment();
                     DisconnectAlignmentCamera();
                 }
 
                 _measurementCamera = new IDSCamera();
-                _measurementCamera.ImageReceived += MeasurementCamera_ImageReceived;
+                _measurementCamera.RawFrameReceived += MeasurementCamera_RawFrameReceived;
                 _measurementCamera.ErrorOccurred += MeasurementCamera_ErrorOccurred;
 
                 if (!_measurementCamera.Open(cameraIndex))
@@ -328,7 +339,7 @@ namespace KI_HLADAS.HLT
 
             if (_measurementCamera != null)
             {
-                _measurementCamera.ImageReceived -= MeasurementCamera_ImageReceived;
+                _measurementCamera.RawFrameReceived -= MeasurementCamera_RawFrameReceived;
                 _measurementCamera.ErrorOccurred -= MeasurementCamera_ErrorOccurred;
                 _measurementCamera.Close();
                 _measurementCamera.Dispose();
@@ -339,6 +350,28 @@ namespace KI_HLADAS.HLT
         public bool IsMeasurementCameraConnected
         {
             get { return _measurementCamera != null && _measurementCamera.IsConnected; }
+        }
+
+        public void SetMeasurementRenderTarget(IntPtr hwnd)
+        {
+            if (_measurementCamera != null)
+                _measurementCamera.SetRenderTarget(hwnd);
+        }
+
+        public void PauseRender()
+        {
+            if (_measurementRunning && _measurementCamera != null)
+                _measurementCamera.PauseRender();
+            if (_alignmentRunning && _alignmentCamera != null)
+                _alignmentCamera.PauseRender();
+        }
+
+        public void ResumeRender(IntPtr hwnd)
+        {
+            if (_measurementRunning && _measurementCamera != null)
+                _measurementCamera.ResumeRender(hwnd);
+            if (_alignmentRunning && _alignmentCamera != null)
+                _alignmentCamera.ResumeRender(hwnd);
         }
 
         public bool SetMeasurementGain(int gain)
@@ -422,14 +455,29 @@ namespace KI_HLADAS.HLT
             DisconnectMeasurementCamera();
         }
 
-        private void AlignmentCamera_ImageReceived(object sender, Bitmap image)
-        {
-            if (OnCameraImage != null)
-            {
-                OnCameraImage(image);
-            }
+        private volatile bool _alignAnalyzing;
 
-            PerformAlignmentAnalysis(image);
+        private void AlignmentCamera_RawFrameReceived(byte[] data, int w, int h, bool isMono)
+        {
+            if (OnRawCameraFrame != null)
+                OnRawCameraFrame(data, w, h, isMono);
+
+            if (_alignAnalyzing) return;
+            _alignAnalyzing = true;
+
+            Bitmap analysisImage = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    PerformAlignmentAnalysis(analysisImage);
+                }
+                finally
+                {
+                    analysisImage.Dispose();
+                    _alignAnalyzing = false;
+                }
+            });
         }
 
         private void AlignmentCamera_ErrorOccurred(object sender, string errorMessage)
@@ -437,18 +485,24 @@ namespace KI_HLADAS.HLT
             RaiseError("정대 카메라 에러: " + errorMessage);
         }
 
-        private void MeasurementCamera_ImageReceived(object sender, Bitmap image)
+        private void MeasurementCamera_RawFrameReceived(byte[] data, int w, int h, bool isMono)
         {
-            if (OnCameraImage != null)
-            {
-                OnCameraImage(image);
-            }
+            if (OnRawCameraFrame != null)
+                OnRawCameraFrame(data, w, h, isMono);
 
             if (_isAnalyzing) return;
 
+            Bitmap analysisImage = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
             ThreadPool.QueueUserWorkItem(delegate
             {
-                PerformMeasurementAnalysis(image);
+                try
+                {
+                    PerformMeasurementAnalysis(analysisImage);
+                }
+                finally
+                {
+                    analysisImage.Dispose();
+                }
             });
         }
 

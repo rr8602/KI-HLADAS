@@ -83,7 +83,7 @@ namespace KI_HLADAS
             this.picMainView.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.picMainView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.picMainView.Name = "picMainView";
-            this.picMainView.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picMainView.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Normal;
             this.picMainView.TabIndex = 0;
             this.picMainView.TabStop = false;
 

@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using KI_HLADAS.HLT;
+using KI_HLADAS.HLT.Camera;
 using KI_HLADAS.HLT.Helpers;
 using KI_HLADAS.HLT.ImageProcessing;
 using KI_HLADAS.HLT.Models;
@@ -205,7 +206,7 @@ namespace KI_HLADAS
 
                 if (!_eventsWired)
                 {
-                    _hltController.OnCameraImage += OnCameraImage;
+                    _hltController.OnRawCameraFrame += OnRawCameraFrame;
                     _hltController.OnAnalysisComplete += OnAnalysisComplete;
                     _eventsWired = true;
                 }
@@ -247,7 +248,7 @@ namespace KI_HLADAS
         {
             if (_hltController != null && _eventsWired)
             {
-                _hltController.OnCameraImage -= OnCameraImage;
+                _hltController.OnRawCameraFrame -= OnRawCameraFrame;
                 _hltController.OnAnalysisComplete -= OnAnalysisComplete;
                 _eventsWired = false;
             }
@@ -264,20 +265,26 @@ namespace KI_HLADAS
 
         #region 실시간 카메라 연동
 
-        private void OnCameraImage(Bitmap image)
+        private void OnRawCameraFrame(byte[] data, int w, int h, bool isMono)
         {
             DateTime now = DateTime.UtcNow;
             if ((now - _lastDisplayTime).TotalMilliseconds < MIN_FRAME_INTERVAL_MS)
                 return;
 
-            // 카메라 원본과 완전 분리된 24bpp 복사본 생성
-            // Bitmap.Clone()은 GDI+ 메모리를 공유할 수 있어 밝기 보정 시 오류 유발 가능
+            // raw 데이터로부터 24bpp Bitmap 생성 (캘리브레이션 화면은 매 프레임 필요)
             Bitmap cloned;
             try
             {
-                cloned = new Bitmap(image.Width, image.Height, PixelFormat.Format24bppRgb);
-                using (Graphics g = Graphics.FromImage(cloned))
-                    g.DrawImage(image, 0, 0, image.Width, image.Height);
+                cloned = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
+                if (isMono)
+                {
+                    // 8bpp → 24bpp 변환 (밝기 보정에 필요)
+                    Bitmap rgb = new Bitmap(w, h, PixelFormat.Format24bppRgb);
+                    using (Graphics g = Graphics.FromImage(rgb))
+                        g.DrawImage(cloned, 0, 0, w, h);
+                    cloned.Dispose();
+                    cloned = rgb;
+                }
             }
             catch { return; }
 

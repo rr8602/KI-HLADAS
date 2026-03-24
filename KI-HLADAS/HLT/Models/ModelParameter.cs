@@ -121,17 +121,11 @@ namespace KI_HLADAS.HLT.Models
             RansacTolerance = 3.0;
         }
 
-        /// <summary>
-        /// 기본 파라미터 생성
-        /// </summary>
         public static ModelParameter CreateDefault()
         {
             return new ModelParameter();
         }
 
-        /// <summary>
-        /// 파라미터 복사
-        /// </summary>
         public ModelParameter Clone()
         {
             return new ModelParameter

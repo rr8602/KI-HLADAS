@@ -72,10 +72,29 @@ namespace KI_HLADAS.HLT.Camera
         [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
         private static extern int is_SetFrameRate(int hCam, double fps, ref double newFps);
 
+        private const int IS_SUBSAMPLING_DISABLE         = 0x0000;
+        private const int IS_SUBSAMPLING_2X_VERTICAL     = 0x0001;
+        private const int IS_SUBSAMPLING_2X_HORIZONTAL   = 0x0002;
+        private const int IS_SUBSAMPLING_4X_VERTICAL     = 0x0004;
+        private const int IS_SUBSAMPLING_4X_HORIZONTAL   = 0x0008;
+
+        [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int is_SetSubSampling(int hCam, int mode);
+
+        private const int IS_SET_DM_DIB = 1;
+
+        [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int is_SetDisplayMode(int hCam, int mode);
+
+        private const int IS_RENDER_FIT_TO_WINDOW = 1;
+
+        [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int is_RenderBitmap(int hCam, int nMemID, IntPtr hwnd, int nMode);
+
         #endregion
 
         #region Events
-        public event EventHandler<Bitmap> ImageReceived;
+        public event Action<byte[], int, int, bool> RawFrameReceived;
         public event EventHandler<(uint frameCount, uint errorCount)> CounterChanged;
         public event EventHandler<string> ErrorOccurred;
         #endregion
@@ -89,10 +108,18 @@ namespace KI_HLADAS.HLT.Camera
         private bool _disposed;
 
         private int _memoryId;
+
+        private volatile bool _frameProcessing;
+        private byte[][] _framePool = new byte[3][];
+        private int _poolIndex;
+        private IntPtr _renderHwnd = IntPtr.Zero;
+        private volatile bool _sdkRenderOk;
         #endregion
 
         #region Properties
         public bool IsConnected => _camera != null && _camera.Information.GetCameraInfo(out _) == Status.Success;
+        public int CameraHandle => _cameraHandle;
+        public int MemoryId => _memoryId;
         public bool IsAcquiring => _isRunning;
         public uint FrameCounter => _frameCounter;
         public uint ErrorCounter => _errorCounter;
@@ -100,6 +127,7 @@ namespace KI_HLADAS.HLT.Camera
         public int ImageHeight { get; private set; }
         public int BitsPerPixel { get; private set; }
         public bool IsMonoMode { get; private set; }
+        public bool IsSdkRendering => _sdkRenderOk && _renderHwnd != IntPtr.Zero;
         #endregion
 
         #region Constructor
@@ -162,8 +190,6 @@ namespace KI_HLADAS.HLT.Camera
                     "[IDSCamera] Camera opened: {0}, CameraID={1}, DeviceID={2}",
                     cameraList[cameraIndex].Model, info.CameraID, cameraList[cameraIndex].DeviceID));
 
-                // Find actual working P/Invoke handle using is_SetExposureTime because
-                // is_SetAutoParameter returns success even with invalid handles (unreliable)
                 _cameraHandle = 0;
                 double probeExposureA = 20.0;
                 double probeExposureB = 40.0;
@@ -174,7 +200,6 @@ namespace KI_HLADAS.HLT.Camera
                     int rA = is_SetExposureTime(probe, probeExposureA, ref appliedA);
                     int rB = is_SetExposureTime(probe, probeExposureB, ref appliedB);
 
-                    // If two different values return different results, this is the working handle
                     bool works = (rA == 0 && rB == 0 && Math.Abs(appliedA - appliedB) > 1.0);
                     Debug.WriteLine(string.Format(
                         "[IDSCamera] Handle probe {0}: setA={1:F1}ms→{2:F1}ms, setB={3:F1}ms→{4:F1}ms, works={5}",
@@ -214,11 +239,50 @@ namespace KI_HLADAS.HLT.Camera
                 _camera.PixelFormat.Get(out uEye.Defines.ColorMode currentMode);
                 Debug.WriteLine(string.Format("[IDSCamera] Current color mode: {0}, BitsPerPixel: {1}, IsMonoMode: {2}", currentMode, BitsPerPixel, IsMonoMode));
 
+                // 하드웨어 2x 서브샘플링 (2560×1920 → 1280×960)
+                try
+                {
+                    int subMode = IS_SUBSAMPLING_2X_VERTICAL | IS_SUBSAMPLING_2X_HORIZONTAL;
+                    int subResult = is_SetSubSampling(_cameraHandle, subMode);
+                    Debug.WriteLine(string.Format("[IDSCamera] Hardware 2x subsampling: result={0} (0=OK)", subResult));
+                    if (subResult != 0)
+                    {
+                        Debug.WriteLine("[IDSCamera] 2x subsampling not supported, trying without");
+                        is_SetSubSampling(_cameraHandle, IS_SUBSAMPLING_DISABLE);
+                    }
+                }
+                catch (Exception subEx)
+                {
+                    Debug.WriteLine(string.Format("[IDSCamera] Subsampling failed: {0}", subEx.Message));
+                }
+
+                // DisplayMode DIB — is_RenderBitmap 사전 조건
+                try
+                {
+                    int dmResult = is_SetDisplayMode(_cameraHandle, IS_SET_DM_DIB);
+                    Debug.WriteLine(string.Format("[IDSCamera] DisplayMode DIB: result={0}", dmResult));
+                }
+                catch (Exception dmEx)
+                {
+                    Debug.WriteLine(string.Format("[IDSCamera] DisplayMode failed: {0}", dmEx.Message));
+                }
+
+                try
+                {
+                    double newFps = 0;
+                    is_SetFrameRate(_cameraHandle, 10.0, ref newFps);
+                    Debug.WriteLine(string.Format("[IDSCamera] FrameRate set to: {0:F1} fps", newFps));
+                }
+                catch (Exception fpsEx)
+                {
+                    Debug.WriteLine(string.Format("[IDSCamera] FrameRate set failed: {0}", fpsEx.Message));
+                }
+
                 _camera.Size.AOI.Get(out Rectangle aoi);
                 ImageWidth = aoi.Width;
                 ImageHeight = aoi.Height;
 
-                Debug.WriteLine(string.Format("[IDSCamera] Image size: {0}x{1}", ImageWidth, ImageHeight));
+                Debug.WriteLine(string.Format("[IDSCamera] Image size after subsampling: {0}x{1}", ImageWidth, ImageHeight));
 
                 AllocateMemory();
 
@@ -276,7 +340,6 @@ namespace KI_HLADAS.HLT.Camera
                     return false;
                 }
 
-                // Acquisition.Capture() may re-enable auto-exposure, disable again via P/Invoke
                 SetAutoExposureEnabled(false);
                 SetAutoGainEnabled(false);
                 Debug.WriteLine(string.Format("[IDSCamera] Post-Capture auto-disable applied (handle={0})", _cameraHandle));
@@ -433,7 +496,6 @@ namespace KI_HLADAS.HLT.Camera
 
             try
             {
-                // Disable all auto features via P/Invoke; managed API would override P/Invoke settings
                 bool autoExpOff = SetAutoExposureEnabled(false);
                 bool autoGainOff = SetAutoGainEnabled(false);
                 bool brightOff = SetAutoBrightnessReference(0);
@@ -730,67 +792,81 @@ namespace KI_HLADAS.HLT.Camera
             }
         }
 
+        public void SetRenderTarget(IntPtr hwnd)
+        {
+            _renderHwnd = hwnd;
+            _sdkRenderOk = false;
+            Debug.WriteLine(string.Format("[IDSCamera] Render target set: 0x{0:X}", hwnd.ToInt64()));
+        }
+
+        public void PauseRender()
+        {
+            _renderHwnd = IntPtr.Zero;
+            _sdkRenderOk = false;
+        }
+
+        public void ResumeRender(IntPtr hwnd)
+        {
+            _renderHwnd = hwnd;
+        }
+
         private void Camera_EventFrame(object sender, EventArgs e)
         {
             if (!_isRunning || _camera == null) return;
 
+            if (_frameProcessing) return;
+            _frameProcessing = true;
+
             try
             {
-                _camera.Memory.Lock(_memoryId);
-
-                try
+                if (_renderHwnd != IntPtr.Zero)
                 {
-                    int stride = (ImageWidth * BitsPerPixel / 8 + 3) & ~3;
-                    int imageSize = stride * ImageHeight;
-
-                    _camera.Memory.CopyToArray(_memoryId, out byte[] imageData);
-
-                    if (imageData != null && imageData.Length > 0)
+                    int rr = is_RenderBitmap(_cameraHandle, _memoryId, _renderHwnd, IS_RENDER_FIT_TO_WINDOW);
+                    if (rr == 0)
                     {
-                        Bitmap bitmap;
-
-                        if (IsMonoMode)
+                        if (!_sdkRenderOk)
                         {
-                            bitmap = new Bitmap(ImageWidth, ImageHeight, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
-
-                            ColorPalette palette = bitmap.Palette;
-                            for (int i = 0; i < 256; i++)
-                            {
-                                palette.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
-                            }
-                            bitmap.Palette = palette;
-
-                            BitmapData bmpData = bitmap.LockBits(
-                                new Rectangle(0, 0, ImageWidth, ImageHeight),
-                                ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
-
-                            for (int y = 0; y < ImageHeight; y++)
-                            {
-                                Marshal.Copy(imageData, y * ImageWidth, bmpData.Scan0 + y * bmpData.Stride, ImageWidth);
-                            }
-                            bitmap.UnlockBits(bmpData);
+                            _sdkRenderOk = true;
+                            Debug.WriteLine("[IDSCamera] ★ SDK is_RenderBitmap OK — hardware rendering active");
                         }
-                        else
-                        {
-                            bitmap = new Bitmap(ImageWidth, ImageHeight, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
-                            BitmapData bmpData = bitmap.LockBits(
-                                new Rectangle(0, 0, ImageWidth, ImageHeight),
-                                ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
-
-                            Marshal.Copy(imageData, 0, bmpData.Scan0, Math.Min(imageData.Length, bmpData.Stride * ImageHeight));
-                            bitmap.UnlockBits(bmpData);
-                        }
-
-                        _frameCounter++;
-
-                        ImageReceived?.Invoke(this, bitmap);
+                    }
+                    else if (_frameCounter < 3)
+                    {
+                        Debug.WriteLine(string.Format("[IDSCamera] is_RenderBitmap failed: {0}", rr));
                     }
                 }
-                finally
+
+                if (RawFrameReceived != null)
                 {
-                    _camera.Memory.Unlock(_memoryId);
+                    _camera.Memory.Lock(_memoryId);
+                    try
+                    {
+                        IntPtr pSource;
+                        _camera.Memory.ToIntPtr(_memoryId, out pSource);
+                        if (pSource != IntPtr.Zero)
+                        {
+                            int bufferSize = IsMonoMode
+                                ? ImageWidth * ImageHeight
+                                : ImageWidth * ImageHeight * 3;
+
+                            int idx = _poolIndex;
+                            _poolIndex = (_poolIndex + 1) % _framePool.Length;
+
+                            if (_framePool[idx] == null || _framePool[idx].Length != bufferSize)
+                                _framePool[idx] = new byte[bufferSize];
+
+                            Marshal.Copy(pSource, _framePool[idx], 0, bufferSize);
+
+                            RawFrameReceived(_framePool[idx], ImageWidth, ImageHeight, IsMonoMode);
+                        }
+                    }
+                    finally
+                    {
+                        _camera.Memory.Unlock(_memoryId);
+                    }
                 }
 
+                _frameCounter++;
                 CounterChanged?.Invoke(this, (_frameCounter, _errorCounter));
             }
             catch (Exception ex)
@@ -801,6 +877,43 @@ namespace KI_HLADAS.HLT.Camera
                     Debug.WriteLine(string.Format("[IDSCamera] Acquisition error: {0}", ex.Message));
                     CounterChanged?.Invoke(this, (_frameCounter, _errorCounter));
                 }
+            }
+            finally
+            {
+                _frameProcessing = false;
+            }
+        }
+
+        /// <summary>분석용 Bitmap 생성</summary>
+        public static Bitmap CreateBitmapFromRaw(byte[] data, int width, int height, bool isMono)
+        {
+            if (isMono)
+            {
+                Bitmap bmp = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+                BitmapData bd = bmp.LockBits(
+                    new Rectangle(0, 0, width, height),
+                    ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+                if (bd.Stride == width)
+                    Marshal.Copy(data, 0, bd.Scan0, width * height);
+                else
+                    for (int y = 0; y < height; y++)
+                        Marshal.Copy(data, y * width, bd.Scan0 + y * bd.Stride, width);
+                bmp.UnlockBits(bd);
+                ColorPalette pal = bmp.Palette;
+                for (int i = 0; i < 256; i++)
+                    pal.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
+                bmp.Palette = pal;
+                return bmp;
+            }
+            else
+            {
+                Bitmap bmp = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                BitmapData bd = bmp.LockBits(
+                    new Rectangle(0, 0, width, height),
+                    ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                Marshal.Copy(data, 0, bd.Scan0, Math.Min(data.Length, bd.Stride * height));
+                bmp.UnlockBits(bd);
+                return bmp;
             }
         }
 
