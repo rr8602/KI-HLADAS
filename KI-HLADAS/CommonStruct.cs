@@ -82,6 +82,13 @@ namespace KI_HLADAS
 		public bool bRed;
 		public bool bShow;
 	}
+    public class HLT_RESULT_MSG
+    {
+        public bool Show;
+        public KI_HLADAS.HLT.Models.HLTInspectionResult HighResult;
+        public KI_HLADAS.HLT.Models.HLTInspectionResult LowResult;
+    }
+
     public struct HLT_MSG
     {
         public String Command;    // "Position", "Status", "Judgment", "BeamType"

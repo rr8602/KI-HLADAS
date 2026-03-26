@@ -39,6 +39,8 @@ namespace KI_HLADAS
 
         private int[] _highCDState;
         private int[] _lowCDState;
+        private Button[] btnHighCD;
+        private Button[] btnLowCD;
         private string _calibrationIniPath;
         private float _brightnessGain = 5.0f;
 
@@ -54,129 +56,12 @@ namespace KI_HLADAS
         public Frm_CalibrationHLT()
         {
             InitializeComponent();
-            SetupCalibrationUI();
             this.DoubleBuffered = true;
 
+            btnHighCD = new Button[] { btnHighCD0, btnHighCD1, btnHighCD2, btnHighCD3, btnHighCD4, btnHighCD5, btnHighCD6, btnHighCD7, btnHighCD8, btnHighCD9 };
+            btnLowCD = new Button[] { btnLowCD0, btnLowCD1, btnLowCD2, btnLowCD3, btnLowCD4, btnLowCD5, btnLowCD6, btnLowCD7, btnLowCD8, btnLowCD9 };
             _highCDState = new int[10];
             _lowCDState = new int[10];
-        }
-
-        #endregion
-
-        #region UI 구성
-
-        private void SetupCalibrationUI()
-        {
-            // ── HIGH CD ──
-            SetupCalButton(btnHighCDZero, "ZERO", 10, 25, 80, 35, grpHighCD);
-            btnHighCDZero.BackColor = COLOR_ZERO;
-
-            string[] highCDKeys = { "10000", "20000", "30000", "40000", "50000", "60000", "70000", "80000", "90000", "100000" };
-            for (int i = 0; i < 10; i++)
-            {
-                int row = i / 5, col = i % 5;
-                int x = 10 + col * 80, y = 72 + row * 95;
-                SetupCalButton(btnHighCD[i], highCDKeys[i], x, y, 75, 35, grpHighCD);
-                AddCDValueLabel(grpHighCD, "lblHighCDVal" + i, x, y + 38, 75);
-            }
-
-            // ── HIGH Angle ──
-            SetupCalButton(btnHighAngleZero, "ZERO", 165, 130, 80, 40, grpHighAngle);
-            btnHighAngleZero.BackColor = COLOR_ZERO;
-            SetupCalButton(btnHighAngleU2, "U2", 178, 25, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleU1, "U1", 178, 72, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleL2, "L2", 15, 135, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleL1, "L1", 90, 135, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleR1, "R1", 265, 135, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleR2, "R2", 340, 135, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleD1, "D1", 178, 192, 55, 35, grpHighAngle);
-            SetupCalButton(btnHighAngleD2, "D2", 178, 240, 55, 35, grpHighAngle);
-
-            AddAngleValueLabel(grpHighAngle, "lblHighZeroVal", 150, 172, 110);
-            AddAngleValueLabel(grpHighAngle, "lblHighU2Val", 163, 60, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighU1Val", 163, 108, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighL2Val", 0, 172, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighL1Val", 75, 172, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighR1Val", 250, 172, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighR2Val", 325, 172, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighD1Val", 163, 228, 85);
-            AddAngleValueLabel(grpHighAngle, "lblHighD2Val", 163, 278, 85);
-
-            // ── LOW CD ──
-            SetupCalButton(btnLowCDZero, "ZERO", 10, 25, 80, 35, grpLowCD);
-            btnLowCDZero.BackColor = COLOR_ZERO;
-
-            string[] lowCDKeys = { "2000", "5000", "8000", "10000", "15000", "20000", "25000", "30000", "35000", "40000" };
-            for (int i = 0; i < 10; i++)
-            {
-                int row = i / 5, col = i % 5;
-                int x = 10 + col * 80, y = 72 + row * 95;
-                SetupCalButton(btnLowCD[i], lowCDKeys[i], x, y, 75, 35, grpLowCD);
-                AddCDValueLabel(grpLowCD, "lblLowCDVal" + i, x, y + 38, 75);
-            }
-
-            // ── LOW Angle ──
-            SetupCalButton(btnLowAngleZero, "ZERO", 165, 130, 80, 40, grpLowAngle);
-            btnLowAngleZero.BackColor = COLOR_ZERO;
-            SetupCalButton(btnLowAngleU2, "U2", 178, 25, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleU1, "U1", 178, 72, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleL2, "L2", 15, 135, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleL1, "L1", 90, 135, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleR1, "R1", 265, 135, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleR2, "R2", 340, 135, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleD1, "D1", 178, 192, 55, 35, grpLowAngle);
-            SetupCalButton(btnLowAngleD2, "D2", 178, 240, 55, 35, grpLowAngle);
-
-            AddAngleValueLabel(grpLowAngle, "lblLowZeroVal", 150, 172, 110);
-            AddAngleValueLabel(grpLowAngle, "lblLowU2Val", 163, 60, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowU1Val", 163, 108, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowL2Val", 0, 172, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowL1Val", 75, 172, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowR1Val", 250, 172, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowR2Val", 325, 172, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowD1Val", 163, 228, 85);
-            AddAngleValueLabel(grpLowAngle, "lblLowD2Val", 163, 278, 85);
-        }
-
-        private void SetupCalButton(Button btn, string text, int x, int y, int w, int h, Control parent)
-        {
-            btn.Text = text;
-            btn.Location = new Point(x, y);
-            btn.Size = new Size(w, h);
-            btn.Font = new Font("맑은 고딕", 9F, FontStyle.Bold);
-            btn.ForeColor = Color.White;
-            btn.BackColor = COLOR_UNUSED;
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderColor = Color.Gray;
-            btn.FlatAppearance.BorderSize = 1;
-            btn.Cursor = System.Windows.Forms.Cursors.Hand;
-            parent.Controls.Add(btn);
-        }
-
-        private void AddCDValueLabel(Control parent, string name, int x, int y, int w)
-        {
-            Label lbl = new Label();
-            lbl.Name = name;
-            lbl.Location = new Point(x, y);
-            lbl.Size = new Size(w, 18);
-            lbl.Font = new Font("맑은 고딕", 8F);
-            lbl.ForeColor = Color.LightGray;
-            lbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            lbl.Text = "0";
-            parent.Controls.Add(lbl);
-        }
-
-        private void AddAngleValueLabel(Control parent, string name, int x, int y, int w)
-        {
-            Label lbl = new Label();
-            lbl.Name = name;
-            lbl.Location = new Point(x, y);
-            lbl.Size = new Size(w, 16);
-            lbl.Font = new Font("맑은 고딕", 7.5F);
-            lbl.ForeColor = Color.LightGray;
-            lbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            lbl.Text = "(0, 0)";
-            parent.Controls.Add(lbl);
         }
 
         #endregion
@@ -190,6 +75,7 @@ namespace KI_HLADAS
 
         private void Frm_CalibrationHLT_Load(object sender, EventArgs e)
         {
+            if (DesignMode) return;
             if (!_initialized) DoInitialize();
         }
 

@@ -12,7 +12,6 @@ namespace KI_HLADAS
 {
 	public partial class Frm_MainFrame : Form
 	{
-
 		const int WM_CLOSE = 0x0010;
 		const int WM_LBUTTONDOWN = 0x0201;
 		const int WM_LBUTTONUP = 0x0202;
@@ -306,5 +305,31 @@ namespace KI_HLADAS
         {
             Broker.NoticeHide("", "", "", false);
         }
+
+		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+		{
+			if (keyData == (Keys.Control | Keys.Shift | Keys.D))
+			{
+				OpenDevSettings();
+				return true;
+			}
+			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+		private Frm_DevSettings _devSettingsDlg;
+
+		private void OpenDevSettings()
+		{
+			// 이미 열려있으면 앞으로 가져오기
+			if (_devSettingsDlg != null && !_devSettingsDlg.IsDisposed)
+			{
+				_devSettingsDlg.BringToFront();
+				return;
+			}
+
+			_devSettingsDlg = new Frm_DevSettings();
+			_devSettingsDlg.FormClosed += (s, e) => { _devSettingsDlg = null; };
+			_devSettingsDlg.Show();
+		}
     }
 }

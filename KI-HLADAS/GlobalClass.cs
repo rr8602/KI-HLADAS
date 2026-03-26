@@ -57,52 +57,57 @@ namespace KI_HLADAS
 
 
 
-		////////////////////////////// INTERFACE CMD ////////////////////////////////////////////////
-		/// STEP에 사용되는 상수
-		public const int STEP_WAIT = 0;
+        ////////////////////////////// INTERFACE CMD ////////////////////////////////////////////////
+        /// STEP에 사용되는 상수
+        /// STEP에 사용되는 상수
+        public const int STEP_WAIT = 0;
+
+        public const int STEP_START_CYCLE = 100;
+        public const int STEP_CENTERING_RUN = 101;
+        public const int STEP_CENTERING_CHECK = 102;
+
+        // ADAS 동작 시에만 확인
+        public const int STEP_OBD_CONNECT = 103;
+        public const int STEP_OBD_CONNECT_CHECK = 104;
+
+        // HLT 동작
+        public const int STEP_HLT_MOVE = 200;
+        public const int STEP_HLT_MOVE_CHECK = 201;
+        public const int STEP_HLT_MOVE_ALIGN = 202;
+        public const int STEP_HLT_MOVE_ALIGN_CHECK = 203;
+
+        public const int STEP_HLT_MEASURE = 210;
+        public const int STEP_HLT_MEASURE_CHECK = 211;
+        public const int STEP_HLT_CHECK_NEXT_TEST = 212;
+
+        public const int STEP_HLT_FINISH = 213;
+        public const int STEP_HLT_SAVE_DATA = 214;
+
+        public const int STEP_HLT_HOME_MOVE = 215;
+        public const int STEP_HLT_HOME_MOVE_CHECK = 216;
+
+        //카메라 레이더 동시에 스레드 동작
+        public const int STEP_ADAS_START_CYCLE = 300;
+        public const int STEP_ADAS_THREAD_RUN = 301;
+        public const int STEP_ADAS_WAIT_END_EOL = 302;
+
+        public const int STEP_END_CYCLE = 900;
+
+        public const int STEP_OBD_DISCONNECT = 901;
+        public const int STEP_OBD_DISCONNECT_CHECK = 902;
+
+        public const int STEP_CENTERING_BACK = 903;
+        public const int STEP_CENTERING_BACK_CHECK = 904;
+
+        public const int STEP_EXIT_CAR_CHECK = 905;
 
 
-		public const int STEP_SCAN_BARCODE = 140;
-		public const int STEP_MOVE_WHEELBASE = 150;
-		public const int STEP_READY_POSITION = 160;
-		public const int STEP_CAR_IN = 170;
-		public const int STEP_ENTER_POSITION = 180;
+        //NOTICE Form에서 사용 되는 상수
+        public const int NOTICE_TOP = 1000;
+        public const int NOTICE_BODY = 1001;
+        public const int NOTICE_BOTTOM = 1002;
 
-		public const int STEP_PUSH_START = 200;
-		public const int STEP_TEST_POSITION = 205;
-		public const int STEP_CHECK_VEP_START = 210;
-
-		public const int STEP_SEND_PJI = 230;
-		public const int STEP_CHECK_READY = 240;
-
-		public const int STEP_GENBANC = 300;
-
-
-		public const int STEP_TEST_FINISH = 420;
-		public const int STEP_EXIT_POSITION = 430;
-		public const int STEP_RE_TEST = 440;
-		public const int STEP_BY_PASS = 480;
-		public const int STEP_CAR_OUT = 490;
-
-		public const int STEP_TEST_CLEAN_UP = 900;
-
-		public const int STEP_TIME_OUT = 999;
-		public const int STEP_ERROR = 1000;
-
-		public const int STEP_EXIT = 1999;
-		public const int STEP_CYCLE_STOP = 2000;
-		public const int STEP_MANUAL_MODE = 3000;
-		public const int STEP_EMERGENCY = 4000;
-
-		public const int STEP_SAFETY = 7000;
-
-
-		//NOTICE Form에서 사용 되는 상수
-		public const int NOTICE_TOP = 1000;
-		public const int NOTICE_BODY = 1001;
-		public const int NOTICE_BOTTOM = 1002;
-
-	}
+    }
 
 	public static class Hwnd
 	{
@@ -116,34 +121,28 @@ namespace KI_HLADAS
 	
 	public partial class GlobalClass
 	{
-		// private static 필드로 Lazy<T> 사용
-		private static readonly Lazy<GlobalClass> _instance = new Lazy<GlobalClass>(() => new GlobalClass());
+        // private static 필드로 Lazy<T> 사용
+        private static readonly Lazy<GlobalClass> _instance = new Lazy<GlobalClass>(() => new GlobalClass());
 
-		// public static property로 인스턴스 접근
-		public static GlobalClass Instance => _instance.Value;
+        // public static property로 인스턴스 접근
+        public static GlobalClass Instance => _instance.Value;
 
         public VirtualData virtualData = new VirtualData();
-		public FileLog gLog = new FileLog();
+        public FileLog gLog = new FileLog();
 
-		public PLCRead	PLCRead = new PLCRead();
-
-		public DBController DBController = new DBController();
-
-		public HLTController HLTController = new HLTController();
-
-
-		bool _bTestThreadRun = false;
+        public PLCRead PLCRead = new PLCRead();
+        public DBController DBController = new DBController();
+        public HLTController HLTController = new HLTController();
+        public TestThread _testThread;
+        bool _bTestThreadRun = false;
 
 		public bool IsTestThreadRun() {  return _bTestThreadRun; }
 		public void SetTestThreadRun(bool bRun) { _bTestThreadRun=bRun; }
+        public bool m_bNextStep = false;
 
+        /////////////////////////////////////////////////////////////////////////////////////
 
-
-
-
-		/////////////////////////////////////////////////////////////////////////////////////
-
-		private GlobalClass() 
+        private GlobalClass() 
 		{
 
 		}

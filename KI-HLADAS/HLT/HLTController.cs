@@ -33,10 +33,13 @@ namespace KI_HLADAS.HLT
         private StandardData _currentStandard;
 
         public event Action<byte[], int, int, bool> OnRawCameraFrame;
+        public event Action<byte[], int, int, bool> OnAlignmentRawFrame;
+        public event Action OnAlignmentStopped;
         public event Action<AnalysisResult, JudgmentResult> OnAnalysisComplete;
         public event Action<AlignmentResult> OnAlignmentComplete;
         public event Action<InspectionState> OnStateChanged;
         public event Action<string> OnError;
+        public event Action OnCameraConnectionChanged;
 
         private volatile bool _alignmentRunning;
         private volatile bool _measurementRunning;
@@ -205,6 +208,7 @@ namespace KI_HLADAS.HLT
                     return false;
                 }
 
+                OnCameraConnectionChanged?.Invoke();
                 return true;
             }
             catch (Exception ex)
@@ -225,6 +229,7 @@ namespace KI_HLADAS.HLT
                 _alignmentCamera.Close();
                 _alignmentCamera.Dispose();
                 _alignmentCamera = null;
+                OnCameraConnectionChanged?.Invoke();
             }
         }
 
@@ -292,6 +297,9 @@ namespace KI_HLADAS.HLT
             {
                 CurrentState = InspectionState.Idle;
             }
+
+            if (OnAlignmentStopped != null)
+                OnAlignmentStopped();
         }
 
         public string GetAlignmentCameraInfo()
@@ -324,6 +332,7 @@ namespace KI_HLADAS.HLT
                     return false;
                 }
 
+                OnCameraConnectionChanged?.Invoke();
                 return true;
             }
             catch (Exception ex)
@@ -344,6 +353,7 @@ namespace KI_HLADAS.HLT
                 _measurementCamera.Close();
                 _measurementCamera.Dispose();
                 _measurementCamera = null;
+                OnCameraConnectionChanged?.Invoke();
             }
         }
 
@@ -397,6 +407,70 @@ namespace KI_HLADAS.HLT
             if (_measurementCamera == null || !_measurementCamera.IsConnected) return 0;
             return _measurementCamera.GetBlacklevelOffset();
         }
+
+        public bool SetMeasurementExposure(double exposureMs)
+        {
+            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
+            return _measurementCamera.SetExposureTime(exposureMs);
+        }
+
+        public double GetMeasurementExposure()
+        {
+            if (_measurementCamera == null || !_measurementCamera.IsConnected) return 0;
+            return _measurementCamera.GetExposureTime();
+        }
+
+        public bool SetMeasurementGamma(int gamma)
+        {
+            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
+            return _measurementCamera.SetGamma(gamma);
+        }
+
+        #region 정대 카메라 파라미터
+
+        public bool SetAlignmentGain(int gain)
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
+            return _alignmentCamera.SetGain(gain);
+        }
+
+        public int GetAlignmentGain()
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
+            return _alignmentCamera.GetGain();
+        }
+
+        public bool SetAlignmentBlackLevel(int offset)
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
+            return _alignmentCamera.SetBlacklevelOffset(offset);
+        }
+
+        public int GetAlignmentBlackLevel()
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
+            return _alignmentCamera.GetBlacklevelOffset();
+        }
+
+        public bool SetAlignmentExposure(double exposureMs)
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
+            return _alignmentCamera.SetExposureTime(exposureMs);
+        }
+
+        public double GetAlignmentExposure()
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
+            return _alignmentCamera.GetExposureTime();
+        }
+
+        public bool SetAlignmentGamma(int gamma)
+        {
+            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
+            return _alignmentCamera.SetGamma(gamma);
+        }
+
+        #endregion
 
         public bool StartMeasurement()
         {
@@ -461,6 +535,9 @@ namespace KI_HLADAS.HLT
         {
             if (OnRawCameraFrame != null)
                 OnRawCameraFrame(data, w, h, isMono);
+
+            if (OnAlignmentRawFrame != null)
+                OnAlignmentRawFrame(data, w, h, isMono);
 
             if (_alignAnalyzing) return;
             _alignAnalyzing = true;

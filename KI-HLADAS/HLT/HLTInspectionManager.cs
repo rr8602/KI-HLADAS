@@ -7,7 +7,8 @@ namespace KI_HLADAS.HLT
 {
     /// <summary>
     /// 헤드라이트 검사 시퀀스 관리자
-    /// 시퀀스: Main → Align(N01) → Measure(N01) → Align(N02) → Measure(N02) → Result
+    /// 시퀀스: Main → [N01→Align→Measure] → [N02→Align→Measure] → [N03→Align→Measure] → [N04→Align→Measure] → Result
+    /// 4항목: 상향좌, 하향좌, 상향우, 하향우 (순서는 SidePriority + BeamPriority로 결정)
     /// UI 스레드에서 버튼 클릭으로 진행 (스레드 미사용)
     /// </summary>
     public class HLTInspectionManager
@@ -15,9 +16,14 @@ namespace KI_HLADAS.HLT
         #region 필드
 
         private InspectionStep _step = InspectionStep.N00;
-        private BeamType _beamType = BeamType.HighBeam;
-        private SidePriority _priority = SidePriority.LeftFirst;
         private ViewState _currentView = ViewState.Main;
+
+        // 검사 순서 설정
+        private SidePriority _sidePriority = SidePriority.LeftFirst;
+        private BeamPriority _beamPriority = BeamPriority.HighFirst;
+
+        // 4항목 시퀀스 (SidePriority + BeamPriority에 따라 빌드)
+        private InspectionItem[] _sequence = new InspectionItem[4];
 
         // 검사 결과 (HIGH / LOW)
         private HLTInspectionResult _resultHigh = new HLTInspectionResult();
@@ -52,22 +58,56 @@ namespace KI_HLADAS.HLT
 
         #endregion
 
+        #region 내부 구조체
+
+        /// <summary>
+        /// 시퀀스 한 항목의 빔 타입 + 측 정보
+        /// </summary>
+        private struct InspectionItem
+        {
+            public BeamType Beam;
+            public int Side; // 0=좌, 1=우
+            public string DisplayName;
+
+            public InspectionItem(BeamType beam, int side, string name)
+            {
+                Beam = beam;
+                Side = side;
+                DisplayName = name;
+            }
+        }
+
+        #endregion
+
         #region 이벤트
 
         public event Action<ViewState> OnViewChanged;
         public event Action<string> OnLog;
-        public event Action<HLTInspectionResult, BeamType> OnInspectionComplete;
+        public event Action<HLTInspectionResult, HLTInspectionResult> OnInspectionComplete;
 
         #endregion
 
         #region 속성
 
         public InspectionStep Step { get { return _step; } }
-        public BeamType CurrentBeamType { get { return _beamType; } }
         public ViewState CurrentView { get { return _currentView; } }
         public HLTInspectionResult ResultHigh { get { return _resultHigh; } }
         public HLTInspectionResult ResultLow { get { return _resultLow; } }
-        public SidePriority Priority { get { return _priority; } set { _priority = value; } }
+        public SidePriority SidePriority { get { return _sidePriority; } set { _sidePriority = value; BuildSequence(); } }
+        public BeamPriority BeamPriority { get { return _beamPriority; } set { _beamPriority = value; BuildSequence(); } }
+
+        /// <summary>
+        /// 현재 단계의 빔 타입
+        /// </summary>
+        public BeamType CurrentBeamType
+        {
+            get
+            {
+                int idx = StepToIndex(_step);
+                if (idx < 0 || idx >= 4) return BeamType.HighBeam;
+                return _sequence[idx].Beam;
+            }
+        }
 
         /// <summary>
         /// 현재 단계에서 측정 중인 측 (0=좌, 1=우)
@@ -76,10 +116,9 @@ namespace KI_HLADAS.HLT
         {
             get
             {
-                if (_priority == SidePriority.LeftFirst)
-                    return _step == InspectionStep.N01 ? 0 : 1;
-                else
-                    return _step == InspectionStep.N01 ? 1 : 0;
+                int idx = StepToIndex(_step);
+                if (idx < 0 || idx >= 4) return 0;
+                return _sequence[idx].Side;
             }
         }
 
@@ -91,6 +130,19 @@ namespace KI_HLADAS.HLT
             get { return CurrentSide == 0 ? "좌측" : "우측"; }
         }
 
+        /// <summary>
+        /// 현재 항목 이름 (표시용: "상향좌", "하향우" 등)
+        /// </summary>
+        public string CurrentItemName
+        {
+            get
+            {
+                int idx = StepToIndex(_step);
+                if (idx < 0 || idx >= 4) return "";
+                return _sequence[idx].DisplayName;
+            }
+        }
+
         #endregion
 
         #region 초기화
@@ -99,14 +151,54 @@ namespace KI_HLADAS.HLT
         {
             _database = database;
             _dataClient = dataClient;
+            BuildSequence();
+        }
+
+        /// <summary>
+        /// SidePriority + BeamPriority에 따라 4항목 시퀀스 빌드
+        /// </summary>
+        private void BuildSequence()
+        {
+            // 좌→우, 상향→하향 (기본)
+            // N01: 상향좌, N02: 하향좌, N03: 상향우, N04: 하향우
+            if (_sidePriority == SidePriority.LeftFirst && _beamPriority == BeamPriority.HighFirst)
+            {
+                _sequence[0] = new InspectionItem(BeamType.HighBeam, 0, "상향좌");
+                _sequence[1] = new InspectionItem(BeamType.LowBeam, 0, "하향좌");
+                _sequence[2] = new InspectionItem(BeamType.HighBeam, 1, "상향우");
+                _sequence[3] = new InspectionItem(BeamType.LowBeam, 1, "하향우");
+            }
+            // 좌→우, 하향→상향
+            else if (_sidePriority == SidePriority.LeftFirst && _beamPriority == BeamPriority.LowFirst)
+            {
+                _sequence[0] = new InspectionItem(BeamType.LowBeam, 0, "하향좌");
+                _sequence[1] = new InspectionItem(BeamType.HighBeam, 0, "상향좌");
+                _sequence[2] = new InspectionItem(BeamType.LowBeam, 1, "하향우");
+                _sequence[3] = new InspectionItem(BeamType.HighBeam, 1, "상향우");
+            }
+            // 우→좌, 상향→하향
+            else if (_sidePriority == SidePriority.RightFirst && _beamPriority == BeamPriority.HighFirst)
+            {
+                _sequence[0] = new InspectionItem(BeamType.HighBeam, 1, "상향우");
+                _sequence[1] = new InspectionItem(BeamType.LowBeam, 1, "하향우");
+                _sequence[2] = new InspectionItem(BeamType.HighBeam, 0, "상향좌");
+                _sequence[3] = new InspectionItem(BeamType.LowBeam, 0, "하향좌");
+            }
+            // 우→좌, 하향→상향
+            else
+            {
+                _sequence[0] = new InspectionItem(BeamType.LowBeam, 1, "하향우");
+                _sequence[1] = new InspectionItem(BeamType.HighBeam, 1, "상향우");
+                _sequence[2] = new InspectionItem(BeamType.LowBeam, 0, "하향좌");
+                _sequence[3] = new InspectionItem(BeamType.HighBeam, 0, "상향좌");
+            }
         }
 
         /// <summary>
         /// 검사 시작 — Main 화면에서 호출
         /// </summary>
-        public void StartInspection(BeamType beamType, string jsno, string cno, string kind, string type)
+        public void StartInspection(string jsno, string cno, string kind, string type)
         {
-            _beamType = beamType;
             _jsno = jsno;
             _cno = cno;
             _kind = kind;
@@ -118,9 +210,20 @@ namespace KI_HLADAS.HLT
             _resultHigh = RestoreOrCreate(jsno, cno, kind, type, 0);
             _resultLow = RestoreOrCreate(jsno, cno, kind, type, 1);
 
-            Log("검사 시작: {0}, {1}, 빔={2}", jsno, cno, beamType);
+            Log("검사 시작: {0}, {1}, 시퀀스=[{2}→{3}→{4}→{5}]",
+                jsno, cno,
+                _sequence[0].DisplayName, _sequence[1].DisplayName,
+                _sequence[2].DisplayName, _sequence[3].DisplayName);
 
             ChangeView(ViewState.Align);
+        }
+
+        /// <summary>
+        /// 기존 StartInspection 호환 (BeamType 파라미터 무시)
+        /// </summary>
+        public void StartInspection(BeamType beamType, string jsno, string cno, string kind, string type)
+        {
+            StartInspection(jsno, cno, kind, type);
         }
 
         private HLTInspectionResult RestoreOrCreate(string jsno, string cno, string kind, string type, int nHorL)
@@ -210,12 +313,13 @@ namespace KI_HLADAS.HLT
         {
             if (_step == InspectionStep.N00) return;
 
-            Log("정대 완료 ({0}, {1})", _step, CurrentSideName);
+            Log("정대 완료 ({0}, {1})", _step, CurrentItemName);
             ChangeView(ViewState.Measure);
         }
 
         /// <summary>
         /// 측정 화면에서 NEXT 클릭 → 결과 저장 + 다음 단계
+        /// N01→N02→N03→N04→완료
         /// </summary>
         public void MeasureNext()
         {
@@ -227,31 +331,53 @@ namespace KI_HLADAS.HLT
             // 측정 데이터 → 결과 구조체
             MakeResultData(result, side);
 
+            Log("{0} 측정 완료 ({1}, {2}={3})",
+                CurrentItemName, CurrentBeamType, side == 0 ? "좌" : "우", _step);
+
             if (_step == InspectionStep.N01)
             {
-                // 1번째 측 완료 → N02로 진행 → 정대 화면
                 _step = InspectionStep.N02;
-                Log("1번째 측 완료 ({0}) → 2번째 측 정대로", side == 0 ? "좌" : "우");
+                Log("→ 2번째 항목 ({0}) 정대로", _sequence[1].DisplayName);
                 ChangeView(ViewState.Align);
             }
             else if (_step == InspectionStep.N02)
             {
-                // 2번째 측 완료 → 종합판정 → DB저장 → 서버전송 → 결과화면
+                _step = InspectionStep.N03;
+                Log("→ 3번째 항목 ({0}) 정대로", _sequence[2].DisplayName);
+                ChangeView(ViewState.Align);
+            }
+            else if (_step == InspectionStep.N03)
+            {
+                _step = InspectionStep.N04;
+                Log("→ 4번째 항목 ({0}) 정대로", _sequence[3].DisplayName);
+                ChangeView(ViewState.Align);
+            }
+            else if (_step == InspectionStep.N04)
+            {
+                // 4번째 항목 완료 → 종합판정 → DB저장 → 서버전송 → 결과화면
                 _step = InspectionStep.N00;
 
-                result.CalcTotalPan();
-                result.TEST_DATE = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                // HIGH/LOW 모두 종합판정
+                _resultHigh.CalcTotalPan();
+                _resultLow.CalcTotalPan();
 
-                Log("2번째 측 완료 ({0}) → 종합판정: {1}", side == 0 ? "좌" : "우", result.TOTALPAN);
+                string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                _resultHigh.TEST_DATE = now;
+                _resultLow.TEST_DATE = now;
 
-                // DB 저장
-                SaveResult(result);
+                Log("4항목 완료 → HIGH 판정: {0}, LOW 판정: {1}",
+                    _resultHigh.TOTALPAN, _resultLow.TOTALPAN);
 
-                // 서버 전송
-                SendResult(result);
+                // DB 저장 (HIGH + LOW 모두)
+                SaveResult(_resultHigh, BeamType.HighBeam);
+                SaveResult(_resultLow, BeamType.LowBeam);
+
+                // 서버 전송 (HIGH + LOW 모두)
+                SendResult(_resultHigh, BeamType.HighBeam);
+                SendResult(_resultLow, BeamType.LowBeam);
 
                 // 완료 이벤트
-                OnInspectionComplete?.Invoke(result, _beamType);
+                OnInspectionComplete?.Invoke(_resultHigh, _resultLow);
 
                 // 결과 화면으로
                 ChangeView(ViewState.Result);
@@ -315,15 +441,15 @@ namespace KI_HLADAS.HLT
 
         #region DB 저장
 
-        private void SaveResult(HLTInspectionResult result)
+        private void SaveResult(HLTInspectionResult result, BeamType beamType)
         {
             try
             {
                 if (_database == null) return;
 
-                int tableType = (_beamType == BeamType.HighBeam) ? 0 : 1;
+                int tableType = (beamType == BeamType.HighBeam) ? 0 : 1;
                 _database.InsertResult(result, tableType);
-                Log("DB 저장 완료: {0}", _beamType);
+                Log("DB 저장 완료: {0}", beamType);
             }
             catch (Exception ex)
             {
@@ -335,7 +461,7 @@ namespace KI_HLADAS.HLT
 
         #region 서버 전송
 
-        private void SendResult(HLTInspectionResult result)
+        private void SendResult(HLTInspectionResult result, BeamType beamType)
         {
             try
             {
@@ -368,7 +494,7 @@ namespace KI_HLADAS.HLT
                 };
 
                 SendResult sendResult;
-                if (_beamType == BeamType.LowBeam)
+                if (beamType == BeamType.LowBeam)
                     sendResult = _dataClient.SendLowResult(data);
                 else
                     sendResult = _dataClient.SendHighResult(data);
@@ -376,7 +502,7 @@ namespace KI_HLADAS.HLT
                 if (sendResult.Success)
                 {
                     result.SEND = "Y";
-                    Log("서버 전송 성공: {0}", _beamType);
+                    Log("서버 전송 성공: {0}", beamType);
                 }
                 else
                 {
@@ -403,9 +529,27 @@ namespace KI_HLADAS.HLT
 
         #region 내부 유틸
 
+        /// <summary>
+        /// 현재 단계의 빔 타입에 따라 HIGH 또는 LOW 결과 반환
+        /// </summary>
         private HLTInspectionResult GetCurrentResult()
         {
-            return _beamType == BeamType.HighBeam ? _resultHigh : _resultLow;
+            return CurrentBeamType == BeamType.HighBeam ? _resultHigh : _resultLow;
+        }
+
+        /// <summary>
+        /// InspectionStep → 시퀀스 배열 인덱스 (0-based)
+        /// </summary>
+        private int StepToIndex(InspectionStep step)
+        {
+            switch (step)
+            {
+                case InspectionStep.N01: return 0;
+                case InspectionStep.N02: return 1;
+                case InspectionStep.N03: return 2;
+                case InspectionStep.N04: return 3;
+                default: return -1;
+            }
         }
 
         private void ChangeView(ViewState view)

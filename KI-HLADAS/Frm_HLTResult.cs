@@ -19,8 +19,13 @@ namespace KI_HLADAS
         public Frm_HLTResult()
         {
             InitializeComponent();
-            // 초기 레이아웃 계산
-            LayoutResultTable();
+            if (!DesignMode)
+                LayoutResultTable();
+        }
+
+        public void HideMainButton()
+        {
+            btnMain.Visible = false;
         }
 
         private void btnMain_Click(object sender, EventArgs e)
@@ -33,11 +38,14 @@ namespace KI_HLADAS
 
         private void Frm_HLTResult_Resize(object sender, EventArgs e)
         {
+            if (DesignMode) return;
             LayoutResultTable();
         }
 
         private void LayoutResultTable()
         {
+            if (lblHighHeader == null || btnMain == null) return;
+
             int w = this.ClientSize.Width;
             int h = this.ClientSize.Height;
             if (w < 100 || h < 100) return;

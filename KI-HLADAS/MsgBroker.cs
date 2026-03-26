@@ -21,6 +21,7 @@ namespace KI_HLADAS
         public static class HLT
         {
             public const string Msg = "HLT.Message";
+            public const string Result = "HLT.Result";
         }
 
         public static class DS

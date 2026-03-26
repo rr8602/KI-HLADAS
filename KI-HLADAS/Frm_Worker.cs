@@ -1,53 +1,68 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+using System;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using KI_HLADAS.HLT;
+using KI_HLADAS.HLT.Camera;
 
 namespace KI_HLADAS
 {
 	public partial class Frm_Worker : Form
 	{
-		private Point mousePoint; // 현재 마우스 포인터의 좌표저장 변수 선언
+		private Point mousePoint;
 
 		Frm_WorkerAdas adasDlg = null;
 		Frm_WorkerHLT hltDlg = null;
+
+		// 정대 카메라 오버레이 (Frm_WorkerHLT 영역 위에 덮어씌움)
+		private PictureBox _alignOverlay = null;
+		private HLTController _hltController;
+		private volatile bool _overlayVisible;
 
 		public Frm_Worker()
 		{
 			InitializeComponent();
 		}
+
 		protected override CreateParams CreateParams
 		{
 			get
 			{
 				const int WS_CAPTION = 0x00C00000;
 				CreateParams cp = base.CreateParams;
-				cp.Style &= ~WS_CAPTION; // WS_CAPTION 비트 제거 → 타이틀바 제거
+				cp.Style &= ~WS_CAPTION;
 				return cp;
 			}
 		}
+
 		private void Frm_Worker_MouseDown(object sender, MouseEventArgs e)
 		{
-			mousePoint = new Point(e.X, e.Y); //현재 마우스 좌표 저장
+			mousePoint = new Point(e.X, e.Y);
 		}
 
 		private void Frm_Worker_MouseMove(object sender, MouseEventArgs e)
 		{
-			if ((e.Button & MouseButtons.Left) == MouseButtons.Left) //마우스 왼쪽 클릭 시에만 실행
+			if ((e.Button & MouseButtons.Left) == MouseButtons.Left)
 			{
-				//폼의 위치를 드래그중인 마우스의 좌표로 이동 
 				Location = new Point(Left - (mousePoint.X - e.X), Top - (mousePoint.Y - e.Y));
 			}
 		}
+
 		private void Frm_Worker_Load(object sender, EventArgs e)
 		{
+			_hltController = GlobalClass.Instance.HLTController;
 			CreateDlgs();
+			CreateAlignOverlay();
 
+			// 정대 카메라 프레임 구독 — 프레임이 오면 자동으로 오버레이 표시
+			// 정대 중지 구독 — 중지되면 오버레이 숨김
+			if (_hltController != null)
+			{
+				_hltController.OnAlignmentRawFrame += OnAlignmentRawFrame;
+				_hltController.OnAlignmentStopped += OnAlignmentStopped;
+			}
+
+			// TestThread STEP 변경 구독
+			Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
 		}
 
 		private void CreateDlgs()
@@ -60,27 +75,147 @@ namespace KI_HLADAS
 			hltDlg.StartPosition = FormStartPosition.Manual;
 			hltDlg.Location = new Point(15, 110);
 			hltDlg.Width = nHltWidth;
-			hltDlg.Height = Constants.WorkerViewHeight - 120;	//1040-120
+			hltDlg.Height = Constants.WorkerViewHeight - 120;
 			hltDlg.Show();
-
-
 
 			adasDlg = new Frm_WorkerAdas();
 			adasDlg.TopLevel = false;
 			this.Controls.Add(adasDlg);
 			adasDlg.StartPosition = FormStartPosition.Manual;
 			adasDlg.Location = new Point(15 + nHltWidth + 10, 110);
-			adasDlg.Width = Constants.WorkerViewWidth - nHltWidth - 50 ;
+			adasDlg.Width = Constants.WorkerViewWidth - nHltWidth - 50;
 			adasDlg.Height = Constants.SubViewHeight - 300;
-
 			adasDlg.Show();
-
-
 		}
 
+		private void CreateAlignOverlay()
+		{
+			_alignOverlay = new DoubleBufferedPictureBox();
+			_alignOverlay.Name = "alignOverlay";
+			_alignOverlay.Location = new Point(15, 110);
+			_alignOverlay.Size = new Size(1400, Constants.WorkerViewHeight - 120);
+			_alignOverlay.BackColor = Color.Black;
+			_alignOverlay.SizeMode = PictureBoxSizeMode.StretchImage;
+			_alignOverlay.Visible = false;
+
+			this.Controls.Add(_alignOverlay);
+			_alignOverlay.BringToFront();
+		}
+
+		/// <summary>
+		/// 정대 카메라 프레임 수신 → Bitmap 변환 → 오버레이에 표시
+		/// 프레임이 들어오면 자동으로 오버레이 표시 (수동 START/TestThread 모두 대응)
+		/// </summary>
+		private void OnAlignmentRawFrame(byte[] data, int w, int h, bool isMono)
+		{
+			if (_alignOverlay == null || _alignOverlay.IsDisposed) return;
+
+			try
+			{
+				Bitmap bmp = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
+
+				_alignOverlay.BeginInvoke(new Action(() =>
+				{
+					if (_alignOverlay == null || _alignOverlay.IsDisposed)
+					{
+						bmp.Dispose();
+						return;
+					}
+
+					// 프레임이 들어왔는데 오버레이가 안 보이면 자동 표시
+					if (!_overlayVisible)
+					{
+						_overlayVisible = true;
+						_alignOverlay.Visible = true;
+						_alignOverlay.BringToFront();
+					}
+
+					Bitmap old = _alignOverlay.Image as Bitmap;
+					_alignOverlay.Image = bmp;
+					if (old != null) old.Dispose();
+				}));
+			}
+			catch
+			{
+				// 프레임 손실은 무시
+			}
+		}
+
+		/// <summary>
+		/// 정대 카메라 중지 이벤트 수신 → 오버레이 숨김
+		/// </summary>
+		private void OnAlignmentStopped()
+		{
+			HideAlignOverlay();
+		}
+
+		public void HideAlignOverlay()
+		{
+			if (this.InvokeRequired)
+			{
+				this.BeginInvoke(new Action(HideAlignOverlay));
+				return;
+			}
+
+			if (_alignOverlay == null) return;
+			_overlayVisible = false;
+			_alignOverlay.Visible = false;
+
+			// 오버레이 이미지 해제
+			Bitmap old = _alignOverlay.Image as Bitmap;
+			_alignOverlay.Image = null;
+			if (old != null) old.Dispose();
+		}
+
+		private void OnTestStepChanged(object data)
+		{
+			if (this.InvokeRequired)
+			{
+				this.BeginInvoke(new Action<object>(OnTestStepChanged), data);
+				return;
+			}
+
+			string step = data as string;
+			if (step == null) return;
+
+			switch (step)
+			{
+				// 측정 시작 → 정대 오버레이 숨김, CrossControl 표시
+				case "STEP_HLT_MEASURE":
+				case "STEP_HLT_MEASURE_CHECK":
+				case "STEP_END_CYCLE":
+					HideAlignOverlay();
+					break;
+
+				// STEP_WAIT: 정대 카메라가 실제로 꺼졌으면 숨김
+				case "STEP_WAIT":
+					if (_hltController != null && !_hltController.IsAlignmentRunning)
+						HideAlignOverlay();
+					break;
+			}
+		}
 
 		private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
 		{
+			Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnTestStepChanged);
+
+			_overlayVisible = false;
+
+			if (_hltController != null)
+			{
+				_hltController.OnAlignmentRawFrame -= OnAlignmentRawFrame;
+				_hltController.OnAlignmentStopped -= OnAlignmentStopped;
+			}
+
+			if (_alignOverlay != null)
+			{
+				Bitmap old = _alignOverlay.Image as Bitmap;
+				_alignOverlay.Image = null;
+				if (old != null) old.Dispose();
+				_alignOverlay.Dispose();
+				_alignOverlay = null;
+			}
+
 			if (adasDlg != null)
 			{
 				adasDlg.Close();
@@ -89,7 +224,7 @@ namespace KI_HLADAS
 			}
 			if (hltDlg != null)
 			{
-				hltDlg.Show();
+				hltDlg.Close();
 				hltDlg.Dispose();
 				hltDlg = null;
 			}

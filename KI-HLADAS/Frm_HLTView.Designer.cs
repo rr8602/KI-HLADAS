@@ -55,14 +55,6 @@ namespace KI_HLADAS
             this.btnBackToAlign = new System.Windows.Forms.Button();
             this.btnCalibration = new System.Windows.Forms.Button();
 
-            this.lblParamTitle = new System.Windows.Forms.Label();
-            this.lblGainLabel = new System.Windows.Forms.Label();
-            this.trkGain = new System.Windows.Forms.TrackBar();
-            this.txtGainValue = new System.Windows.Forms.TextBox();
-            this.lblBlackLevelLabel = new System.Windows.Forms.Label();
-            this.trkBlackLevel = new System.Windows.Forms.TrackBar();
-            this.txtBlackLevelValue = new System.Windows.Forms.TextBox();
-
             this.panelStatus = new System.Windows.Forms.Panel();
             this.lblBeamType = new System.Windows.Forms.Label();
             this.lblModelName = new System.Windows.Forms.Label();
@@ -261,18 +253,10 @@ namespace KI_HLADAS
             this.panelMeasureControls.Controls.Add(this.cboModel);
             this.panelMeasureControls.Controls.Add(this.btnBackToAlign);
             this.panelMeasureControls.Controls.Add(this.btnCalibration);
-            this.panelMeasureControls.Controls.Add(this.lblParamTitle);
-            this.panelMeasureControls.Controls.Add(this.lblGainLabel);
-            this.panelMeasureControls.Controls.Add(this.trkGain);
-            this.panelMeasureControls.Controls.Add(this.txtGainValue);
-            this.panelMeasureControls.Controls.Add(this.lblBlackLevelLabel);
-            this.panelMeasureControls.Controls.Add(this.trkBlackLevel);
-            this.panelMeasureControls.Controls.Add(this.txtBlackLevelValue);
             this.panelMeasureControls.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelMeasureControls.AutoScroll = true;
             this.panelMeasureControls.Name = "panelMeasureControls";
             this.panelMeasureControls.TabIndex = 1;
-            this.panelMeasureControls.Visible = false;
 
             this.lblMeasureCameraLabel.Font = new System.Drawing.Font("Arial", 10F, System.Drawing.FontStyle.Bold);
             this.lblMeasureCameraLabel.ForeColor = System.Drawing.Color.White;
@@ -463,81 +447,6 @@ namespace KI_HLADAS
             this.btnCalibration.UseVisualStyleBackColor = false;
             this.btnCalibration.Click += new System.EventHandler(this.btnCalibration_Click);
 
-            this.lblParamTitle.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold);
-            this.lblParamTitle.ForeColor = System.Drawing.Color.FromArgb(0, 180, 255);
-            this.lblParamTitle.Location = new System.Drawing.Point(15, 376);
-            this.lblParamTitle.Name = "lblParamTitle";
-            this.lblParamTitle.Size = new System.Drawing.Size(390, 16);
-            this.lblParamTitle.Text = "── Camera ──";
-            this.lblParamTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-
-
-            this.lblGainLabel.Font = new System.Drawing.Font("Arial", 8F, System.Drawing.FontStyle.Bold);
-            this.lblGainLabel.ForeColor = System.Drawing.Color.LightGray;
-            this.lblGainLabel.Location = new System.Drawing.Point(15, 400);
-            this.lblGainLabel.Name = "lblGainLabel";
-            this.lblGainLabel.Size = new System.Drawing.Size(65, 18);
-            this.lblGainLabel.Text = "게인";
-            this.lblGainLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
-            ((System.ComponentModel.ISupportInitialize)(this.trkGain)).BeginInit();
-            this.trkGain.Location = new System.Drawing.Point(80, 394);
-            this.trkGain.Name = "trkGain";
-            this.trkGain.Size = new System.Drawing.Size(230, 28);
-            this.trkGain.Minimum = 0;
-            this.trkGain.Maximum = 100;
-            this.trkGain.Value = 0;
-            this.trkGain.TickStyle = System.Windows.Forms.TickStyle.None;
-            this.trkGain.SmallChange = 1;
-            this.trkGain.LargeChange = 5;
-            this.trkGain.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
-            this.trkGain.Scroll += new System.EventHandler(this.trkGain_Scroll);
-            ((System.ComponentModel.ISupportInitialize)(this.trkGain)).EndInit();
-
-            this.txtGainValue.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Bold);
-            this.txtGainValue.ForeColor = System.Drawing.Color.Yellow;
-            this.txtGainValue.BackColor = System.Drawing.Color.FromArgb(50, 50, 55);
-            this.txtGainValue.Location = new System.Drawing.Point(315, 398);
-            this.txtGainValue.Name = "txtGainValue";
-            this.txtGainValue.Size = new System.Drawing.Size(85, 22);
-            this.txtGainValue.Text = "0";
-            this.txtGainValue.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtGainValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtGainValue.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtGainValue_KeyDown);
-
-            this.lblBlackLevelLabel.Font = new System.Drawing.Font("Arial", 8F, System.Drawing.FontStyle.Bold);
-            this.lblBlackLevelLabel.ForeColor = System.Drawing.Color.LightGray;
-            this.lblBlackLevelLabel.Location = new System.Drawing.Point(15, 436);
-            this.lblBlackLevelLabel.Name = "lblBlackLevelLabel";
-            this.lblBlackLevelLabel.Size = new System.Drawing.Size(65, 18);
-            this.lblBlackLevelLabel.Text = "흑색레벨";
-            this.lblBlackLevelLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-
-            ((System.ComponentModel.ISupportInitialize)(this.trkBlackLevel)).BeginInit();
-            this.trkBlackLevel.Location = new System.Drawing.Point(80, 430);
-            this.trkBlackLevel.Name = "trkBlackLevel";
-            this.trkBlackLevel.Size = new System.Drawing.Size(230, 28);
-            this.trkBlackLevel.Minimum = 0;
-            this.trkBlackLevel.Maximum = 255;
-            this.trkBlackLevel.Value = 0;
-            this.trkBlackLevel.TickStyle = System.Windows.Forms.TickStyle.None;
-            this.trkBlackLevel.SmallChange = 1;
-            this.trkBlackLevel.LargeChange = 10;
-            this.trkBlackLevel.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
-            this.trkBlackLevel.Scroll += new System.EventHandler(this.trkBlackLevel_Scroll);
-            ((System.ComponentModel.ISupportInitialize)(this.trkBlackLevel)).EndInit();
-
-            this.txtBlackLevelValue.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Bold);
-            this.txtBlackLevelValue.ForeColor = System.Drawing.Color.Yellow;
-            this.txtBlackLevelValue.BackColor = System.Drawing.Color.FromArgb(50, 50, 55);
-            this.txtBlackLevelValue.Location = new System.Drawing.Point(315, 434);
-            this.txtBlackLevelValue.Name = "txtBlackLevelValue";
-            this.txtBlackLevelValue.Size = new System.Drawing.Size(85, 22);
-            this.txtBlackLevelValue.Text = "0";
-            this.txtBlackLevelValue.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtBlackLevelValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtBlackLevelValue.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtBlackLevelValue_KeyDown);
-
             this.btnMeasureNext = new System.Windows.Forms.Button();
             this.btnMeasureNext.Text = "NEXT ▶";
             this.btnMeasureNext.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
@@ -546,7 +455,7 @@ namespace KI_HLADAS
             this.btnMeasureNext.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnMeasureNext.FlatAppearance.BorderSize = 0;
             this.btnMeasureNext.Size = new System.Drawing.Size(390, 36);
-            this.btnMeasureNext.Location = new System.Drawing.Point(15, 468);
+            this.btnMeasureNext.Location = new System.Drawing.Point(15, 380);
             this.btnMeasureNext.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnMeasureNext.Visible = false;
             this.btnMeasureNext.Name = "btnMeasureNext";
@@ -558,7 +467,7 @@ namespace KI_HLADAS
             this.btnBackToAlign.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBackToAlign.Font = new System.Drawing.Font("Arial", 10F, System.Drawing.FontStyle.Bold);
             this.btnBackToAlign.ForeColor = System.Drawing.Color.White;
-            this.btnBackToAlign.Location = new System.Drawing.Point(15, 508);
+            this.btnBackToAlign.Location = new System.Drawing.Point(15, 422);
             this.btnBackToAlign.Name = "btnBackToAlign";
             this.btnBackToAlign.Size = new System.Drawing.Size(390, 32);
             this.btnBackToAlign.TabIndex = 12;
@@ -569,7 +478,6 @@ namespace KI_HLADAS
             this.panelResultControls.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
             this.panelResultControls.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelResultControls.Name = "panelResultControls";
-            this.panelResultControls.Visible = false;
 
             this.btnMainFromResult.Text = "MAIN";
             this.btnMainFromResult.Font = new System.Drawing.Font("맑은 고딕", 14F, System.Drawing.FontStyle.Bold);
@@ -737,12 +645,5 @@ namespace KI_HLADAS
         private System.Windows.Forms.TextBox txtHeight;
         private System.Windows.Forms.Button btnMeasureNext;
 
-        private System.Windows.Forms.Label lblParamTitle;
-        private System.Windows.Forms.Label lblGainLabel;
-        private System.Windows.Forms.TextBox txtGainValue;
-        private System.Windows.Forms.TrackBar trkGain;
-        private System.Windows.Forms.Label lblBlackLevelLabel;
-        private System.Windows.Forms.TextBox txtBlackLevelValue;
-        private System.Windows.Forms.TrackBar trkBlackLevel;
     }
 }

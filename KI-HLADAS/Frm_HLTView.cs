@@ -61,11 +61,13 @@ namespace KI_HLADAS
 
             if (_config != null)
             {
-                _inspectionMgr.Priority = _config.Priority == "1"
+                _inspectionMgr.SidePriority = _config.Priority == "1"
                     ? SidePriority.RightFirst : SidePriority.LeftFirst;
+                _inspectionMgr.BeamPriority = _config.BeamPriority == "1"
+                    ? BeamPriority.LowFirst : BeamPriority.HighFirst;
             }
 
-            _inspectionMgr.StartInspection(beamType, jsno, cno, kind, type);
+            _inspectionMgr.StartInspection(jsno, cno, kind, type);
         }
 
 
@@ -88,10 +90,10 @@ namespace KI_HLADAS
 
                     SwitchToAlignmentMode();
                     lblStepInfo.Visible = true;
-                    lblStepInfo.Text = string.Format("[ {0} — {1} ]",
-                        _inspectionMgr.Step, _inspectionMgr.CurrentSideName);
-                    // N02 진입 시에만 높이 초기화
-                    if (_inspectionMgr.Step == InspectionStep.N02)
+                    lblStepInfo.Text = string.Format("[ {0} — {1} ({2}) ]",
+                        _inspectionMgr.Step, _inspectionMgr.CurrentItemName, _inspectionMgr.CurrentSideName);
+                    // 새 측(좌→우 전환) 진입 시 높이 초기화
+                    if (_inspectionMgr.Step == InspectionStep.N03)
                         txtHeight.Text = "0";
                     txtHeight.Focus();
 
@@ -101,8 +103,8 @@ namespace KI_HLADAS
                 case ViewState.Measure:
                     SwitchToMeasurementMode();
                     lblStepInfo.Visible = true;
-                    lblStepInfo.Text = string.Format("[ {0} — {1} — 측정 중 ]",
-                        _inspectionMgr.Step, _inspectionMgr.CurrentSideName);
+                    lblStepInfo.Text = string.Format("[ {0} — {1} ({2}) — 측정 중 ]",
+                        _inspectionMgr.Step, _inspectionMgr.CurrentItemName, _inspectionMgr.CurrentSideName);
                     btnMeasureNext.Visible = true;
                     AutoSetSide();
                     break;
@@ -156,6 +158,8 @@ namespace KI_HLADAS
                     _inspectionMgr.BackToMain();
                     SwitchToAlignmentMode();
                     lblStepInfo.Visible = false;
+
+                    Broker.HLTBroker.Publish(Topics.HLT.Result, new HLT_RESULT_MSG { Show = false });
                 };
                 this.Controls.Add(_resultForm);
             }
@@ -163,6 +167,13 @@ namespace KI_HLADAS
             _resultForm.ShowReport(_inspectionMgr.ResultHigh, _inspectionMgr.ResultLow);
             _resultForm.BringToFront();
             _resultForm.Show();
+
+            Broker.HLTBroker.Publish(Topics.HLT.Result, new HLT_RESULT_MSG
+            {
+                Show = true,
+                HighResult = _inspectionMgr.ResultHigh,
+                LowResult = _inspectionMgr.ResultLow
+            });
         }
 
 
@@ -194,14 +205,17 @@ namespace KI_HLADAS
             _inspectionMgr = new HLTInspectionManager(_database, _dataClient);
             _inspectionMgr.OnViewChanged += InspectionMgr_OnViewChanged;
             _inspectionMgr.OnLog += msg => System.Diagnostics.Debug.WriteLine("[InspMgr] " + msg);
-            _inspectionMgr.Priority = _config.Priority == "1"
+            _inspectionMgr.SidePriority = _config.Priority == "1"
                 ? SidePriority.RightFirst : SidePriority.LeftFirst;
+            _inspectionMgr.BeamPriority = _config.BeamPriority == "1"
+                ? BeamPriority.LowFirst : BeamPriority.HighFirst;
 
             _hltController.OnRawCameraFrame += HLTController_OnRawCameraFrame;
             _hltController.OnAnalysisComplete += HLTController_OnAnalysisComplete;
             _hltController.OnAlignmentComplete += HLTController_OnAlignmentComplete;
             _hltController.OnStateChanged += HLTController_OnStateChanged;
             _hltController.OnError += HLTController_OnError;
+            _hltController.OnCameraConnectionChanged += HLTController_OnCameraConnectionChanged;
 
             typeof(System.Windows.Forms.PictureBox).InvokeMember("DoubleBuffered",
                 System.Reflection.BindingFlags.SetProperty | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
@@ -233,6 +247,7 @@ namespace KI_HLADAS
                 _hltController.OnAlignmentComplete -= HLTController_OnAlignmentComplete;
                 _hltController.OnStateChanged -= HLTController_OnStateChanged;
                 _hltController.OnError -= HLTController_OnError;
+                _hltController.OnCameraConnectionChanged -= HLTController_OnCameraConnectionChanged;
             }
 
             _lastRawFrame = null;
@@ -608,13 +623,14 @@ namespace KI_HLADAS
         {
             panelAlignControls.Visible = true;
             panelMeasureControls.Visible = false;
+            panelResultControls.Visible = false;
 
             lblPhaseIndicator.Text = "[ 정대 모드 ]";
             lblPhaseIndicator.ForeColor = Color.Cyan;
 
             btnStartAlign.Enabled = _hltController != null && _hltController.IsAlignmentCameraConnected;
             btnStopAlign.Enabled = false;
-            btnAlignNext.Enabled = true;
+            btnAlignNext.Enabled = false;
             lblAlignStatus.Text = "카메라를 선택하고 연결하세요";
             lblAlignStatus.ForeColor = Color.LimeGreen;
 
@@ -657,7 +673,6 @@ namespace KI_HLADAS
             lblMessage.Text = "카메라를 선택 후 연결하고 START를 누르세요";
             lblMessage.ForeColor = Color.LightGray;
 
-            RefreshParameterDisplay();
         }
 
         private void ClearMainView()
@@ -875,6 +890,7 @@ namespace KI_HLADAS
                     alignment.RightLampCenter.X, alignment.RightLampCenter.Y,
                     alignment.BoundaryCenter.X, alignment.BoundaryCenter.Y);
                 lblAlignStatus.ForeColor = Color.LimeGreen;
+                btnAlignNext.Enabled = true;
             }
             else
             {
@@ -884,6 +900,7 @@ namespace KI_HLADAS
                     "차량 위치를 조정해 주세요.",
                     alignment.Message);
                 lblAlignStatus.ForeColor = Color.Orange;
+                btnAlignNext.Enabled = false;
             }
         }
 
@@ -980,6 +997,48 @@ namespace KI_HLADAS
         }
 
 
+
+        private void HLTController_OnCameraConnectionChanged()
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action(HLTController_OnCameraConnectionChanged));
+                return;
+            }
+            if (_hltController == null) return;
+
+            // 정대 카메라 버튼 상태 동기화
+            if (_hltController.IsAlignmentCameraConnected)
+            {
+                btnAlignConnect.Text = "해제";
+                btnAlignConnect.BackColor = Color.FromArgb(200, 50, 50);
+                lblAlignCameraStatus.Text = "연결됨";
+                lblAlignCameraStatus.ForeColor = Color.LimeGreen;
+            }
+            else
+            {
+                btnAlignConnect.Text = "연결";
+                btnAlignConnect.BackColor = Color.FromArgb(0, 122, 204);
+                lblAlignCameraStatus.Text = "연결 해제됨";
+                lblAlignCameraStatus.ForeColor = Color.Red;
+            }
+
+            // 측정 카메라 버튼 상태 동기화
+            if (_hltController.IsMeasurementCameraConnected)
+            {
+                btnMeasureConnect.Text = "해제";
+                btnMeasureConnect.BackColor = Color.FromArgb(200, 50, 50);
+                lblMeasureCameraStatus.Text = "연결됨";
+                lblMeasureCameraStatus.ForeColor = Color.LimeGreen;
+            }
+            else
+            {
+                btnMeasureConnect.Text = "연결";
+                btnMeasureConnect.BackColor = Color.FromArgb(0, 122, 204);
+                lblMeasureCameraStatus.Text = "연결 해제됨";
+                lblMeasureCameraStatus.ForeColor = Color.Red;
+            }
+        }
 
         private void btnAlignConnect_Click(object sender, EventArgs e)
         {
@@ -1276,13 +1335,29 @@ namespace KI_HLADAS
 
             _suppressRawDisplay = false;
             _hltController.ResumeRender(picMainView.Handle);
-            if (_hltController.IsMeasurementRunning)
-            {
-                _hltController.StopMeasurement();
-            }
 
+            // 측정 카메라 완전 해제
+            if (_hltController.IsMeasurementRunning)
+                _hltController.StopMeasurement();
+            if (_hltController.IsMeasurementCameraConnected)
+                _hltController.DisconnectMeasurementCamera();
+
+            btnMeasureConnect.Text = "연결";
+            btnMeasureConnect.BackColor = Color.FromArgb(0, 122, 204);
             btnMeasureConnect.Enabled = true;
             cboMeasureCamera.Enabled = true;
+            lblMeasureCameraStatus.Text = "연결 해제됨";
+            lblMeasureCameraStatus.ForeColor = Color.Red;
+            btnStartMeasure.Enabled = false;
+            btnStopMeasure.Enabled = false;
+
+            // 정대 카메라 재연결
+            int alignIdx = cboAlignCamera.SelectedIndex;
+            if (alignIdx >= 0 && !_hltController.IsAlignmentCameraConnected)
+            {
+                _hltController.ConnectAlignmentCamera(alignIdx);
+                _hltController.SetAlignmentRenderTarget(picMainView.Handle);
+            }
 
             SwitchToAlignmentMode();
         }
@@ -1366,63 +1441,6 @@ namespace KI_HLADAS
 
             _hltController.ReloadCalibration();
 
-            RefreshParameterDisplay();
-        }
-
-
-
-        private void RefreshParameterDisplay()
-        {
-            if (_hltController == null || _hltController.CurrentModelParameter == null)
-                return;
-
-            int gain = _hltController.GetMeasurementGain();
-            int blackLevel = _hltController.GetMeasurementBlackLevel();
-            txtGainValue.Text = gain.ToString();
-            txtBlackLevelValue.Text = blackLevel.ToString();
-
-            trkGain.Value = Math.Max(trkGain.Minimum, Math.Min(trkGain.Maximum, gain));
-            trkBlackLevel.Value = Math.Max(trkBlackLevel.Minimum, Math.Min(trkBlackLevel.Maximum, blackLevel));
-        }
-
-        private void trkGain_Scroll(object sender, EventArgs e)
-        {
-            if (_hltController == null) return;
-
-            _hltController.SetMeasurementGain(trkGain.Value);
-            txtGainValue.Text = _hltController.GetMeasurementGain().ToString();
-        }
-
-        private void trkBlackLevel_Scroll(object sender, EventArgs e)
-        {
-            if (_hltController == null) return;
-
-            _hltController.SetMeasurementBlackLevel(trkBlackLevel.Value);
-            txtBlackLevelValue.Text = _hltController.GetMeasurementBlackLevel().ToString();
-        }
-
-        private void txtGainValue_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter) return;
-            e.SuppressKeyPress = true;
-            if (_hltController == null) return;
-            if (int.TryParse(txtGainValue.Text.Trim(), out int val) && val >= 0 && val <= 100)
-            {
-                _hltController.SetMeasurementGain(val);
-            }
-            txtGainValue.Text = _hltController.GetMeasurementGain().ToString();
-        }
-
-        private void txtBlackLevelValue_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter) return;
-            e.SuppressKeyPress = true;
-            if (_hltController == null) return;
-            if (int.TryParse(txtBlackLevelValue.Text.Trim(), out int val))
-            {
-                _hltController.SetMeasurementBlackLevel(val);
-            }
-            txtBlackLevelValue.Text = _hltController.GetMeasurementBlackLevel().ToString();
         }
 
 

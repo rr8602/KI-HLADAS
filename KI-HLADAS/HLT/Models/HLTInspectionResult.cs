@@ -67,7 +67,18 @@ namespace KI_HLADAS.HLT.Models
     {
         N00 = 0,
         N01 = 1,
-        N02 = 2
+        N02 = 2,
+        N03 = 3,
+        N04 = 4
+    }
+
+    /// <summary>
+    /// 빔 측정 순서: HighFirst=상향 먼저, LowFirst=하향 먼저
+    /// </summary>
+    public enum BeamPriority
+    {
+        HighFirst = 0,
+        LowFirst = 1
     }
 
     /// <summary>

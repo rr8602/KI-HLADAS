@@ -165,6 +165,12 @@
     <Compile Include="Frm_Virtual.Designer.cs">
       <DependentUpon>Frm_Virtual.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_DevSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_DevSettings.Designer.cs">
+      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
+    </Compile>
     <Compile Include="Frm_Worker.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -225,6 +231,7 @@
     <Compile Include="Foundation\_SQLiteController.cs" />
     <Compile Include="SocketClient.cs" />
     <Compile Include="SocketServer.cs" />
+    <Compile Include="TestThread.cs" />
     <Compile Include="VirtualData.cs" />
     <Compile Include="Foundation\_XGTController.cs" />
     <EmbeddedResource Include="Frm_Calibration.resx">
@@ -235,6 +242,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_CalibrationHLT.resx">
       <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_ConfigHLT.resx">
+      <DependentUpon>Frm_ConfigHLT.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_HLTView.resx">
       <DependentUpon>Frm_HLTView.cs</DependentUpon>

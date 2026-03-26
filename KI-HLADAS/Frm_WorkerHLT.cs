@@ -13,11 +13,14 @@ namespace KI_HLADAS
 	public partial class Frm_WorkerHLT : Form
 	{
         private CrossControl crossControl;
+        private Frm_HLTResult _resultForm;
+
         public Frm_WorkerHLT()
 		{
 			InitializeComponent();
-            
+
             Broker.HLTBroker.Subscribe(Topics.HLT.Msg, UpdateMessage);
+            Broker.HLTBroker.Subscribe(Topics.HLT.Result, OnResultMessage);
         }
 
         private void Frm_WorkerHLT_Load(object sender, EventArgs e)
@@ -25,10 +28,6 @@ namespace KI_HLADAS
             Width = 1400;
             Height = 920;
 
-            //Width = 1200;
-            //Height = 860;
-
-            //FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Mini Cross View";
@@ -38,11 +37,10 @@ namespace KI_HLADAS
             crossControl.Dock = DockStyle.Fill;
 
             Controls.Add(crossControl);
-
         }
+
         private void UpdateMessage(object data)
         {
-
             if (this.InvokeRequired)
             {
                 this.BeginInvoke(new Action<object>(UpdateMessage), data);
@@ -58,8 +56,54 @@ namespace KI_HLADAS
                 int.TryParse(msg.YPos, out yPos);
                 crossControl.SetCrossPosition(xPos, yPos);
             }
-
         }
+
+        private void OnResultMessage(object data)
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action<object>(OnResultMessage), data);
+                return;
+            }
+
+            var msg = data as HLT_RESULT_MSG;
+            if (msg == null) return;
+
+            if (msg.Show)
+            {
+                ShowResultForm(msg.HighResult, msg.LowResult);
+            }
+            else
+            {
+                HideResultForm();
+            }
+        }
+
+        private void ShowResultForm(HLT.Models.HLTInspectionResult highResult, HLT.Models.HLTInspectionResult lowResult)
+        {
+            if (_resultForm == null)
+            {
+                _resultForm = new Frm_HLTResult();
+                _resultForm.TopLevel = false;
+                _resultForm.FormBorderStyle = FormBorderStyle.None;
+                _resultForm.Dock = DockStyle.Fill;
+                _resultForm.HideMainButton();
+                this.Controls.Add(_resultForm);
+            }
+
+            _resultForm.ShowReport(highResult, lowResult);
+            _resultForm.BringToFront();
+            _resultForm.Show();
+        }
+
+        private void HideResultForm()
+        {
+            if (_resultForm != null && _resultForm.Visible)
+            {
+                _resultForm.Hide();
+            }
+        }
+
         private void BTN_TEST_Click(object sender, EventArgs e)
         {
             crossControl.SetCrossPosition(400,400);
@@ -73,6 +117,7 @@ namespace KI_HLADAS
         private void Frm_WorkerHLT_FormClosing(object sender, FormClosingEventArgs e)
         {
             Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, UpdateMessage);
+            Broker.HLTBroker.Unsubscribe(Topics.HLT.Result, OnResultMessage);
         }
     }
 }
