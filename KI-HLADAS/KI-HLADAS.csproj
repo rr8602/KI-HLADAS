@@ -153,6 +153,12 @@
     <Compile Include="Frm_PLCOut.Designer.cs">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_Result.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_Result.Designer.cs">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
+    </Compile>
     <Compile Include="Frm_TestMain.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -246,6 +252,9 @@
     <EmbeddedResource Include="Frm_ConfigHLT.resx">
       <DependentUpon>Frm_ConfigHLT.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Frm_HLTResult.resx">
+      <DependentUpon>Frm_HLTResult.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Frm_HLTView.resx">
       <DependentUpon>Frm_HLTView.cs</DependentUpon>
     </EmbeddedResource>
@@ -273,6 +282,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_PLCOut.resx">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_Result.resx">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_TestMain.resx">
       <DependentUpon>Frm_TestMain.cs</DependentUpon>

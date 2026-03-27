@@ -1,8 +1,10 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
 using KI_HLADAS.HLT;
 using KI_HLADAS.HLT.Camera;
+using System;
+using System.Drawing;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace KI_HLADAS
 {
@@ -10,18 +12,25 @@ namespace KI_HLADAS
 	{
 		private Point mousePoint;
 
+        GlobalClass _GV = GlobalClass.Instance;
+        private CancellationTokenSource _DevicePositioncts;
 
-		Frm_WorkerHLT hltDlg = null;
+
+        Frm_WorkerHLT hltDlg = null;
 
 		// 정대 카메라 오버레이 (Frm_WorkerHLT 영역 위에 덮어씌움)
 		private PictureBox _alignOverlay = null;
 		private HLTController _hltController;
 		private volatile bool _overlayVisible;
 
+
+
+
 		public Frm_Worker()
 		{
 			InitializeComponent();
-		}
+            
+        }
 
 		protected override CreateParams CreateParams
 		{
@@ -63,7 +72,11 @@ namespace KI_HLADAS
 
 			// TestThread STEP 변경 구독
 			Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
-		}
+        
+			Broker.HLTBroker.Subscribe(Topics.HLT.Msg, UpdateMessage);
+
+			TaskDevicePosition();
+        }
 
 		private void CreateDlgs()
 		{
@@ -188,11 +201,97 @@ namespace KI_HLADAS
 			}
 		}
 
-		private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
+
+        private void UpdateMessage(object data)
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action<object>(UpdateMessage), data);
+                return;
+            }
+            HLT_MSG msg = (HLT_MSG)data;
+
+            if (msg.Command == "Position")
+            {
+                int xPos;
+                int yPos;
+                int.TryParse(msg.XPos, out xPos);
+                int.TryParse(msg.YPos, out yPos);
+
+				int nCameraXHead = 0;
+				if (xPos < 0) nCameraXHead = 3;
+				else if (xPos > 0) nCameraXHead = 4;
+				else nCameraXHead = 0;
+
+                stcCameraXPosition.HeadDisplay = nCameraXHead;
+                stcCameraXPosition.Text = msg.XPos;
+
+                int nCameraYHead = 0;
+                if (yPos < 0) nCameraYHead = 2;
+                else if (yPos > 0) nCameraYHead = 1;
+                else nCameraYHead = 0;
+
+                stcCameraYPosition.HeadDisplay = nCameraYHead;
+                stcCameraYPosition.Text = msg.YPos;
+
+            }
+        }
+
+        private void CancelDevicePositionToken()
+        {
+            if (_DevicePositioncts != null && !_DevicePositioncts.IsCancellationRequested)
+            {
+                try { _DevicePositioncts.Cancel(); }
+                catch (ObjectDisposedException) { } // 이미 Dispose된 경우 무시
+            }
+        }
+        private void TaskDevicePosition()
+        {
+            CancelDevicePositionToken();
+            _DevicePositioncts = new CancellationTokenSource();
+            Task.Run(() => TaskDevicePositionRun(_DevicePositioncts.Token));
+        }
+        private void TaskDevicePositionRun(CancellationToken token)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    ShowDevicePosition();
+                }
+                catch (Exception ex)
+                {
+                    GWA.STM("ShowDevicePosition Error: " + ex.Message);
+                }
+                Thread.Sleep(100);
+            }
+        }
+        private void ShowDevicePosition()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(ShowDevicePosition)); // UI 스레드에서 다시 실행
+                return;
+            }
+
+			int nDeviceX = 0;
+			int nDeviceY = 0;
+
+			nDeviceX = _GV.PLCRead.GetHLTXPosition();
+            nDeviceY = _GV.PLCRead.GetHLTYPosition();
+
+            stcDeviceXPosition.Text = nDeviceX.ToString();
+            stcDeviceYPosition.Text = nDeviceY.ToString();
+            
+
+        }
+
+        private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
 		{
 			Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnTestStepChanged);
+            Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, UpdateMessage);
 
-			_overlayVisible = false;
+            _overlayVisible = false;
 
 			if (_hltController != null)
 			{
@@ -219,3 +318,5 @@ namespace KI_HLADAS
 		}
 	}
 }
+
+

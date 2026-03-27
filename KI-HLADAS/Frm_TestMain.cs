@@ -30,7 +30,7 @@ namespace KI_HLADAS
 		private void Frm_TestMain_Load(object sender, EventArgs e)
 		{
             InitListView();
-
+            BTN_DATE.Text = DateTime.Now.ToString("yyyy-MM-dd ▼");
             String strToday = DateTime.Now.ToString("yyyy-MM-dd");
             LoadResult(strToday);
 
@@ -129,25 +129,37 @@ namespace KI_HLADAS
 
         private void listView1_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)
         {
-            StringFormat sf = new StringFormat();
-            if (e.Header.TextAlign == HorizontalAlignment.Center)
-                sf.Alignment = StringAlignment.Center;
-            else if (e.Header.TextAlign == HorizontalAlignment.Right)
-                sf.Alignment = StringAlignment.Far;
-            else
-                sf.Alignment = StringAlignment.Near; // 기본: 왼쪽 정렬
-
-            sf.LineAlignment = StringAlignment.Center;
-
-            using (SolidBrush backBrush = new SolidBrush(Color.Gray)) // 배경색
-            using (SolidBrush textBrush = new SolidBrush(Color.White)) // 글자색
-
+            using (StringFormat sf = new StringFormat())
             {
-                //sf.Alignment = StringAlignment.Near;
-                //sf.LineAlignment = StringAlignment.Center;
+                if (e.Header.TextAlign == HorizontalAlignment.Center)
+                    sf.Alignment = StringAlignment.Center;
+                else if (e.Header.TextAlign == HorizontalAlignment.Right)
+                    sf.Alignment = StringAlignment.Far;
+                else
+                    sf.Alignment = StringAlignment.Near;
 
-                e.Graphics.FillRectangle(backBrush, e.Bounds);
-                e.Graphics.DrawString(e.Header.Text, listView1.Font, textBrush, e.Bounds, sf);
+                sf.LineAlignment = StringAlignment.Center;
+
+                using (SolidBrush backBrush = new SolidBrush(Color.Gray))   // 배경
+                using (SolidBrush textBrush = new SolidBrush(Color.White))  // 텍스트
+                using (Pen borderPen = new Pen(Color.DarkGray, 1))          // 👈 테두리 색
+                {
+                    // 배경
+                    e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+                    // 텍스트
+                    e.Graphics.DrawString(e.Header.Text, listView1.Font, textBrush, e.Bounds, sf);
+
+                    // ✅ 오른쪽 구분선
+                    e.Graphics.DrawLine(borderPen,
+                        e.Bounds.Right - 1, e.Bounds.Top,
+                        e.Bounds.Right - 1, e.Bounds.Bottom);
+
+                    // ✅ 아래쪽 구분선
+                    e.Graphics.DrawLine(borderPen,
+                        e.Bounds.Left, e.Bounds.Bottom - 1,
+                        e.Bounds.Right, e.Bounds.Bottom - 1);
+                }
             }
         }
         private void listView1_DrawItem(object sender, DrawListViewItemEventArgs e)

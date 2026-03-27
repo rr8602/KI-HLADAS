@@ -31,7 +31,7 @@ namespace KI_HLADAS
 		private void SetLable()
 		{
 			table.Size = new Size(1700, 560); // 
-			table.Location = new Point(10, 10); // 원하는 위치 지정
+			table.Location = new Point(2, 2); // 원하는 위치 지정
 
 			table.Margin = new Padding(0);
 			table.Padding = new Padding(0);
@@ -117,21 +117,21 @@ namespace KI_HLADAS
 		{
 			String strAddress = "";
 			String strDesc = "";
-			if (row == 1) strAddress = "Address : 0";
-			if (row == 2) strAddress = "Address : 10";
-			if (row == 3) strAddress = "Address : 11";
-			if (row == 4) strAddress = "Address : 20";
-			if (row == 5) strAddress = "Address : 60";
-			if (row == 6) strAddress = "Address : 90";
-			if (row == 7) strAddress = "Address : 100";
-			if (row == 8) strAddress = "Address : 120";
-			if (row == 9) strAddress = "Address : 140";
-			if (row == 10) strAddress = "Address : 160";
-			if (row == 11) strAddress = "Address : 180";
-			if (row == 12) strAddress = "Address : 181";
-			if (row == 13) strAddress = "Address : 190";
-			if (row == 14) strAddress = "Address : 220";
-			if (row == 15) strAddress = "Address : 221";
+			if (row == 1) strAddress = "MW500";
+			if (row == 2) strAddress = "MW501";
+			if (row == 3) strAddress = "MW502";
+			if (row == 4) strAddress = "MW503";
+			if (row == 5) strAddress = "MW504";
+			if (row == 6) strAddress = "MW505";
+			if (row == 7) strAddress = "MW506";
+			if (row == 8) strAddress = "MW507";
+			if (row == 9) strAddress = "MW508";
+			if (row == 10) strAddress = "MW509";
+			if (row == 11) strAddress = "MW510";
+			if (row == 12) strAddress = "MW511";
+			if (row == 13) strAddress = "MW512";
+			if (row == 14) strAddress = "MW513";
+			if (row == 15) strAddress = "MW514";
 
 			if (col == 0)
 			{
@@ -157,106 +157,312 @@ namespace KI_HLADAS
 			row = row - 1;
 			col = col - 1;
 
-			if (row == 0 && col == 0) return "Home Position";
-			if (row == 0 && col == 1) return "Ready Position";
-			if (row == 0 && col == 2) return "Enter Position";
-			if (row == 0 && col == 3) return "Test Position";
-			if (row == 0 && col == 4) return "Exit Position";
-			if (row == 0 && col == 5) return "Re-Start Position";
-			if (row == 0 && col == 6) return "Bypass Start";
+			//MW500
+			if (row == 0 && col == 0) return "PC WATCH DOG 1SEC";
+			if (row == 0 && col == 1) return "PC ERROR";
+			if (row == 0 && col == 2) return "PC>PLC 알람리셋";
+			if (row == 0 && col == 3) return "PC>PLC 부져리셋";
+			if (row == 0 && col == 4) return "";
+			if (row == 0 && col == 5) return "";
+			if (row == 0 && col == 6) return "";
+            if (row == 0 && col == 7) return "";
+            if (row == 0 && col == 8) return "";
+            if (row == 0 && col == 9) return "";
+            if (row == 0 && col == 10) return "";
+            if (row == 0 && col == 11) return "";
+            if (row == 0 && col == 12) return "";
+            if (row == 0 && col == 13) return "";
+            if (row == 0 && col == 14) return "";
+            if (row == 0 && col == 15) return "";
 
 
-			if (row == 1 && col == 0) return "Priter Fault";
-			if (row == 1 && col == 1) return "Barcode Fault";
-			if (row == 1 && col == 2) return "Traceability PC Fault";
-			if (row == 1 && col == 3) return "VEP Fault";
-			if (row == 1 && col == 5) return "Health";
-
-			if (row == 2 && col == 0) return "Test Result";
-			if (row == 2 && col == 1) return "Test Failed";
-
-			if (row == 3 && col == 0) return "BarCode OK";
-
-
-			if (row == 4 && col == 0) return "PANNE INSTALLATION";
-			if (row == 4 && col == 1) return "ABANDON CYCLE";
-			if (row == 4 && col == 2) return "DEFAUT COM PEV";
-			if (row == 4 && col == 3) return "VITESSE PALIER DE CHAUFFE NC";
-			if (row == 4 && col == 4) return "VITESSE PALIER OBD NC";
-			if (row == 4 && col == 5) return "FONCTION REGUL / LIMIT DE VITESSE";
-			if (row == 4 && col == 6) return "COUPLER PONT AR (COUPLEUR 4X4)";
+            //MW501
+            if (row == 1 && col == 0) return "";
+            if (row == 1 && col == 1) return "";
+            if (row == 1 && col == 2) return "";
+            if (row == 1 && col == 3) return "";
+            if (row == 1 && col == 4) return "";
+            if (row == 1 && col == 5) return "";
+            if (row == 1 && col == 6) return "";
+            if (row == 1 && col == 7) return "";
+            if (row == 1 && col == 8) return "";
+            if (row == 1 && col == 9) return "";
+            if (row == 1 && col == 10) return "";
+            if (row == 1 && col == 11) return "";
+            if (row == 1 && col == 12) return "";
+            if (row == 1 && col == 13) return "";
+            if (row == 1 && col == 14) return "";
+            if (row == 1 && col == 15) return "";
 
 
-
-			if (row == 5 && col == 0) return "Motor Run";
-			if (row == 5 && col == 1) return "Sync Mode";
-			if (row == 5 && col == 2) return "Speed Mode";
-			if (row == 5 && col == 3) return "Load Mode";
-			if (row == 5 && col == 4) return "Test Front Wheel Drive";
-			if (row == 5 && col == 5) return "Test Rear Wheel Drive";
-			if (row == 5 && col == 6) return "Test All Wheel Drive";
-
-
-			if (row == 6 && col == 0) return "FL Motor Run";
-			if (row == 6 && col == 1) return "FL Motor Stop";
-			if (row == 6 && col == 2) return "";
-			if (row == 6 && col == 3) return "FL Sync Mode";
-			if (row == 6 && col == 4) return "FL Speed Mode";
-			if (row == 6 && col == 5) return "FL Load Mode";
-
-
-
-			if (row == 7 && col == 0) return "FR Motor Run";
-			if (row == 7 && col == 1) return "FR Motor Stop";
-			if (row == 7 && col == 2) return "";
-			if (row == 7 && col == 3) return "FR Sync Mode";
-			if (row == 7 && col == 4) return "FR Speed Mode";
-			if (row == 7 && col == 5) return "FR Load Mode";
+            //MW502
+            if (row == 2 && col == 0) return "전체 STOP";
+            if (row == 2 && col == 1) return "자동모드 HLT 전체 축 기동";
+            if (row == 2 && col == 2) return "자동모드 ADAS 전체 축 기동";
+            if (row == 2 && col == 3) return "자동모드 HLT X 축 기동";
+            if (row == 2 && col == 4) return "자동모드 HLT Z 축 기동";
+            if (row == 2 && col == 5) return "자동모드 HLT Y 축 기동";
+            if (row == 2 && col == 6) return "자동모드 ADAS X 축 기동";
+            if (row == 2 && col == 7) return "자동모드 ADAS Z 축 기동";
+            if (row == 2 && col == 8) return "자동모드 ADAS Y 축 기동";
+            if (row == 2 && col == 9) return "";
+            if (row == 2 && col == 10) return "";
+            if (row == 2 && col == 11) return "";
+            if (row == 2 && col == 12) return "";
+            if (row == 2 && col == 13) return "";
+            if (row == 2 && col == 14) return "";
+            if (row == 2 && col == 15) return "";
 
 
-			if (row == 8 && col == 0) return "RL Motor Run";
-			if (row == 8 && col == 1) return "RL Motor Stop";
-			if (row == 8 && col == 2) return "";
-			if (row == 8 && col == 3) return "RL Sync Mode";
-			if (row == 8 && col == 4) return "RL Speed Mode";
-			if (row == 8 && col == 5) return "RL Load Mode";
+            //MW503
+            if (row == 3 && col == 0) return "";
+            if (row == 3 && col == 1) return "";
+            if (row == 3 && col == 2) return "";
+            if (row == 3 && col == 3) return "";
+            if (row == 3 && col == 4) return "";
+            if (row == 3 && col == 5) return "";
+            if (row == 3 && col == 6) return "";
+            if (row == 3 && col == 7) return "";
+            if (row == 3 && col == 8) return "";
+            if (row == 3 && col == 9) return "";
+            if (row == 3 && col == 10) return "";
+            if (row == 3 && col == 11) return "";
+            if (row == 3 && col == 12) return "";
+            if (row == 3 && col == 13) return "";
+            if (row == 3 && col == 14) return "";
+            if (row == 3 && col == 15) return "";
 
 
-			if (row == 9 && col == 0) return "RR Motor Run";
-			if (row == 9 && col == 1) return "RR Motor Stop";
-			if (row == 9 && col == 2) return "";
-			if (row == 9 && col == 3) return "RR Sync Mode";
-			if (row == 9 && col == 4) return "RR Speed Mode";
-			if (row == 9 && col == 5) return "RR Load Mode";
+            //MW504
+            if (row == 4 && col == 0) return "1번 서보 X축 수동모드 JOG + 기동";
+            if (row == 4 && col == 1) return "1번 서보 X축 수동모드 JOG - 기동";
+            if (row == 4 && col == 2) return "1번 서보 X축 수동모드 서보 원점 설정 지령";
+            if (row == 4 && col == 3) return "1번 서보 X축 수동모드 위치운전 지령";
+            if (row == 4 && col == 4) return "";
+            if (row == 4 && col == 5) return "";
+            if (row == 4 && col == 6) return "";
+            if (row == 4 && col == 7) return "";
+            if (row == 4 && col == 8) return "";
+            if (row == 4 && col == 9) return "";
+            if (row == 4 && col == 10) return "";
+            if (row == 4 && col == 11) return "";
+            if (row == 4 && col == 12) return "";
+            if (row == 4 && col == 13) return "";
+            if (row == 4 && col == 14) return "";
+            if (row == 4 && col == 15) return "";
+
+
+            //MW505
+            if (row == 5 && col == 0) return "";
+            if (row == 5 && col == 1) return "";
+            if (row == 5 && col == 2) return "";
+            if (row == 5 && col == 3) return "";
+            if (row == 5 && col == 4) return "";
+            if (row == 5 && col == 5) return "";
+            if (row == 5 && col == 6) return "";
+            if (row == 5 && col == 7) return "";
+            if (row == 5 && col == 8) return "";
+            if (row == 5 && col == 9) return "";
+            if (row == 5 && col == 10) return "";
+            if (row == 5 && col == 11) return "";
+            if (row == 5 && col == 12) return "";
+            if (row == 5 && col == 13) return "";
+            if (row == 5 && col == 14) return "";
+            if (row == 5 && col == 15) return "";
+
+
+            //MW506
+            if (row == 6 && col == 0) return "2번 서보 Z축 수동모드 JOG + 기동";
+            if (row == 6 && col == 1) return "2번 서보 Z축 수동모드 JOG - 기동";
+            if (row == 6 && col == 2) return "2번 서보 Z축 수동모드 서보 원점 설정 지령";
+            if (row == 6 && col == 3) return "2번 서보 Z축 수동모드 위치운전 지령";
+            if (row == 6 && col == 4) return "";
+            if (row == 6 && col == 5) return "";
+            if (row == 6 && col == 6) return "";
+            if (row == 6 && col == 7) return "";
+            if (row == 6 && col == 8) return "";
+            if (row == 6 && col == 9) return "";
+            if (row == 6 && col == 10) return "";
+            if (row == 6 && col == 11) return "";
+            if (row == 6 && col == 12) return "";
+            if (row == 6 && col == 13) return "";
+            if (row == 6 && col == 14) return "";
+            if (row == 6 && col == 15) return "";
+
+
+            //MW507
+            if (row == 7 && col == 0) return "";
+            if (row == 7 && col == 1) return "";
+            if (row == 7 && col == 2) return "";
+            if (row == 7 && col == 3) return "";
+            if (row == 7 && col == 4) return "";
+            if (row == 7 && col == 5) return "";
+            if (row == 7 && col == 6) return "";
+            if (row == 7 && col == 7) return "";
+            if (row == 7 && col == 8) return "";
+            if (row == 7 && col == 9) return "";
+            if (row == 7 && col == 10) return "";
+            if (row == 7 && col == 11) return "";
+            if (row == 7 && col == 12) return "";
+            if (row == 7 && col == 13) return "";
+            if (row == 7 && col == 14) return "";
+            if (row == 7 && col == 15) return "";
+
+
+            //MW508
+            if (row == 8 && col == 0) return "3번 서보 Y축 수동모드 JOG + 기동";
+            if (row == 8 && col == 1) return "3번 서보 Y축 수동모드 JOG - 기동";
+            if (row == 8 && col == 2) return "3번 서보 Y축 수동모드 서보 원점 설정 지령";
+            if (row == 8 && col == 3) return "3번 서보 Y축 수동모드 위치운전 지령";
+            if (row == 8 && col == 4) return "";
+            if (row == 8 && col == 5) return "";
+            if (row == 8 && col == 6) return "";
+            if (row == 8 && col == 7) return "";
+            if (row == 8 && col == 8) return "";
+            if (row == 8 && col == 9) return "";
+            if (row == 8 && col == 10) return "";
+            if (row == 8 && col == 11) return "";
+            if (row == 8 && col == 12) return "";
+            if (row == 8 && col == 13) return "";
+            if (row == 8 && col == 14) return "";
+            if (row == 8 && col == 15) return "";
+
+
+            //MW509
+            if (row == 9 && col == 0) return "";
+            if (row == 9 && col == 1) return "";
+            if (row == 9 && col == 2) return "";
+            if (row == 9 && col == 3) return "";
+            if (row == 9 && col == 4) return "";
+            if (row == 9 && col == 5) return "";
+            if (row == 9 && col == 6) return "";
+            if (row == 9 && col == 7) return "";
+            if (row == 9 && col == 8) return "";
+            if (row == 9 && col == 9) return "";
+            if (row == 9 && col == 10) return "";
+            if (row == 9 && col == 11) return "";
+            if (row == 9 && col == 12) return "";
+            if (row == 9 && col == 13) return "";
+            if (row == 9 && col == 14) return "";
+            if (row == 9 && col == 15) return "";
+
+
+            //MW510
+            if (row == 10 && col == 0) return "4번 서보 X축 수동모드 JOG + 기동";
+            if (row == 10 && col == 1) return "4번 서보 X축 수동모드 JOG - 기동";
+            if (row == 10 && col == 2) return "4번 서보 X축 수동모드 서보 원점 설정 지령";
+            if (row == 10 && col == 3) return "4번 서보 X축 수동모드 위치운전 지령";
+            if (row == 10 && col == 4) return "";
+            if (row == 10 && col == 5) return "";
+            if (row == 10 && col == 6) return "";
+            if (row == 10 && col == 7) return "";
+            if (row == 10 && col == 8) return "";
+            if (row == 10 && col == 9) return "";
+            if (row == 10 && col == 10) return "";
+            if (row == 10 && col == 11) return "";
+            if (row == 10 && col == 12) return "";
+            if (row == 10 && col == 13) return "";
+            if (row == 10 && col == 14) return "";
+            if (row == 10 && col == 15) return "";
+
+
+            //MW511
+            if (row == 11 && col == 0) return "";
+            if (row == 11 && col == 1) return "";
+            if (row == 11 && col == 2) return "";
+            if (row == 11 && col == 3) return "";
+            if (row == 11 && col == 4) return "";
+            if (row == 11 && col == 5) return "";
+            if (row == 11 && col == 6) return "";
+            if (row == 11 && col == 7) return "";
+            if (row == 11 && col == 8) return "";
+            if (row == 11 && col == 9) return "";
+            if (row == 11 && col == 10) return "";
+            if (row == 11 && col == 11) return "";
+            if (row == 11 && col == 12) return "";
+            if (row == 11 && col == 13) return "";
+            if (row == 11 && col == 14) return "";
+            if (row == 11 && col == 15) return "";
+
+
+            //MW512
+            if (row == 12 && col == 0) return "5번 서보 Z축 수동모드 JOG + 기동";
+            if (row == 12 && col == 1) return "5번 서보 Z축 수동모드 JOG - 기동";
+            if (row == 12 && col == 2) return "5번 서보 Z축 수동모드 서보 원점 설정 지령";
+            if (row == 12 && col == 3) return "5번 서보 Z축 수동모드 위치운전 지령";
+            if (row == 12 && col == 4) return "";
+            if (row == 12 && col == 5) return "";
+            if (row == 12 && col == 6) return "";
+            if (row == 12 && col == 7) return "";
+            if (row == 12 && col == 8) return "";
+            if (row == 12 && col == 9) return "";
+            if (row == 12 && col == 10) return "";
+            if (row == 12 && col == 11) return "";
+            if (row == 12 && col == 12) return "";
+            if (row == 12 && col == 13) return "";
+            if (row == 12 && col == 14) return "";
+            if (row == 12 && col == 15) return "";
+
+
+            //MW513
+            if (row == 13 && col == 0) return "";
+            if (row == 13 && col == 1) return "";
+            if (row == 13 && col == 2) return "";
+            if (row == 13 && col == 3) return "";
+            if (row == 13 && col == 4) return "";
+            if (row == 13 && col == 5) return "";
+            if (row == 13 && col == 6) return "";
+            if (row == 13 && col == 7) return "";
+            if (row == 13 && col == 8) return "";
+            if (row == 13 && col == 9) return "";
+            if (row == 13 && col == 10) return "";
+            if (row == 13 && col == 11) return "";
+            if (row == 13 && col == 12) return "";
+            if (row == 13 && col == 13) return "";
+            if (row == 13 && col == 14) return "";
+            if (row == 13 && col == 15) return "";
+
+
+            //MW514
+            if (row == 14 && col == 0) return "6번 서보 Y축 수동모드 JOG + 기동";
+            if (row == 14 && col == 1) return "6번 서보 Y축 수동모드 JOG - 기동";
+            if (row == 14 && col == 2) return "6번 서보 Y축 수동모드 서보 원점 설정 지령";
+            if (row == 14 && col == 3) return "6번 서보 Y축 수동모드 위치운전 지령";
+            if (row == 14 && col == 4) return "";
+            if (row == 14 && col == 5) return "";
+            if (row == 14 && col == 6) return "";
+            if (row == 14 && col == 7) return "";
+            if (row == 14 && col == 8) return "";
+            if (row == 14 && col == 9) return "";
+            if (row == 14 && col == 10) return "";
+            if (row == 14 && col == 11) return "";
+            if (row == 14 && col == 12) return "";
+            if (row == 14 && col == 13) return "";
+            if (row == 14 && col == 14) return "";
+            if (row == 14 && col == 15) return "";
+
+
+            //MW515
+            if (row == 15 && col == 0) return "";
+            if (row == 15 && col == 1) return "";
+            if (row == 15 && col == 2) return "";
+            if (row == 15 && col == 3) return "";
+            if (row == 15 && col == 4) return "";
+            if (row == 15 && col == 5) return "";
+            if (row == 15 && col == 6) return "";
+            if (row == 15 && col == 7) return "";
+            if (row == 15 && col == 8) return "";
+            if (row == 15 && col == 9) return "";
+            if (row == 15 && col == 10) return "";
+            if (row == 15 && col == 11) return "";
+            if (row == 15 && col == 12) return "";
+            if (row == 15 && col == 13) return "";
+            if (row == 15 && col == 14) return "";
+            if (row == 15 && col == 15) return "";
 
 
 
-
-
-
-			if (row == 10 && col == 0) return "Entrance Door Open";
-			if (row == 10 && col == 1) return "Entrance Door Close";
-			if (row == 10 && col == 2) return "Exit Door Open";
-			if (row == 10 && col == 3) return "Exit Door Close";
-
-
-			if (row == 11 && col == 0) return "Entrance Traffic Green";
-			if (row == 11 && col == 1) return "Entrance Traffic Red";
-			if (row == 11 && col == 2) return "Exit Traffic Green";
-			if (row == 11 && col == 3) return "Exit Traffic Red";
-
-			if (row == 12 && col == 0) return "Wheelbase Moving";
-			if (row == 12 && col == 1) return "Wheelbase Home Position";
-			if (row == 12 && col == 2) return "Wheelbase In Position";
-
-			if (row == 13 && col == 0) return "Lift Up";
-			if (row == 13 && col == 1) return "Lift Down";
-
-			if (row == 14 && col == 0) return "Safety Up";
-			if (row == 14 && col == 1) return "Safety Down";
-
-
-			return "";
+            return "";
 		}
 
 		private void Label_Click(object sender, EventArgs e)

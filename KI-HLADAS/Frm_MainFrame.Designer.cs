@@ -45,6 +45,7 @@
             this.BTN_HLT = new KI_HLADAS.CButton();
             this.BTN_NOTICE_SHOW = new System.Windows.Forms.Button();
             this.BTN_NOTICE_HIDE = new System.Windows.Forms.Button();
+            this.BTN_RESULT = new KI_HLADAS.CButton();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picBK)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
@@ -109,10 +110,15 @@
             this.BTN_READY.BorderColor = System.Drawing.Color.Gray;
             this.BTN_READY.BorderRadius = 5;
             this.BTN_READY.BorderSize = 0;
+            this.BTN_READY.BottomColor = System.Drawing.Color.White;
+            this.BTN_READY.BottomText = "";
+            this.BTN_READY.BottomTextSize = 10;
             this.BTN_READY.FlatAppearance.BorderSize = 0;
             this.BTN_READY.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_READY.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_READY.ForeColor = System.Drawing.Color.White;
+            this.BTN_READY.HeadColor = System.Drawing.Color.White;
+            this.BTN_READY.HeadDisplay = 0;
             this.BTN_READY.Location = new System.Drawing.Point(1764, 946);
             this.BTN_READY.Name = "BTN_READY";
             this.BTN_READY.Size = new System.Drawing.Size(108, 30);
@@ -129,10 +135,15 @@
             this.BTN_BARCODE.BorderColor = System.Drawing.Color.Gray;
             this.BTN_BARCODE.BorderRadius = 5;
             this.BTN_BARCODE.BorderSize = 0;
+            this.BTN_BARCODE.BottomColor = System.Drawing.Color.White;
+            this.BTN_BARCODE.BottomText = "";
+            this.BTN_BARCODE.BottomTextSize = 10;
             this.BTN_BARCODE.FlatAppearance.BorderSize = 0;
             this.BTN_BARCODE.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_BARCODE.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_BARCODE.ForeColor = System.Drawing.Color.White;
+            this.BTN_BARCODE.HeadColor = System.Drawing.Color.White;
+            this.BTN_BARCODE.HeadDisplay = 0;
             this.BTN_BARCODE.Location = new System.Drawing.Point(372, 946);
             this.BTN_BARCODE.Name = "BTN_BARCODE";
             this.BTN_BARCODE.Size = new System.Drawing.Size(108, 30);
@@ -148,10 +159,15 @@
             this.BTN_ECU.BorderColor = System.Drawing.Color.Gray;
             this.BTN_ECU.BorderRadius = 5;
             this.BTN_ECU.BorderSize = 0;
+            this.BTN_ECU.BottomColor = System.Drawing.Color.White;
+            this.BTN_ECU.BottomText = "";
+            this.BTN_ECU.BottomTextSize = 10;
             this.BTN_ECU.FlatAppearance.BorderSize = 0;
             this.BTN_ECU.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_ECU.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_ECU.ForeColor = System.Drawing.Color.White;
+            this.BTN_ECU.HeadColor = System.Drawing.Color.White;
+            this.BTN_ECU.HeadDisplay = 0;
             this.BTN_ECU.Location = new System.Drawing.Point(258, 946);
             this.BTN_ECU.Name = "BTN_ECU";
             this.BTN_ECU.Size = new System.Drawing.Size(108, 30);
@@ -168,10 +184,15 @@
             this.BTN_PLC.BorderColor = System.Drawing.Color.Gray;
             this.BTN_PLC.BorderRadius = 5;
             this.BTN_PLC.BorderSize = 0;
+            this.BTN_PLC.BottomColor = System.Drawing.Color.White;
+            this.BTN_PLC.BottomText = "";
+            this.BTN_PLC.BottomTextSize = 10;
             this.BTN_PLC.FlatAppearance.BorderSize = 0;
             this.BTN_PLC.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_PLC.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_PLC.ForeColor = System.Drawing.Color.White;
+            this.BTN_PLC.HeadColor = System.Drawing.Color.White;
+            this.BTN_PLC.HeadDisplay = 0;
             this.BTN_PLC.Location = new System.Drawing.Point(144, 946);
             this.BTN_PLC.Name = "BTN_PLC";
             this.BTN_PLC.Size = new System.Drawing.Size(108, 30);
@@ -193,7 +214,7 @@
             this.BTN_CALIBRATION.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_CALIBRATION.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_CALIBRATION.ForeColor = System.Drawing.Color.Black;
-            this.BTN_CALIBRATION.Location = new System.Drawing.Point(14, 503);
+            this.BTN_CALIBRATION.Location = new System.Drawing.Point(14, 450);
             this.BTN_CALIBRATION.Name = "BTN_CALIBRATION";
             this.BTN_CALIBRATION.NormalBackColor = System.Drawing.Color.LightGray;
             this.BTN_CALIBRATION.NormalForeColor = System.Drawing.Color.Black;
@@ -202,30 +223,7 @@
             this.BTN_CALIBRATION.Text = "Calibration";
             this.BTN_CALIBRATION.UseVisualStyleBackColor = false;
             this.BTN_CALIBRATION.Click += new System.EventHandler(this.BTN_CALIBRATION_Click);
-            //
-            // BTN_HLT
-            //
-            this.BTN_HLT.BackColor = System.Drawing.Color.LightGray;
-            this.BTN_HLT.BorderColor = System.Drawing.Color.Gray;
-            this.BTN_HLT.BorderSize = ((uint)(1u));
-            this.BTN_HLT.BottomLineColor = System.Drawing.Color.DarkSlateGray;
-            this.BTN_HLT.BottomLineSize = ((uint)(0u));
-            this.BTN_HLT.DisabledBackColor = System.Drawing.Color.DarkGray;
-            this.BTN_HLT.DisabledForeColor = System.Drawing.Color.Black;
-            this.BTN_HLT.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.BTN_HLT.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BTN_HLT.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_HLT.ForeColor = System.Drawing.Color.Black;
-            this.BTN_HLT.Location = new System.Drawing.Point(14, 619);
-            this.BTN_HLT.Name = "BTN_HLT";
-            this.BTN_HLT.NormalBackColor = System.Drawing.Color.LightGray;
-            this.BTN_HLT.NormalForeColor = System.Drawing.Color.Black;
-            this.BTN_HLT.Size = new System.Drawing.Size(102, 91);
-            this.BTN_HLT.TabIndex = 567;
-            this.BTN_HLT.Text = "HLT";
-            this.BTN_HLT.UseVisualStyleBackColor = false;
-            this.BTN_HLT.Click += new System.EventHandler(this.BTN_HLT_Click);
-            //
+            // 
             // BTN_IO
             // 
             this.BTN_IO.BackColor = System.Drawing.Color.LightGray;
@@ -239,7 +237,7 @@
             this.BTN_IO.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_IO.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_IO.ForeColor = System.Drawing.Color.Black;
-            this.BTN_IO.Location = new System.Drawing.Point(14, 387);
+            this.BTN_IO.Location = new System.Drawing.Point(14, 354);
             this.BTN_IO.Name = "BTN_IO";
             this.BTN_IO.NormalBackColor = System.Drawing.Color.LightGray;
             this.BTN_IO.NormalForeColor = System.Drawing.Color.Black;
@@ -262,7 +260,7 @@
             this.BTN_CONFIG.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.BTN_CONFIG.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.BTN_CONFIG.ForeColor = System.Drawing.Color.Black;
-            this.BTN_CONFIG.Location = new System.Drawing.Point(14, 272);
+            this.BTN_CONFIG.Location = new System.Drawing.Point(14, 256);
             this.BTN_CONFIG.Name = "BTN_CONFIG";
             this.BTN_CONFIG.NormalBackColor = System.Drawing.Color.LightGray;
             this.BTN_CONFIG.NormalForeColor = System.Drawing.Color.Black;
@@ -295,6 +293,29 @@
             this.BTN_MAIN.UseVisualStyleBackColor = false;
             this.BTN_MAIN.Click += new System.EventHandler(this.BTN_MAIN_Click);
             // 
+            // BTN_HLT
+            // 
+            this.BTN_HLT.BackColor = System.Drawing.Color.LightGray;
+            this.BTN_HLT.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_HLT.BorderSize = ((uint)(1u));
+            this.BTN_HLT.BottomLineColor = System.Drawing.Color.DarkSlateGray;
+            this.BTN_HLT.BottomLineSize = ((uint)(0u));
+            this.BTN_HLT.DisabledBackColor = System.Drawing.Color.DarkGray;
+            this.BTN_HLT.DisabledForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_HLT.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BTN_HLT.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_HLT.ForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.Location = new System.Drawing.Point(14, 547);
+            this.BTN_HLT.Name = "BTN_HLT";
+            this.BTN_HLT.NormalBackColor = System.Drawing.Color.LightGray;
+            this.BTN_HLT.NormalForeColor = System.Drawing.Color.Black;
+            this.BTN_HLT.Size = new System.Drawing.Size(102, 91);
+            this.BTN_HLT.TabIndex = 567;
+            this.BTN_HLT.Text = "HLT";
+            this.BTN_HLT.UseVisualStyleBackColor = false;
+            this.BTN_HLT.Click += new System.EventHandler(this.BTN_HLT_Click);
+            // 
             // BTN_NOTICE_SHOW
             // 
             this.BTN_NOTICE_SHOW.Location = new System.Drawing.Point(1443, 953);
@@ -315,12 +336,36 @@
             this.BTN_NOTICE_HIDE.UseVisualStyleBackColor = true;
             this.BTN_NOTICE_HIDE.Click += new System.EventHandler(this.BTN_NOTICE_HIDE_Click);
             // 
+            // BTN_RESULT
+            // 
+            this.BTN_RESULT.BackColor = System.Drawing.Color.LightGray;
+            this.BTN_RESULT.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_RESULT.BorderSize = ((uint)(1u));
+            this.BTN_RESULT.BottomLineColor = System.Drawing.Color.DarkSlateGray;
+            this.BTN_RESULT.BottomLineSize = ((uint)(0u));
+            this.BTN_RESULT.DisabledBackColor = System.Drawing.Color.DarkGray;
+            this.BTN_RESULT.DisabledForeColor = System.Drawing.Color.Black;
+            this.BTN_RESULT.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.BTN_RESULT.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BTN_RESULT.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BTN_RESULT.ForeColor = System.Drawing.Color.Black;
+            this.BTN_RESULT.Location = new System.Drawing.Point(14, 644);
+            this.BTN_RESULT.Name = "BTN_RESULT";
+            this.BTN_RESULT.NormalBackColor = System.Drawing.Color.LightGray;
+            this.BTN_RESULT.NormalForeColor = System.Drawing.Color.Black;
+            this.BTN_RESULT.Size = new System.Drawing.Size(102, 92);
+            this.BTN_RESULT.TabIndex = 568;
+            this.BTN_RESULT.Text = "결과조회";
+            this.BTN_RESULT.UseVisualStyleBackColor = false;
+            this.BTN_RESULT.Click += new System.EventHandler(this.BTN_RESULT_Click);
+            // 
             // Frm_MainFrame
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(1894, 1029);
+            this.Controls.Add(this.BTN_RESULT);
             this.Controls.Add(this.BTN_NOTICE_HIDE);
             this.Controls.Add(this.BTN_NOTICE_SHOW);
             this.Controls.Add(this.BTN_READY);
@@ -369,6 +414,7 @@
 		private RoundLabel BTN_READY;
         private System.Windows.Forms.Button BTN_NOTICE_SHOW;
         private System.Windows.Forms.Button BTN_NOTICE_HIDE;
+        private CButton BTN_RESULT;
     }
 }
 

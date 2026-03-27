@@ -233,5 +233,9 @@ namespace KI_HLADAS
 
         #endregion
 
+        private void Frm_HLTResult_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

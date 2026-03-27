@@ -32,6 +32,8 @@ namespace KI_HLADAS
 
         Frm_WorkerAdas adasDlg = null;
 
+		Frm_Result _resultDlg = null;
+
         int _nLaterTime = 0;
 		private Timer StartTimer;
 
@@ -143,6 +145,13 @@ namespace KI_HLADAS
 				_hltViewDlg.Dispose();
 				_hltViewDlg = null;
 			}
+            if (_resultDlg != null)
+            {
+                _resultDlg.Close();
+                _resultDlg.Dispose();
+                _resultDlg = null;
+            }
+            
         }
 
 		private void CreateDlgs()
@@ -220,6 +229,15 @@ namespace KI_HLADAS
 			_hltViewDlg.Width = Constants.SubViewWidth;
 			_hltViewDlg.Height = Constants.SubViewHeight;
 
+            _resultDlg = new Frm_Result();
+            _resultDlg.TopLevel = false;
+            this.Controls.Add(_resultDlg);
+            _resultDlg.StartPosition = FormStartPosition.Manual;
+            _resultDlg.Location = new Point(130, 20);
+            _resultDlg.Width = Constants.SubViewWidth;
+            _resultDlg.Height = Constants.SubViewHeight;
+            
+
         }
 
 		private void BTN_MAIN_Click(object sender, EventArgs e)
@@ -229,6 +247,7 @@ namespace KI_HLADAS
 			BTN_IO.SetCheck(false);
 			BTN_CALIBRATION.SetCheck(false);
 			BTN_HLT.SetCheck(false);
+			BTN_RESULT.SetCheck(false);
 
 			if (_testMainDlg != null) _testMainDlg.Show();
 			if (_configDlg != null) _configDlg.Hide();
@@ -245,8 +264,9 @@ namespace KI_HLADAS
 			BTN_IO.SetCheck(false);
 			BTN_CALIBRATION.SetCheck(false);
 			BTN_HLT.SetCheck(false);
+            BTN_RESULT.SetCheck(false);
 
-			if (_testMainDlg != null) _testMainDlg.Hide();
+            if (_testMainDlg != null) _testMainDlg.Hide();
 			if (_configDlg != null) _configDlg.Show();
 			if (_PLCIODlg != null) _PLCIODlg.Hide();
 			if (_calibrationDlg != null) _calibrationDlg.Hide();
@@ -261,14 +281,16 @@ namespace KI_HLADAS
 			BTN_IO.SetCheck(true);
 			BTN_CALIBRATION.SetCheck(false);
 			BTN_HLT.SetCheck(false);
+            BTN_RESULT.SetCheck(false);
 
-			if (_testMainDlg != null) _testMainDlg.Hide();
+            if (_testMainDlg != null) _testMainDlg.Hide();
 			if (_configDlg != null) _configDlg.Hide();
 			if (_PLCIODlg != null) _PLCIODlg.Show();
 			if (_calibrationDlg != null) _calibrationDlg.Hide();
 			if (_hltViewDlg != null) _hltViewDlg.Hide();
+            if (_resultDlg != null) _resultDlg.Hide();
 
-		}
+        }
 
 		private void BTN_CALIBRATION_Click(object sender, EventArgs e)
 		{
@@ -277,14 +299,15 @@ namespace KI_HLADAS
 			BTN_IO.SetCheck(false);
 			BTN_CALIBRATION.SetCheck(true);
 			BTN_HLT.SetCheck(false);
+            BTN_RESULT.SetCheck(false);
 
-			if (_testMainDlg != null) _testMainDlg.Hide();
+            if (_testMainDlg != null) _testMainDlg.Hide();
 			if (_configDlg != null) _configDlg.Hide();
 			if (_PLCIODlg != null) _PLCIODlg.Hide();
 			if (_calibrationDlg != null) _calibrationDlg.Show();
 			if (_hltViewDlg != null) _hltViewDlg.Hide();
-
-		}
+            if (_resultDlg != null) _resultDlg.Hide();
+        }
 
 		private void BTN_HLT_Click(object sender, EventArgs e)
 		{
@@ -293,15 +316,34 @@ namespace KI_HLADAS
 			BTN_IO.SetCheck(false);
 			BTN_CALIBRATION.SetCheck(false);
 			BTN_HLT.SetCheck(true);
+            BTN_RESULT.SetCheck(false);
 
-			if (_testMainDlg != null) _testMainDlg.Hide();
+            if (_testMainDlg != null) _testMainDlg.Hide();
 			if (_configDlg != null) _configDlg.Hide();
 			if (_PLCIODlg != null) _PLCIODlg.Hide();
 			if (_calibrationDlg != null) _calibrationDlg.Hide();
 			if (_hltViewDlg != null) _hltViewDlg.Show();
-		}
+            if (_resultDlg != null) _resultDlg.Hide();
+        }
+        private void BTN_RESULT_Click(object sender, EventArgs e)
+        {
+            BTN_MAIN.SetCheck(false);
+            BTN_CONFIG.SetCheck(false);
+            BTN_IO.SetCheck(false);
+            BTN_CALIBRATION.SetCheck(false);
+            BTN_HLT.SetCheck(false);
+            BTN_RESULT.SetCheck(true);
 
-		private void BTN_ECU_Click(object sender, EventArgs e)
+  
+
+            if (_testMainDlg != null) _testMainDlg.Hide();
+            if (_configDlg != null) _configDlg.Hide();
+            if (_PLCIODlg != null) _PLCIODlg.Hide();
+            if (_calibrationDlg != null) _calibrationDlg.Hide();
+            if (_hltViewDlg != null) _hltViewDlg.Hide();
+            if (_resultDlg != null) _resultDlg.Show();
+        }
+        private void BTN_ECU_Click(object sender, EventArgs e)
 		{
 
 		}
@@ -347,5 +389,7 @@ namespace KI_HLADAS
 			_devSettingsDlg.FormClosed += (s, e) => { _devSettingsDlg = null; };
 			_devSettingsDlg.Show();
 		}
+
+
     }
 }

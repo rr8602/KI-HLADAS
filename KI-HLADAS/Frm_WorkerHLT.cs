@@ -55,6 +55,8 @@ namespace KI_HLADAS
                 int.TryParse(msg.XPos, out xPos);
                 int.TryParse(msg.YPos, out yPos);
                 crossControl.SetCrossPosition(xPos, yPos);
+
+
             }
         }
 
