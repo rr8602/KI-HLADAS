@@ -55,8 +55,8 @@ namespace KI_HLADAS
         public void SetCrossPosition(float x, float y)
         {
             crossWorld = new PointF(x, y);
-            UpdateZoomTarget();   // target만 계산
-            //UpdateZoomByCross();
+            UpdateZoomTarget();
+            Invalidate();
         }
         private void UpdateZoomTarget()
         {
@@ -175,7 +175,8 @@ namespace KI_HLADAS
             DrawYAxisTicks(g);
 
             DrawHUD(g);
-            Invalidate();   // ⭐ 계속 다시 그림 (애니메이션 유지)
+            if (Math.Abs(targetZoom - zoom) > 0.01f)
+                Invalidate();
         }
         private void DrawAxis(Graphics g)
         {

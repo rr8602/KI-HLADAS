@@ -1,10 +1,8 @@
-using KI_HLADAS.HLT;
-using KI_HLADAS.HLT.Camera;
 using System;
 using System.Drawing;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using KI_HLADAS.HLT;
+using KI_HLADAS.HLT.Camera;
 
 namespace KI_HLADAS
 {
@@ -12,25 +10,21 @@ namespace KI_HLADAS
 	{
 		private Point mousePoint;
 
-        GlobalClass _GV = GlobalClass.Instance;
-        private CancellationTokenSource _DevicePositioncts;
 
-
-        Frm_WorkerHLT hltDlg = null;
+		Frm_WorkerHLT hltDlg = null;
 
 		// 정대 카메라 오버레이 (Frm_WorkerHLT 영역 위에 덮어씌움)
 		private PictureBox _alignOverlay = null;
 		private HLTController _hltController;
 		private volatile bool _overlayVisible;
 
-
-
+		// 측정 모드용 CrossControl
+		private CrossControl _crossControl;
 
 		public Frm_Worker()
 		{
 			InitializeComponent();
-            
-        }
+		}
 
 		protected override CreateParams CreateParams
 		{
@@ -61,22 +55,17 @@ namespace KI_HLADAS
 			_hltController = GlobalClass.Instance.HLTController;
 			CreateDlgs();
 			CreateAlignOverlay();
+			CreateCrossControl();
 
-			// 정대 카메라 프레임 구독 — 프레임이 오면 자동으로 오버레이 표시
-			// 정대 중지 구독 — 중지되면 오버레이 숨김
 			if (_hltController != null)
 			{
 				_hltController.OnAlignmentRawFrame += OnAlignmentRawFrame;
 				_hltController.OnAlignmentStopped += OnAlignmentStopped;
 			}
 
-			// TestThread STEP 변경 구독
 			Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
-        
-			Broker.HLTBroker.Subscribe(Topics.HLT.Msg, UpdateMessage);
-
-			TaskDevicePosition();
-        }
+			Broker.HLTBroker.Subscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+		}
 
 		private void CreateDlgs()
 		{
@@ -92,6 +81,58 @@ namespace KI_HLADAS
 			hltDlg.Show();
 
 
+		}
+
+		private void CreateCrossControl()
+		{
+			_crossControl = new CrossControl();
+			_crossControl.Location = new Point(15, 110);
+			_crossControl.Size = new Size(1400, Constants.WorkerViewHeight - 120);
+			_crossControl.Visible = false;
+			this.Controls.Add(_crossControl);
+		}
+
+		private void OnHLTPositionMessage(object data)
+		{
+			if (this.InvokeRequired)
+			{
+				this.BeginInvoke(new Action<object>(OnHLTPositionMessage), data);
+				return;
+			}
+
+			HLT_MSG msg = (HLT_MSG)data;
+			if (msg.Command == "MeasureMode")
+			{
+				HideAlignOverlay();
+				ShowCrossControl();
+			}
+			else if (msg.Command == "AlignMode")
+			{
+				HideCrossControl();
+			}
+			else if (msg.Command == "Position" && _crossControl != null && _crossControl.Visible)
+			{
+				float xPos, yPos;
+				float.TryParse(msg.XPos, out xPos);
+				float.TryParse(msg.YPos, out yPos);
+				_crossControl.SetCrossPosition(xPos, yPos);
+			}
+		}
+
+		private void ShowCrossControl()
+		{
+			if (_crossControl == null) return;
+			if (hltDlg != null) hltDlg.Visible = false;
+			_crossControl.SetCanvas(_crossControl.Width, _crossControl.Height);
+			_crossControl.Visible = true;
+			_crossControl.BringToFront();
+		}
+
+		private void HideCrossControl()
+		{
+			if (_crossControl != null)
+				_crossControl.Visible = false;
+			if (hltDlg != null) hltDlg.Visible = true;
 		}
 
 		private void CreateAlignOverlay()
@@ -189,109 +230,36 @@ namespace KI_HLADAS
 				// 측정 시작 → 정대 오버레이 숨김, CrossControl 표시
 				case "STEP_HLT_MEASURE":
 				case "STEP_HLT_MEASURE_CHECK":
+					HideAlignOverlay();
+					ShowCrossControl();
+					break;
+
 				case "STEP_END_CYCLE":
 					HideAlignOverlay();
+					HideCrossControl();
 					break;
 
 				// STEP_WAIT: 정대 카메라가 실제로 꺼졌으면 숨김
 				case "STEP_WAIT":
 					if (_hltController != null && !_hltController.IsAlignmentRunning)
 						HideAlignOverlay();
+					HideCrossControl();
+					break;
+
+				// 정대 모드 진입 → CrossControl 숨김
+				case "STEP_HLT_MOVE_ALIGN":
+				case "STEP_HLT_ALIGN_CHECK":
+					HideCrossControl();
 					break;
 			}
 		}
 
-
-        private void UpdateMessage(object data)
-        {
-            if (this.InvokeRequired)
-            {
-                this.BeginInvoke(new Action<object>(UpdateMessage), data);
-                return;
-            }
-            HLT_MSG msg = (HLT_MSG)data;
-
-            if (msg.Command == "Position")
-            {
-                int xPos;
-                int yPos;
-                int.TryParse(msg.XPos, out xPos);
-                int.TryParse(msg.YPos, out yPos);
-
-				int nCameraXHead = 0;
-				if (xPos < 0) nCameraXHead = 3;
-				else if (xPos > 0) nCameraXHead = 4;
-				else nCameraXHead = 0;
-
-                stcCameraXPosition.HeadDisplay = nCameraXHead;
-                stcCameraXPosition.Text = msg.XPos;
-
-                int nCameraYHead = 0;
-                if (yPos < 0) nCameraYHead = 2;
-                else if (yPos > 0) nCameraYHead = 1;
-                else nCameraYHead = 0;
-
-                stcCameraYPosition.HeadDisplay = nCameraYHead;
-                stcCameraYPosition.Text = msg.YPos;
-
-            }
-        }
-
-        private void CancelDevicePositionToken()
-        {
-            if (_DevicePositioncts != null && !_DevicePositioncts.IsCancellationRequested)
-            {
-                try { _DevicePositioncts.Cancel(); }
-                catch (ObjectDisposedException) { } // 이미 Dispose된 경우 무시
-            }
-        }
-        private void TaskDevicePosition()
-        {
-            CancelDevicePositionToken();
-            _DevicePositioncts = new CancellationTokenSource();
-            Task.Run(() => TaskDevicePositionRun(_DevicePositioncts.Token));
-        }
-        private void TaskDevicePositionRun(CancellationToken token)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    ShowDevicePosition();
-                }
-                catch (Exception ex)
-                {
-                    GWA.STM("ShowDevicePosition Error: " + ex.Message);
-                }
-                Thread.Sleep(100);
-            }
-        }
-        private void ShowDevicePosition()
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(ShowDevicePosition)); // UI 스레드에서 다시 실행
-                return;
-            }
-
-			int nDeviceX = 0;
-			int nDeviceY = 0;
-
-			nDeviceX = _GV.PLCRead.GetHLTXPosition();
-            nDeviceY = _GV.PLCRead.GetHLTYPosition();
-
-            stcDeviceXPosition.Text = nDeviceX.ToString();
-            stcDeviceYPosition.Text = nDeviceY.ToString();
-            
-
-        }
-
-        private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
+		private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
 		{
 			Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnTestStepChanged);
-            Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, UpdateMessage);
+			Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, OnHLTPositionMessage);
 
-            _overlayVisible = false;
+			_overlayVisible = false;
 
 			if (_hltController != null)
 			{
@@ -309,6 +277,12 @@ namespace KI_HLADAS
 			}
 
 
+			if (_crossControl != null)
+			{
+				_crossControl.Dispose();
+				_crossControl = null;
+			}
+
 			if (hltDlg != null)
 			{
 				hltDlg.Close();
@@ -318,5 +292,3 @@ namespace KI_HLADAS
 		}
 	}
 }
-
-

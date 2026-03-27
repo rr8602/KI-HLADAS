@@ -378,7 +378,7 @@ namespace KI_HLADAS
             this.textBox13.Name = "textBox13";
             this.textBox13.Size = new System.Drawing.Size(310, 35);
             this.textBox13.TabIndex = 0;
-            this.textBox13.Text = "..\\System\\Data.mdb";
+            this.textBox13.Text = "KI-HLT_ADAS.db";
             //
             // label17
             //

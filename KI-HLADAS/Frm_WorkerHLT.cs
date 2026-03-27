@@ -50,13 +50,11 @@ namespace KI_HLADAS
 
             if(msg.Command == "Position")
             {
-                int xPos;
-                int yPos;
-                int.TryParse(msg.XPos, out xPos);
-                int.TryParse(msg.YPos, out yPos);
+                float xPos;
+                float yPos;
+                float.TryParse(msg.XPos, out xPos);
+                float.TryParse(msg.YPos, out yPos);
                 crossControl.SetCrossPosition(xPos, yPos);
-
-
             }
         }
 

@@ -457,7 +457,7 @@ namespace KI_HLADAS
             this.btnMeasureNext.Size = new System.Drawing.Size(390, 36);
             this.btnMeasureNext.Location = new System.Drawing.Point(15, 380);
             this.btnMeasureNext.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnMeasureNext.Visible = false;
+            this.btnMeasureNext.Visible = true;
             this.btnMeasureNext.Name = "btnMeasureNext";
             this.btnMeasureNext.Click += new System.EventHandler(this.btnMeasureNext_Click);
             this.panelMeasureControls.Controls.Add(this.btnMeasureNext);
@@ -644,6 +644,8 @@ namespace KI_HLADAS
         private System.Windows.Forms.Label lblHeightLabel;
         private System.Windows.Forms.TextBox txtHeight;
         private System.Windows.Forms.Button btnMeasureNext;
+
+        private CrossControl _crossControl;
 
     }
 }

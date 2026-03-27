@@ -9,9 +9,33 @@ namespace KI_HLADAS
 {
     public class DBController : _SQLiteController
     {
+        private static readonly string[] HLT_COLUMNS = new string[]
+        {
+            "BEAM_TYPE",   // HIGH / LOW 구분
+            "TYPE",        // 검사유형
+            "L_CD",        // 좌측 광도(cd)
+            "L_UD",        // 좌측 상하(mm)
+            "L_LR",        // 좌측 좌우(mm)
+            "R_CD",        // 우측 광도(cd)
+            "R_UD",        // 우측 상하(mm)
+            "R_LR",        // 우측 좌우(mm)
+            "L_CD_PAN",    // 좌측 광도 판정
+            "L_UD_PAN",    // 좌측 상하 판정
+            "L_LR_PAN",    // 좌측 좌우 판정
+            "R_CD_PAN",    // 우측 광도 판정
+            "R_UD_PAN",    // 우측 상하 판정
+            "R_LR_PAN",    // 우측 좌우 판정
+            "TOTALPAN",    // 종합 판정
+            "HEIGHT_L",    // 좌측 전조등 높이
+            "HEIGHT_R",    // 우측 전조등 높이
+            "SEND",        // 서버 전송 여부
+            "TEST_DATE"    // 검사 일시
+        };
+
         public DBController()
         {
             SetDBFile("KI-HLT_ADAS.db");
+            EnsureHLTColumns();
         }
         public int GetColumnNameData(String TableName, out DB_DATA dbData)
         {
@@ -115,6 +139,61 @@ namespace KI_HLADAS
 
 
 
+
+        private void EnsureHLTColumns()
+        {
+            try
+            {
+                List<string> existing = GetColumnNames("APP_RESULT");
+                foreach (string col in HLT_COLUMNS)
+                {
+                    if (existing != null && existing.Contains(col))
+                        continue;
+
+                    string sql = "ALTER TABLE APP_RESULT ADD COLUMN " + col + " TEXT DEFAULT ''";
+                    Exec(sql);
+                }
+            }
+            catch { }
+        }
+
+        public int InsertHLTResult(string testNo, string beamType,
+            HLT.Models.HLTInspectionResult result)
+        {
+            int colCount = 7 + HLT_COLUMNS.Length; // TEST_NO + CREATE_DATE + START_DATE_TIME + IS_USE + TEST_OK + VIN + MODEL + HLT columns
+            DB_DATA data = new DB_DATA(colCount);
+
+            int idx = 0;
+            data.ColName[idx] = "TEST_NO";          data.ColValue[idx] = testNo; idx++;
+            data.ColName[idx] = "CREATE_DATE";       data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
+            data.ColName[idx] = "START_DATE_TIME";   data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
+            data.ColName[idx] = "IS_USE";            data.ColValue[idx] = "Y"; idx++;
+            data.ColName[idx] = "TEST_OK";           data.ColValue[idx] = result.TOTALPAN; idx++;
+            data.ColName[idx] = "VIN";               data.ColValue[idx] = result.VIN; idx++;
+            data.ColName[idx] = "MODEL";             data.ColValue[idx] = result.MODEL; idx++;
+
+            data.ColName[idx] = "BEAM_TYPE";    data.ColValue[idx] = beamType; idx++;
+            data.ColName[idx] = "TYPE";         data.ColValue[idx] = result.TYPE; idx++;
+            data.ColName[idx] = "L_CD";         data.ColValue[idx] = result.L_CD; idx++;
+            data.ColName[idx] = "L_UD";         data.ColValue[idx] = result.L_UD; idx++;
+            data.ColName[idx] = "L_LR";         data.ColValue[idx] = result.L_LR; idx++;
+            data.ColName[idx] = "R_CD";         data.ColValue[idx] = result.R_CD; idx++;
+            data.ColName[idx] = "R_UD";         data.ColValue[idx] = result.R_UD; idx++;
+            data.ColName[idx] = "R_LR";         data.ColValue[idx] = result.R_LR; idx++;
+            data.ColName[idx] = "L_CD_PAN";     data.ColValue[idx] = result.L_CD_PAN; idx++;
+            data.ColName[idx] = "L_UD_PAN";     data.ColValue[idx] = result.L_UD_PAN; idx++;
+            data.ColName[idx] = "L_LR_PAN";     data.ColValue[idx] = result.L_LR_PAN; idx++;
+            data.ColName[idx] = "R_CD_PAN";     data.ColValue[idx] = result.R_CD_PAN; idx++;
+            data.ColName[idx] = "R_UD_PAN";     data.ColValue[idx] = result.R_UD_PAN; idx++;
+            data.ColName[idx] = "R_LR_PAN";     data.ColValue[idx] = result.R_LR_PAN; idx++;
+            data.ColName[idx] = "TOTALPAN";     data.ColValue[idx] = result.TOTALPAN; idx++;
+            data.ColName[idx] = "HEIGHT_L";     data.ColValue[idx] = result.HEIGHT_L; idx++;
+            data.ColName[idx] = "HEIGHT_R";     data.ColValue[idx] = result.HEIGHT_R; idx++;
+            data.ColName[idx] = "SEND";         data.ColValue[idx] = result.SEND; idx++;
+            data.ColName[idx] = "TEST_DATE";    data.ColValue[idx] = result.TEST_DATE; idx++;
+
+            return InsertResult(data);
+        }
 
         private void CreateSettingDB()
         {

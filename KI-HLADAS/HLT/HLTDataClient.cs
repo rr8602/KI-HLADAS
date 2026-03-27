@@ -157,7 +157,7 @@ namespace KI_HLADAS.HLT
 
             try
             {
-                // 패킷 조립: <RST/HLT/LOW or HIGH/TEST_NO/VIN/KIND/TYPE/
+                // 패킷 조립: <RST/HLT/LOW or HIGH/TEST_NO/VIN/MODEL/TYPE/
                 //   L_CD_VAL/L_CD_RESULT/L_UD_VAL/L_UD_RESULT/L_LR_VAL/L_LR_RESULT/
                 //   R_CD_VAL/R_CD_RESULT/R_UD_VAL/R_UD_RESULT/R_LR_VAL/R_LR_RESULT/
                 //   L_RESULT/R_RESULT/TOTAL_RESULT/L_HEIGHT/R_HEIGHT/TEST_DATE>

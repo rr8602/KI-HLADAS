@@ -34,7 +34,7 @@ namespace KI_HLADAS.HLT
         public string InCamID { get; set; } = "1";
         public string OutCamID { get; set; } = "2";
         public string SaveImage { get; set; } = "0";
-        public string DBPath { get; set; } = "..\\System\\Data.mdb";
+        public string DBPath { get; set; } = "KI-HLT_ADAS.db";
         public string BoardType { get; set; } = "0";
         public string ItemCount { get; set; } = "0";  // 0=4항목, 1=2항목(좌/우)
 

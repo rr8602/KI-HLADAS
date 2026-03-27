@@ -4,13 +4,11 @@ namespace KI_HLADAS.HLT.Models
 {
     /// <summary>
     /// 한쪽 빔(HIGH 또는 LOW)의 좌/우 검사 결과
-    /// DB 테이블 tbl_HLTHigh / tbl_HLT_Low 컬럼과 1:1 매칭
     /// </summary>
     public class HLTInspectionResult
     {
-        public string JSNO { get; set; } = "";
-        public string C_NO { get; set; } = "";
-        public string KIND { get; set; } = "";
+        public string VIN { get; set; } = "";
+        public string MODEL { get; set; } = "";
         public string TYPE { get; set; } = "";
 
         // 좌측 측정값

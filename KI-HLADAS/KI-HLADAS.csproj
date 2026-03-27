@@ -117,12 +117,6 @@
     <Compile Include="Frm_ConfigSetting.Designer.cs">
       <DependentUpon>Frm_ConfigSetting.cs</DependentUpon>
     </Compile>
-    <Compile Include="Frm_ConfigHLT.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_ConfigHLT.Designer.cs">
-      <DependentUpon>Frm_ConfigHLT.cs</DependentUpon>
-    </Compile>
     <Compile Include="Frm_MainFrame.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -152,12 +146,6 @@
     </Compile>
     <Compile Include="Frm_PLCOut.Designer.cs">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Result.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Result.Designer.cs">
-      <DependentUpon>Frm_Result.cs</DependentUpon>
     </Compile>
     <Compile Include="Frm_TestMain.cs">
       <SubType>Form</SubType>
@@ -249,12 +237,6 @@
     <EmbeddedResource Include="Frm_CalibrationHLT.resx">
       <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Frm_ConfigHLT.resx">
-      <DependentUpon>Frm_ConfigHLT.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_HLTResult.resx">
-      <DependentUpon>Frm_HLTResult.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Frm_HLTView.resx">
       <DependentUpon>Frm_HLTView.cs</DependentUpon>
     </EmbeddedResource>
@@ -282,9 +264,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_PLCOut.resx">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Result.resx">
-      <DependentUpon>Frm_Result.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_TestMain.resx">
       <DependentUpon>Frm_TestMain.cs</DependentUpon>
@@ -346,9 +325,9 @@
   <!-- uEye 네이티브 DLL 복사 (IDS 카메라 SDK가 설치된 PC에서만 동작) -->
   <Target Name="CopyUEyeDependencies" AfterTargets="Build" Condition="Exists('C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll')">
     <ItemGroup>
-      <UEyeDeps Include="C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll" />
-      <UEyeDeps Include="C:\Program Files\IDS\uEye\develop\bin\ueye_tools.dll" />
+      <UEyeDlls Include="C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll" />
     </ItemGroup>
-    <Copy SourceFiles="@(UEyeDeps)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(UEyeDlls)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>
 </Project>
+ 
