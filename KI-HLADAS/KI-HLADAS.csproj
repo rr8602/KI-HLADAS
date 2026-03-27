@@ -147,6 +147,12 @@
     <Compile Include="Frm_PLCOut.Designer.cs">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_Result.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_Result.Designer.cs">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
+    </Compile>
     <Compile Include="Frm_TestMain.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -330,4 +336,3 @@
     <Copy SourceFiles="@(UEyeDlls)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>
 </Project>
- 

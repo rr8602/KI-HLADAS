@@ -13,11 +13,14 @@ namespace KI_HLADAS
 {
     public class RoundLabel : Button
     {
-        private int HEAD_NONE = 0;
+
         private int HEAD_UP = 1;
         private int HEAD_DOWN = 2;
-        private int HEAD_HOR = 3;
-        private int HEAD_VER = 4;
+        private int HEAD_LEFT = 3;
+        private int HEAD_RIGHT = 4;
+
+        private int HEAD_HOR = 5;
+        private int HEAD_VER = 6;
 
         //Fields
         private int borderSize = 0;
@@ -219,11 +222,14 @@ namespace KI_HLADAS
                 }
 
             }
-            if (headDisplay == HEAD_UP || headDisplay == HEAD_DOWN)
+            if (headDisplay == HEAD_UP || headDisplay == HEAD_DOWN || headDisplay == HEAD_LEFT || headDisplay == HEAD_RIGHT)
             {
                 String strText = "";
                 if (headDisplay == HEAD_UP) strText = "상";
                 if (headDisplay == HEAD_DOWN) strText = "하";
+                if (headDisplay == HEAD_LEFT) strText = "좌";
+                if (headDisplay == HEAD_RIGHT) strText = "우";
+
                 using (SolidBrush textBrush = new SolidBrush(headColor))
                 using (Font font = new Font("맑은 고딕", 40, FontStyle.Bold))
                 {
