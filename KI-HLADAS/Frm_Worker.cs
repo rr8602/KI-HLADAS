@@ -10,7 +10,7 @@ namespace KI_HLADAS
 	{
 		private Point mousePoint;
 
-		Frm_WorkerAdas adasDlg = null;
+
 		Frm_WorkerHLT hltDlg = null;
 
 		// 정대 카메라 오버레이 (Frm_WorkerHLT 영역 위에 덮어씌움)
@@ -78,14 +78,7 @@ namespace KI_HLADAS
 			hltDlg.Height = Constants.WorkerViewHeight - 120;
 			hltDlg.Show();
 
-			adasDlg = new Frm_WorkerAdas();
-			adasDlg.TopLevel = false;
-			this.Controls.Add(adasDlg);
-			adasDlg.StartPosition = FormStartPosition.Manual;
-			adasDlg.Location = new Point(15 + nHltWidth + 10, 110);
-			adasDlg.Width = Constants.WorkerViewWidth - nHltWidth - 50;
-			adasDlg.Height = Constants.SubViewHeight - 300;
-			adasDlg.Show();
+
 		}
 
 		private void CreateAlignOverlay()
@@ -216,12 +209,7 @@ namespace KI_HLADAS
 				_alignOverlay = null;
 			}
 
-			if (adasDlg != null)
-			{
-				adasDlg.Close();
-				adasDlg.Dispose();
-				adasDlg = null;
-			}
+
 			if (hltDlg != null)
 			{
 				hltDlg.Close();

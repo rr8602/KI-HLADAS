@@ -29,10 +29,10 @@ namespace KI_HLADAS
 		Frm_Worker workerDlg = null;
 		Frm_Notice noticeDlg = null;
 		Frm_HLTView _hltViewDlg = null;
-		
 
+        Frm_WorkerAdas adasDlg = null;
 
-		int _nLaterTime = 0;
+        int _nLaterTime = 0;
 		private Timer StartTimer;
 
 		public Frm_MainFrame()
@@ -125,6 +125,12 @@ namespace KI_HLADAS
 				workerDlg.Dispose();
 				workerDlg = null;
 			}
+            if (adasDlg != null)
+            {
+                adasDlg.Close();
+                adasDlg.Dispose();
+                adasDlg = null;
+            }
             if (noticeDlg != null)
             {
                 noticeDlg.Close();
@@ -186,6 +192,16 @@ namespace KI_HLADAS
 			workerDlg.Show();
 
 			Hwnd.workerHwnd = workerDlg.Handle;
+
+
+            adasDlg = new Frm_WorkerAdas();
+            adasDlg.StartPosition = FormStartPosition.Manual;
+            adasDlg.Location = new Point(1920 * 2, 0);
+            adasDlg.Width = Constants.WorkerViewWidth;
+            adasDlg.Height = Constants.WorkerViewHeight;
+
+            adasDlg.Show();
+
 
 
             noticeDlg = new Frm_Notice();
