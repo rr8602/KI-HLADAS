@@ -28,37 +28,118 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-            this.cButton1 = new KI_HLADAS.CButton();
-            this.cButton2 = new KI_HLADAS.CButton();
-            this.cButton3 = new KI_HLADAS.CButton();
             this.stcCameraYPosition = new KI_HLADAS.RoundLabel();
             this.stcDeviceYPosition = new KI_HLADAS.RoundLabel();
             this.stcDeviceXPosition = new KI_HLADAS.RoundLabel();
             this.stcCameraXPosition = new KI_HLADAS.RoundLabel();
+            this.cButton2 = new KI_HLADAS.CButton();
+            this.cButton3 = new KI_HLADAS.CButton();
+            this.cButton1 = new KI_HLADAS.CButton();
             this.SuspendLayout();
             // 
-            // cButton1
+            // stcCameraYPosition
             // 
-            this.cButton1.BackColor = System.Drawing.Color.Black;
-            this.cButton1.BorderColor = System.Drawing.Color.Gray;
-            this.cButton1.BorderSize = ((uint)(1u));
-            this.cButton1.BottomLineColor = System.Drawing.Color.DarkSlateGray;
-            this.cButton1.BottomLineSize = ((uint)(0u));
-            this.cButton1.DisabledBackColor = System.Drawing.Color.Black;
-            this.cButton1.DisabledForeColor = System.Drawing.Color.Black;
-            this.cButton1.Enabled = false;
-            this.cButton1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.cButton1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cButton1.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cButton1.ForeColor = System.Drawing.Color.White;
-            this.cButton1.Location = new System.Drawing.Point(16, 17);
-            this.cButton1.Name = "cButton1";
-            this.cButton1.NormalBackColor = System.Drawing.Color.LightGray;
-            this.cButton1.NormalForeColor = System.Drawing.Color.Black;
-            this.cButton1.Size = new System.Drawing.Size(367, 82);
-            this.cButton1.TabIndex = 1;
-            this.cButton1.Text = "MODEL";
-            this.cButton1.UseVisualStyleBackColor = false;
+            this.stcCameraYPosition.BackColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraYPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraYPosition.BorderColor = System.Drawing.Color.Gray;
+            this.stcCameraYPosition.BorderRadius = 5;
+            this.stcCameraYPosition.BorderSize = 0;
+            this.stcCameraYPosition.BottomColor = System.Drawing.Color.Lime;
+            this.stcCameraYPosition.BottomText = "mm";
+            this.stcCameraYPosition.BottomTextSize = 20;
+            this.stcCameraYPosition.FlatAppearance.BorderSize = 0;
+            this.stcCameraYPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stcCameraYPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.stcCameraYPosition.ForeColor = System.Drawing.Color.White;
+            this.stcCameraYPosition.HeadColor = System.Drawing.Color.White;
+            this.stcCameraYPosition.HeadDisplay = 3;
+            this.stcCameraYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.stcCameraYPosition.Location = new System.Drawing.Point(1488, 387);
+            this.stcCameraYPosition.Name = "stcCameraYPosition";
+            this.stcCameraYPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcCameraYPosition.TabIndex = 2;
+            this.stcCameraYPosition.Text = "99";
+            this.stcCameraYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stcCameraYPosition.TextColor = System.Drawing.Color.White;
+            this.stcCameraYPosition.UseVisualStyleBackColor = false;
+            // 
+            // stcDeviceYPosition
+            // 
+            this.stcDeviceYPosition.BackColor = System.Drawing.Color.SteelBlue;
+            this.stcDeviceYPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
+            this.stcDeviceYPosition.BorderColor = System.Drawing.Color.Gray;
+            this.stcDeviceYPosition.BorderRadius = 5;
+            this.stcDeviceYPosition.BorderSize = 0;
+            this.stcDeviceYPosition.BottomColor = System.Drawing.Color.White;
+            this.stcDeviceYPosition.BottomText = "mm";
+            this.stcDeviceYPosition.BottomTextSize = 20;
+            this.stcDeviceYPosition.FlatAppearance.BorderSize = 0;
+            this.stcDeviceYPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stcDeviceYPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.stcDeviceYPosition.ForeColor = System.Drawing.Color.White;
+            this.stcDeviceYPosition.HeadColor = System.Drawing.Color.SlateBlue;
+            this.stcDeviceYPosition.HeadDisplay = 6;
+            this.stcDeviceYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.stcDeviceYPosition.Location = new System.Drawing.Point(1488, 699);
+            this.stcDeviceYPosition.Name = "stcDeviceYPosition";
+            this.stcDeviceYPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcDeviceYPosition.TabIndex = 3;
+            this.stcDeviceYPosition.Text = "656";
+            this.stcDeviceYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stcDeviceYPosition.TextColor = System.Drawing.Color.White;
+            this.stcDeviceYPosition.UseVisualStyleBackColor = false;
+            // 
+            // stcDeviceXPosition
+            // 
+            this.stcDeviceXPosition.BackColor = System.Drawing.Color.SteelBlue;
+            this.stcDeviceXPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
+            this.stcDeviceXPosition.BorderColor = System.Drawing.Color.Gray;
+            this.stcDeviceXPosition.BorderRadius = 5;
+            this.stcDeviceXPosition.BorderSize = 0;
+            this.stcDeviceXPosition.BottomColor = System.Drawing.Color.White;
+            this.stcDeviceXPosition.BottomText = "mm";
+            this.stcDeviceXPosition.BottomTextSize = 20;
+            this.stcDeviceXPosition.FlatAppearance.BorderSize = 0;
+            this.stcDeviceXPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stcDeviceXPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.stcDeviceXPosition.ForeColor = System.Drawing.Color.White;
+            this.stcDeviceXPosition.HeadColor = System.Drawing.Color.IndianRed;
+            this.stcDeviceXPosition.HeadDisplay = 5;
+            this.stcDeviceXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.stcDeviceXPosition.Location = new System.Drawing.Point(1488, 544);
+            this.stcDeviceXPosition.Name = "stcDeviceXPosition";
+            this.stcDeviceXPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcDeviceXPosition.TabIndex = 4;
+            this.stcDeviceXPosition.Text = "656";
+            this.stcDeviceXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stcDeviceXPosition.TextColor = System.Drawing.Color.White;
+            this.stcDeviceXPosition.UseVisualStyleBackColor = false;
+            // 
+            // stcCameraXPosition
+            // 
+            this.stcCameraXPosition.BackColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraXPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraXPosition.BorderColor = System.Drawing.Color.Gray;
+            this.stcCameraXPosition.BorderRadius = 5;
+            this.stcCameraXPosition.BorderSize = 0;
+            this.stcCameraXPosition.BottomColor = System.Drawing.Color.White;
+            this.stcCameraXPosition.BottomText = "mm";
+            this.stcCameraXPosition.BottomTextSize = 20;
+            this.stcCameraXPosition.FlatAppearance.BorderSize = 0;
+            this.stcCameraXPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stcCameraXPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.stcCameraXPosition.ForeColor = System.Drawing.Color.IndianRed;
+            this.stcCameraXPosition.HeadColor = System.Drawing.Color.Gold;
+            this.stcCameraXPosition.HeadDisplay = 1;
+            this.stcCameraXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.stcCameraXPosition.Location = new System.Drawing.Point(1488, 241);
+            this.stcCameraXPosition.Name = "stcCameraXPosition";
+            this.stcCameraXPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcCameraXPosition.TabIndex = 5;
+            this.stcCameraXPosition.Text = "656";
+            this.stcCameraXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stcCameraXPosition.TextColor = System.Drawing.Color.IndianRed;
+            this.stcCameraXPosition.UseVisualStyleBackColor = false;
             // 
             // cButton2
             // 
@@ -106,109 +187,28 @@
             this.cButton3.Text = "MODEL";
             this.cButton3.UseVisualStyleBackColor = false;
             // 
-            // stcCameraYPosition
+            // cButton1
             // 
-            this.stcCameraYPosition.BackColor = System.Drawing.Color.SteelBlue;
-            this.stcCameraYPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
-            this.stcCameraYPosition.BorderColor = System.Drawing.Color.Gray;
-            this.stcCameraYPosition.BorderRadius = 5;
-            this.stcCameraYPosition.BorderSize = 0;
-            this.stcCameraYPosition.BottomColor = System.Drawing.Color.Lime;
-            this.stcCameraYPosition.BottomText = "mm";
-            this.stcCameraYPosition.BottomTextSize = 20;
-            this.stcCameraYPosition.FlatAppearance.BorderSize = 0;
-            this.stcCameraYPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.stcCameraYPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stcCameraYPosition.ForeColor = System.Drawing.Color.White;
-            this.stcCameraYPosition.HeadColor = System.Drawing.Color.White;
-            this.stcCameraYPosition.HeadDisplay = 2;
-            this.stcCameraYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcCameraYPosition.Location = new System.Drawing.Point(1488, 387);
-            this.stcCameraYPosition.Name = "stcCameraYPosition";
-            this.stcCameraYPosition.Size = new System.Drawing.Size(290, 138);
-            this.stcCameraYPosition.TabIndex = 2;
-            this.stcCameraYPosition.Text = "99";
-            this.stcCameraYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.stcCameraYPosition.TextColor = System.Drawing.Color.White;
-            this.stcCameraYPosition.UseVisualStyleBackColor = false;
-            // 
-            // stcDeviceYPosition
-            // 
-            this.stcDeviceYPosition.BackColor = System.Drawing.Color.SteelBlue;
-            this.stcDeviceYPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
-            this.stcDeviceYPosition.BorderColor = System.Drawing.Color.Gray;
-            this.stcDeviceYPosition.BorderRadius = 5;
-            this.stcDeviceYPosition.BorderSize = 0;
-            this.stcDeviceYPosition.BottomColor = System.Drawing.Color.White;
-            this.stcDeviceYPosition.BottomText = "mm";
-            this.stcDeviceYPosition.BottomTextSize = 20;
-            this.stcDeviceYPosition.FlatAppearance.BorderSize = 0;
-            this.stcDeviceYPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.stcDeviceYPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stcDeviceYPosition.ForeColor = System.Drawing.Color.White;
-            this.stcDeviceYPosition.HeadColor = System.Drawing.Color.SlateBlue;
-            this.stcDeviceYPosition.HeadDisplay = 4;
-            this.stcDeviceYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcDeviceYPosition.Location = new System.Drawing.Point(1488, 699);
-            this.stcDeviceYPosition.Name = "stcDeviceYPosition";
-            this.stcDeviceYPosition.Size = new System.Drawing.Size(290, 138);
-            this.stcDeviceYPosition.TabIndex = 3;
-            this.stcDeviceYPosition.Text = "656";
-            this.stcDeviceYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.stcDeviceYPosition.TextColor = System.Drawing.Color.White;
-            this.stcDeviceYPosition.UseVisualStyleBackColor = false;
-            // 
-            // stcDeviceXPosition
-            // 
-            this.stcDeviceXPosition.BackColor = System.Drawing.Color.SteelBlue;
-            this.stcDeviceXPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
-            this.stcDeviceXPosition.BorderColor = System.Drawing.Color.Gray;
-            this.stcDeviceXPosition.BorderRadius = 5;
-            this.stcDeviceXPosition.BorderSize = 0;
-            this.stcDeviceXPosition.BottomColor = System.Drawing.Color.White;
-            this.stcDeviceXPosition.BottomText = "mm";
-            this.stcDeviceXPosition.BottomTextSize = 20;
-            this.stcDeviceXPosition.FlatAppearance.BorderSize = 0;
-            this.stcDeviceXPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.stcDeviceXPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stcDeviceXPosition.ForeColor = System.Drawing.Color.White;
-            this.stcDeviceXPosition.HeadColor = System.Drawing.Color.IndianRed;
-            this.stcDeviceXPosition.HeadDisplay = 3;
-            this.stcDeviceXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcDeviceXPosition.Location = new System.Drawing.Point(1488, 544);
-            this.stcDeviceXPosition.Name = "stcDeviceXPosition";
-            this.stcDeviceXPosition.Size = new System.Drawing.Size(290, 138);
-            this.stcDeviceXPosition.TabIndex = 4;
-            this.stcDeviceXPosition.Text = "656";
-            this.stcDeviceXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.stcDeviceXPosition.TextColor = System.Drawing.Color.White;
-            this.stcDeviceXPosition.UseVisualStyleBackColor = false;
-            // 
-            // stcCameraXPosition
-            // 
-            this.stcCameraXPosition.BackColor = System.Drawing.Color.SteelBlue;
-            this.stcCameraXPosition.BackgroundColor = System.Drawing.Color.SteelBlue;
-            this.stcCameraXPosition.BorderColor = System.Drawing.Color.Gray;
-            this.stcCameraXPosition.BorderRadius = 5;
-            this.stcCameraXPosition.BorderSize = 0;
-            this.stcCameraXPosition.BottomColor = System.Drawing.Color.White;
-            this.stcCameraXPosition.BottomText = "mm";
-            this.stcCameraXPosition.BottomTextSize = 20;
-            this.stcCameraXPosition.FlatAppearance.BorderSize = 0;
-            this.stcCameraXPosition.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.stcCameraXPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stcCameraXPosition.ForeColor = System.Drawing.Color.IndianRed;
-            this.stcCameraXPosition.HeadColor = System.Drawing.Color.Gold;
-            this.stcCameraXPosition.HeadDisplay = 1;
-            this.stcCameraXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcCameraXPosition.Location = new System.Drawing.Point(1488, 241);
-            this.stcCameraXPosition.Name = "stcCameraXPosition";
-            this.stcCameraXPosition.Size = new System.Drawing.Size(290, 138);
-            this.stcCameraXPosition.TabIndex = 5;
-            this.stcCameraXPosition.Text = "656";
-            this.stcCameraXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.stcCameraXPosition.TextColor = System.Drawing.Color.IndianRed;
-            this.stcCameraXPosition.UseVisualStyleBackColor = false;
+            this.cButton1.BackColor = System.Drawing.Color.Black;
+            this.cButton1.BorderColor = System.Drawing.Color.Gray;
+            this.cButton1.BorderSize = ((uint)(1u));
+            this.cButton1.BottomLineColor = System.Drawing.Color.DarkSlateGray;
+            this.cButton1.BottomLineSize = ((uint)(0u));
+            this.cButton1.DisabledBackColor = System.Drawing.Color.Black;
+            this.cButton1.DisabledForeColor = System.Drawing.Color.Black;
+            this.cButton1.Enabled = false;
+            this.cButton1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.cButton1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cButton1.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cButton1.ForeColor = System.Drawing.Color.White;
+            this.cButton1.Location = new System.Drawing.Point(16, 17);
+            this.cButton1.Name = "cButton1";
+            this.cButton1.NormalBackColor = System.Drawing.Color.LightGray;
+            this.cButton1.NormalForeColor = System.Drawing.Color.Black;
+            this.cButton1.Size = new System.Drawing.Size(367, 82);
+            this.cButton1.TabIndex = 1;
+            this.cButton1.Text = "MODEL";
+            this.cButton1.UseVisualStyleBackColor = false;
             // 
             // Frm_Worker
             // 
