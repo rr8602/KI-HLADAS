@@ -54,15 +54,147 @@ namespace KI_HLADAS
             return 0;
         }
 
+
+        public List<DB_DATA> GetModelList()  //strDate == 2026-03-12 15:55:44
+        {
+            String TableName = "CAR_MODEL";
+
+            if (String.IsNullOrWhiteSpace(TableName)) return null;
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+
+            String strSQL = "SELECT DISTINCT MODEL_NAME FROM " + TableName + " WHERE IS_USE = 'Y' ORDER BY MODEL_NAME";
+
+
+            GWA.STM(strSQL);
+            dbData = LoadData(strSQL);
+            return dbData;
+        }
+        public List<DB_DATA> GetModelData(String ModelName)
+        {
+
+            if (String.IsNullOrWhiteSpace(ModelName)) return null;
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+
+            String strSQL = "";
+
+            strSQL = "SELECT *  FROM CAR_MODEL  WHERE MODEL_NAME = '" + ModelName + "' and IS_USE = 'Y'";
+
+            GWA.STM(strSQL);
+            dbData = LoadData(strSQL);
+            return dbData;
+        }
+        public ST_MODEL GetModel(String ModelName)
+        {
+            ST_MODEL model = new ST_MODEL();
+
+            if (String.IsNullOrWhiteSpace(ModelName)) return model;
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+
+            String strSQL = "";
+
+            strSQL = "SELECT *  FROM CAR_MODEL  WHERE MODEL_NAME = '" + ModelName + "' and IS_USE = 'Y'";
+
+            GWA.STM(strSQL);
+            dbData = LoadData(strSQL);
+
+            if (dbData == null || dbData.Count == 0) return model;
+
+            DB_DATA data = dbData[0];
+
+            model.N_ID = data.Get("N_ID");
+            model.MODEL_NAME = data.Get("MODEL_NAME");
+            model.MODEL_HANDLE_POS = data.Get("MODEL_HANDLE_POS");
+            model.MODEL_ALIGN_METHOD = data.Get("MODEL_ALIGN_METHOD");
+            model.MODEL_MEASURE_TYPE = data.Get("MODEL_MEASURE_TYPE");
+            model.MODEL_HIGH_HOR_DISTANCE = data.Get("MODEL_HIGH_HOR_DISTANCE");
+            model.MODEL_HIGH_VER_DISTANCE = data.Get("MODEL_HIGH_VER_DISTANCE");
+            model.MODEL_HIGH_DEP_DISTANCE = data.Get("MODEL_HIGH_DEP_DISTANCE");
+            model.MODEL_LOW_HOR_DISTANCE = data.Get("MODEL_LOW_HOR_DISTANCE");
+            model.MODEL_LOW_VER_DISTANCE = data.Get("MODEL_LOW_VER_DISTANCE");
+            model.MODEL_LOW_DEP_DISTANCE = data.Get("MODEL_LOW_DEP_DISTANCE");
+            model.STD_LOW_CD_HIGH = data.Get("STD_LOW_CD_HIGH");
+            model.STD_LOW_CD_LOW = data.Get("STD_LOW_CD_LOW");
+            model.STD_LOW_LEFT_LAMP_HIGH_LIMIT = data.Get("STD_LOW_LEFT_LAMP_HIGH_LIMIT");
+            model.STD_LOW_LEFT_LAMP_LOW_LIMIT = data.Get("STD_LOW_LEFT_LAMP_LOW_LIMIT");
+            model.STD_LOW_LEFT_LAMP_LEFT_LIMIT = data.Get("STD_LOW_LEFT_LAMP_LEFT_LIMIT");
+            model.STD_LOW_LEFT_LAMP_RIGHT_LIMIT = data.Get("STD_LOW_LEFT_LAMP_RIGHT_LIMIT");
+            model.STD_LOW_RIGHT_LAMP_HIGH_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_HIGH_LIMIT");
+            model.STD_LOW_RIGHT_LAMP_LOW_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_LOW_LIMIT");
+            model.STD_LOW_RIGHT_LAMP_LEFT_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_LEFT_LIMIT");
+            model.STD_LOW_RIGHT_LAMP_RIGHT_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_RIGHT_LIMIT");
+            model.STD_HIGH_CD_HIGH = data.Get("STD_HIGH_CD_HIGH");
+            model.STD_HIGH_CD_LOW = data.Get("STD_HIGH_CD_LOW");
+            model.STD_HIGH_LEFT_LAMP_HIGH_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_HIGH_LIMIT");
+            model.STD_HIGH_LEFT_LAMP_LOW_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_LOW_LIMIT");
+            model.STD_HIGH_LEFT_LAMP_LEFT_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_LEFT_LIMIT");
+            model.STD_HIGH_LEFT_LAMP_RIGHT_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_RIGHT_LIMIT");
+            model.STD_HIGH_RIGHT_LAMP_HIGH_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_HIGH_LIMIT");
+            model.STD_HIGH_RIGHT_LAMP_LOW_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_LOW_LIMIT");
+            model.STD_HIGH_RIGHT_LAMP_LEFT_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_LEFT_LIMIT");
+            model.STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT");
+            model.ADAS_HOR_DISTANCE = data.Get("ADAS_HOR_DISTANCE");
+            model.ADAS_VER_DISTANCE = data.Get("ADAS_VER_DISTANCE");
+            model.ADAS_DEP_DISTANCE = data.Get("ADAS_DEP_DISTANCE");
+            model.ADM_ALG_HOT_POINT = data.Get("ADM_ALG_HOT_POINT");
+            model.ADM_ALG_CUT_OFF = data.Get("ADM_ALG_CUT_OFF");
+            model.ADM_OFFSET_LX = data.Get("ADM_OFFSET_LX");
+            model.ADM_OFFSET_RX = data.Get("ADM_OFFSET_RX");
+            model.ADM_OFFSET_LY = data.Get("ADM_OFFSET_LY");
+            model.ADM_OFFSET_RY = data.Get("ADM_OFFSET_RY");
+            model.ADM_ALIGN_EXPOSURE_L = data.Get("ADM_ALIGN_EXPOSURE_L");
+            model.ADM_ALIGN_EXPOSURE_R = data.Get("ADM_ALIGN_EXPOSURE_R");
+            model.ADM_ALIGN_MARGIN_X = data.Get("ADM_ALIGN_MARGIN_X");
+            model.ADM_ALIGN_MARGIN_Y = data.Get("ADM_ALIGN_MARGIN_Y");
+            model.ADM_ALIGN_ALG_L = data.Get("ADM_ALIGN_ALG_L");
+            model.ADM_ALIGN_ALG_R = data.Get("ADM_ALIGN_ALG_R");
+            model.CREATE_DATE = data.Get("CREATE_DATE");
+            model.IS_USE = data.Get("IS_USE");
+
+
+
+            return model;
+        }
         public List<DB_DATA> GetSettingData()
         {
             List<DB_DATA> dbData = new List<DB_DATA>();
             String TableName = "APP_SETTING";
-            String strSQL = "SELECT * FROM "+ TableName + " WHERE IS_USE = 'Y' LIMIT 1";
+            String strSQL = "SELECT * FROM " + TableName + " WHERE IS_USE = 'Y' LIMIT 1";
             dbData = LoadData(strSQL);
             return dbData;
         }
+        public ST_SETTING GetSetting()
+        {
+            ST_SETTING setting = new ST_SETTING();
+            List<DB_DATA> dbData = new List<DB_DATA>();
+            String TableName = "APP_SETTING";
+            String strSQL = "SELECT * FROM " + TableName + " WHERE IS_USE = 'Y' LIMIT 1";
+            dbData = LoadData(strSQL);
 
+            if (dbData == null || dbData.Count == 0) return setting;
+            DB_DATA data = dbData[0];
+
+            setting.N_ID = data.Get("N_ID");
+            setting.PLC_IP = data.Get("PLC_IP");
+            setting.PLC_PORT = data.Get("PLC_PORT");
+            setting.SEC_JUDGE = data.Get("SEC_JUDGE");
+            setting.SEC_DISPLAY = data.Get("SEC_DISPLAY");
+            setting.MEASURE_DIRECTION = data.Get("MEASURE_DIRECTION");
+            setting.MEASURE_ORDER = data.Get("MEASURE_ORDER");
+            setting.MEASURE_UNIT = data.Get("MEASURE_UNIT");
+            setting.MEASURE_OK_SCOPE = data.Get("MEASURE_OK_SCOPE");
+            setting.DISTANCE_VEHICLE_CENTER = data.Get("DISTANCE_VEHICLE_CENTER");
+            setting.DISTANCE_STD_HEIGHT = data.Get("DISTANCE_STD_HEIGHT");
+            setting.DISTANCE_LR_MAX_LIMIT = data.Get("DISTANCE_LR_MAX_LIMIT");
+            setting.DISTANCE_UD_MAX_LIMIT = data.Get("DISTANCE_UD_MAX_LIMIT");
+            setting.AUTO_HOME_COUNT = data.Get("AUTO_HOME_COUNT");
+            setting.CREATE_DATE = data.Get("CREATE_DATE");
+            setting.IS_USE = data.Get("");
+
+            return setting;
+        }
         public int InsertSetting(DB_DATA dbData)
         {
             String TableName = "APP_SETTING";
@@ -72,6 +204,24 @@ namespace KI_HLADAS
 
             return InsertRow(dbData, TableName);
         }
+
+        public int InsertCarModel(DB_DATA dbData, String ModelName)
+        {
+            String TableName = "CAR_MODEL";
+            String strSQL = "UPDATE " + TableName + " Set IS_USE = 'N' WHERE MODEL_NAME = '" + ModelName + "'";
+            Exec(strSQL);
+
+
+            return InsertRow(dbData, TableName);
+        }
+        public int DeleteCarModel(String ModelName)
+        {
+            String TableName = "CAR_MODEL";
+            String strSQL = "UPDATE " + TableName + " Set IS_USE = 'N' WHERE MODEL_NAME = '" + ModelName + "'";
+            return Exec(strSQL);
+
+        }
+
 
         public List<DB_DATA> GetResultData(String strDate)  //strDate == 2026-03-12 15:55:44
         {

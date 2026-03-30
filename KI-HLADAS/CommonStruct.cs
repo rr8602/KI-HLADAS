@@ -30,38 +30,78 @@ namespace KI_HLADAS
 		public String strEndTime;
 		public String strCreateDate;
 	}
-	public struct DB_CONFIG
-	{
-		public String strNo;
-		public String PLCIP;
-		public String PLCPort;
-		public String VEPIP;
-		public String VEPPort;
-		public String BarcodeIP;
-		public String PrintIP;
-		public String TachometerIP;
-		public String OtherIP;
-		public String WBHome;
-		public String WBMin;
-		public String WBMax;
-		public String SpeedTolerance;
-		public String TorqueTolerance;
-		public String Lang;
-		public String PEVEnable;
-		public String PrinterEnable;
-		public String IsUse;
-		public String strCreateDate;
+    public struct ST_SETTING
+    {
+        public String N_ID;
+        public String PLC_IP;
+        public String PLC_PORT;
+        public String SEC_JUDGE;
+        public String SEC_DISPLAY;
+        public String MEASURE_DIRECTION;
+        public String MEASURE_ORDER;
+        public String MEASURE_UNIT;
+        public String MEASURE_OK_SCOPE;
+        public String DISTANCE_VEHICLE_CENTER;
+        public String DISTANCE_STD_HEIGHT;
+        public String DISTANCE_LR_MAX_LIMIT;
+        public String DISTANCE_UD_MAX_LIMIT;
+        public String AUTO_HOME_COUNT;
+        public String CREATE_DATE;
+        public String IS_USE;
+    }
+    public struct ST_MODEL
+    {
+        public String N_ID;
+        public String MODEL_NAME;
+        public String MODEL_HANDLE_POS;
+        public String MODEL_ALIGN_METHOD;
+        public String MODEL_MEASURE_TYPE;
+        public String MODEL_HIGH_HOR_DISTANCE;
+        public String MODEL_HIGH_VER_DISTANCE;
+        public String MODEL_HIGH_DEP_DISTANCE;
+        public String MODEL_LOW_HOR_DISTANCE;
+        public String MODEL_LOW_VER_DISTANCE;
+        public String MODEL_LOW_DEP_DISTANCE;
+        public String STD_LOW_CD_HIGH;
+        public String STD_LOW_CD_LOW;
+        public String STD_LOW_LEFT_LAMP_HIGH_LIMIT;
+        public String STD_LOW_LEFT_LAMP_LOW_LIMIT;
+        public String STD_LOW_LEFT_LAMP_LEFT_LIMIT;
+        public String STD_LOW_LEFT_LAMP_RIGHT_LIMIT;
+        public String STD_LOW_RIGHT_LAMP_HIGH_LIMIT;
+        public String STD_LOW_RIGHT_LAMP_LOW_LIMIT;
+        public String STD_LOW_RIGHT_LAMP_LEFT_LIMIT;
+        public String STD_LOW_RIGHT_LAMP_RIGHT_LIMIT;
+        public String STD_HIGH_CD_HIGH;
+        public String STD_HIGH_CD_LOW;
+        public String STD_HIGH_LEFT_LAMP_HIGH_LIMIT;
+        public String STD_HIGH_LEFT_LAMP_LOW_LIMIT;
+        public String STD_HIGH_LEFT_LAMP_LEFT_LIMIT;
+        public String STD_HIGH_LEFT_LAMP_RIGHT_LIMIT;
+        public String STD_HIGH_RIGHT_LAMP_HIGH_LIMIT;
+        public String STD_HIGH_RIGHT_LAMP_LOW_LIMIT;
+        public String STD_HIGH_RIGHT_LAMP_LEFT_LIMIT;
+        public String STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT;
+        public String ADAS_HOR_DISTANCE;
+        public String ADAS_VER_DISTANCE;
+        public String ADAS_DEP_DISTANCE;
+        public String ADM_ALG_HOT_POINT;
+        public String ADM_ALG_CUT_OFF;
+        public String ADM_OFFSET_LX;
+        public String ADM_OFFSET_RX;
+        public String ADM_OFFSET_LY;
+        public String ADM_OFFSET_RY;
+        public String ADM_ALIGN_EXPOSURE_L;
+        public String ADM_ALIGN_EXPOSURE_R;
+        public String ADM_ALIGN_MARGIN_X;
+        public String ADM_ALIGN_MARGIN_Y;
+        public String ADM_ALIGN_ALG_L;
+        public String ADM_ALIGN_ALG_R;
+        public String CREATE_DATE;
+        public String IS_USE;
 
-	}
-	public struct MODEL_DATA
-	{
-		public String strNo;
-		public String strModelName;
-		public String Position;
-		public String Wheelbase;
-		public String Comment;
-	}
-	public struct MEASURE_DATA
+    }
+    public struct MEASURE_DATA
 	{
 		public String strTime;
 		public double FL;

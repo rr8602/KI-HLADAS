@@ -28,383 +28,378 @@ namespace KI_HLADAS
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
-            this.BTN_CAM_SAVE = new System.Windows.Forms.Button();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.comboBox2 = new System.Windows.Forms.ComboBox();
-            this.label5 = new System.Windows.Forms.Label();
-            this.label6 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
-            this.comboBox3 = new System.Windows.Forms.ComboBox();
-            this.label8 = new System.Windows.Forms.Label();
-            this.groupBox2 = new System.Windows.Forms.GroupBox();
-            this.label13 = new System.Windows.Forms.Label();
-            this.label14 = new System.Windows.Forms.Label();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.groupBox3 = new System.Windows.Forms.GroupBox();
-            this.textBox4 = new System.Windows.Forms.TextBox();
-            this.label3 = new System.Windows.Forms.Label();
-            this.textBox5 = new System.Windows.Forms.TextBox();
-            this.groupBox4 = new System.Windows.Forms.GroupBox();
-            this.textBox6 = new System.Windows.Forms.TextBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.textBox7 = new System.Windows.Forms.TextBox();
-            this.textBox8 = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
-            this.textBox3 = new System.Windows.Forms.TextBox();
-            this.label10 = new System.Windows.Forms.Label();
-            this.textBox9 = new System.Windows.Forms.TextBox();
-            this.label11 = new System.Windows.Forms.Label();
-            this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.textBox13 = new System.Windows.Forms.TextBox();
-            this.label17 = new System.Windows.Forms.Label();
             this.label12 = new System.Windows.Forms.Label();
-            this.groupBox1.SuspendLayout();
-            this.groupBox2.SuspendLayout();
-            this.groupBox3.SuspendLayout();
-            this.groupBox4.SuspendLayout();
+            this.label17 = new System.Windows.Forms.Label();
+            this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.editAutoHomeCount = new System.Windows.Forms.TextBox();
+            this.editDistanceUDMaxLimit = new System.Windows.Forms.TextBox();
+            this.label11 = new System.Windows.Forms.Label();
+            this.editDistanceLRMaxLimit = new System.Windows.Forms.TextBox();
+            this.label10 = new System.Windows.Forms.Label();
+            this.editDistanceSTDHeight = new System.Windows.Forms.TextBox();
+            this.label4 = new System.Windows.Forms.Label();
+            this.editDistanceVehicleCenter = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.editPLCPort = new System.Windows.Forms.TextBox();
+            this.editPLCIP = new System.Windows.Forms.TextBox();
+            this.label3 = new System.Windows.Forms.Label();
+            this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.editSecDisplay = new System.Windows.Forms.TextBox();
+            this.editSecJudge = new System.Windows.Forms.TextBox();
+            this.label13 = new System.Windows.Forms.Label();
+            this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.label14 = new System.Windows.Forms.Label();
+            this.editMeasureOKScope = new System.Windows.Forms.TextBox();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.comMeasureUnit = new System.Windows.Forms.ComboBox();
+            this.label6 = new System.Windows.Forms.Label();
+            this.label5 = new System.Windows.Forms.Label();
+            this.comMeasureOrder = new System.Windows.Forms.ComboBox();
+            this.comMeasureDirection = new System.Windows.Forms.ComboBox();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.BTN_CAM_SAVE = new System.Windows.Forms.Button();
+            this.label1 = new System.Windows.Forms.Label();
             this.groupBox5.SuspendLayout();
+            this.groupBox4.SuspendLayout();
+            this.groupBox3.SuspendLayout();
+            this.groupBox2.SuspendLayout();
+            this.groupBox1.SuspendLayout();
             this.SuspendLayout();
-            //
-            // label1
-            //
-            this.label1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.label1.Location = new System.Drawing.Point(12, 9);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(147, 23);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Setting Dlg";
-            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
+            // label12
+            // 
+            this.label12.Location = new System.Drawing.Point(386, 46);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(31, 29);
+            this.label12.TabIndex = 17;
+            this.label12.Text = "회";
+            this.label12.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // label17
+            // 
+            this.label17.Location = new System.Drawing.Point(20, 46);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(196, 29);
+            this.label17.TabIndex = 12;
+            this.label17.Text = "자동 홈포지션";
+            this.label17.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // groupBox5
+            // 
+            this.groupBox5.Controls.Add(this.label12);
+            this.groupBox5.Controls.Add(this.editAutoHomeCount);
+            this.groupBox5.Controls.Add(this.label17);
+            this.groupBox5.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox5.Location = new System.Drawing.Point(471, 393);
+            this.groupBox5.Name = "groupBox5";
+            this.groupBox5.Size = new System.Drawing.Size(434, 246);
+            this.groupBox5.TabIndex = 30;
+            this.groupBox5.TabStop = false;
+            this.groupBox5.Text = "기타 설정";
+            // 
+            // editAutoHomeCount
+            // 
+            this.editAutoHomeCount.Location = new System.Drawing.Point(238, 42);
+            this.editAutoHomeCount.Name = "editAutoHomeCount";
+            this.editAutoHomeCount.Size = new System.Drawing.Size(142, 35);
+            this.editAutoHomeCount.TabIndex = 14;
+            this.editAutoHomeCount.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // editDistanceUDMaxLimit
+            // 
+            this.editDistanceUDMaxLimit.Location = new System.Drawing.Point(239, 198);
+            this.editDistanceUDMaxLimit.Name = "editDistanceUDMaxLimit";
+            this.editDistanceUDMaxLimit.Size = new System.Drawing.Size(177, 35);
+            this.editDistanceUDMaxLimit.TabIndex = 22;
+            this.editDistanceUDMaxLimit.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label11
+            // 
+            this.label11.Location = new System.Drawing.Point(20, 200);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(196, 29);
+            this.label11.TabIndex = 21;
+            this.label11.Text = "상/하 최대 거리 제한";
+            this.label11.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // editDistanceLRMaxLimit
+            // 
+            this.editDistanceLRMaxLimit.Location = new System.Drawing.Point(239, 147);
+            this.editDistanceLRMaxLimit.Name = "editDistanceLRMaxLimit";
+            this.editDistanceLRMaxLimit.Size = new System.Drawing.Size(177, 35);
+            this.editDistanceLRMaxLimit.TabIndex = 20;
+            this.editDistanceLRMaxLimit.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label10
+            // 
+            this.label10.Location = new System.Drawing.Point(20, 149);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(196, 29);
+            this.label10.TabIndex = 19;
+            this.label10.Text = "좌/우 최대 거리 제한";
+            this.label10.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // editDistanceSTDHeight
+            // 
+            this.editDistanceSTDHeight.Location = new System.Drawing.Point(239, 96);
+            this.editDistanceSTDHeight.Name = "editDistanceSTDHeight";
+            this.editDistanceSTDHeight.Size = new System.Drawing.Size(177, 35);
+            this.editDistanceSTDHeight.TabIndex = 18;
+            this.editDistanceSTDHeight.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label4
+            // 
+            this.label4.Location = new System.Drawing.Point(20, 98);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(196, 29);
+            this.label4.TabIndex = 17;
+            this.label4.Text = "기준 높이";
+            this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // editDistanceVehicleCenter
+            // 
+            this.editDistanceVehicleCenter.Location = new System.Drawing.Point(239, 44);
+            this.editDistanceVehicleCenter.Name = "editDistanceVehicleCenter";
+            this.editDistanceVehicleCenter.Size = new System.Drawing.Size(177, 35);
+            this.editDistanceVehicleCenter.TabIndex = 14;
+            this.editDistanceVehicleCenter.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label2
+            // 
+            this.label2.Location = new System.Drawing.Point(20, 46);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(196, 29);
+            this.label2.TabIndex = 12;
+            this.label2.Text = "차량 중심 거리";
+            this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // groupBox4
+            // 
+            this.groupBox4.Controls.Add(this.editDistanceUDMaxLimit);
+            this.groupBox4.Controls.Add(this.label11);
+            this.groupBox4.Controls.Add(this.editDistanceLRMaxLimit);
+            this.groupBox4.Controls.Add(this.label10);
+            this.groupBox4.Controls.Add(this.editDistanceSTDHeight);
+            this.groupBox4.Controls.Add(this.label4);
+            this.groupBox4.Controls.Add(this.editDistanceVehicleCenter);
+            this.groupBox4.Controls.Add(this.label2);
+            this.groupBox4.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox4.Location = new System.Drawing.Point(7, 393);
+            this.groupBox4.Name = "groupBox4";
+            this.groupBox4.Size = new System.Drawing.Size(434, 246);
+            this.groupBox4.TabIndex = 29;
+            this.groupBox4.TabStop = false;
+            this.groupBox4.Text = "거리 설정(mm)";
+            // 
+            // editPLCPort
+            // 
+            this.editPLCPort.Location = new System.Drawing.Point(336, 44);
+            this.editPLCPort.Name = "editPLCPort";
+            this.editPLCPort.Size = new System.Drawing.Size(83, 35);
+            this.editPLCPort.TabIndex = 16;
+            this.editPLCPort.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // editPLCIP
+            // 
+            this.editPLCIP.Location = new System.Drawing.Point(143, 44);
+            this.editPLCIP.Name = "editPLCIP";
+            this.editPLCIP.Size = new System.Drawing.Size(177, 35);
+            this.editPLCIP.TabIndex = 14;
+            this.editPLCIP.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label3
+            // 
+            this.label3.Location = new System.Drawing.Point(20, 46);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(117, 29);
+            this.label3.TabIndex = 12;
+            this.label3.Text = "PLC";
+            this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // groupBox3
+            // 
+            this.groupBox3.Controls.Add(this.editPLCPort);
+            this.groupBox3.Controls.Add(this.editPLCIP);
+            this.groupBox3.Controls.Add(this.label3);
+            this.groupBox3.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox3.Location = new System.Drawing.Point(471, 234);
+            this.groupBox3.Name = "groupBox3";
+            this.groupBox3.Size = new System.Drawing.Size(446, 87);
+            this.groupBox3.TabIndex = 28;
+            this.groupBox3.TabStop = false;
+            this.groupBox3.Text = "통신설정";
+            // 
+            // editSecDisplay
+            // 
+            this.editSecDisplay.Location = new System.Drawing.Point(257, 94);
+            this.editSecDisplay.Name = "editSecDisplay";
+            this.editSecDisplay.Size = new System.Drawing.Size(162, 35);
+            this.editSecDisplay.TabIndex = 15;
+            this.editSecDisplay.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // editSecJudge
+            // 
+            this.editSecJudge.Location = new System.Drawing.Point(257, 44);
+            this.editSecJudge.Name = "editSecJudge";
+            this.editSecJudge.Size = new System.Drawing.Size(162, 35);
+            this.editSecJudge.TabIndex = 14;
+            this.editSecJudge.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label13
+            // 
+            this.label13.Location = new System.Drawing.Point(50, 96);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(184, 29);
+            this.label13.TabIndex = 13;
+            this.label13.Text = "결과 표시 시간";
+            this.label13.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // groupBox2
+            // 
+            this.groupBox2.Controls.Add(this.editSecDisplay);
+            this.groupBox2.Controls.Add(this.editSecJudge);
+            this.groupBox2.Controls.Add(this.label13);
+            this.groupBox2.Controls.Add(this.label14);
+            this.groupBox2.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox2.Location = new System.Drawing.Point(471, 74);
+            this.groupBox2.Name = "groupBox2";
+            this.groupBox2.Size = new System.Drawing.Size(446, 145);
+            this.groupBox2.TabIndex = 27;
+            this.groupBox2.TabStop = false;
+            this.groupBox2.Text = "시간 설정(초)";
+            // 
+            // label14
+            // 
+            this.label14.Location = new System.Drawing.Point(45, 44);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(189, 29);
+            this.label14.TabIndex = 12;
+            this.label14.Text = "판정 OK 시간";
+            this.label14.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // editMeasureOKScope
+            // 
+            this.editMeasureOKScope.Location = new System.Drawing.Point(249, 201);
+            this.editMeasureOKScope.Name = "editMeasureOKScope";
+            this.editMeasureOKScope.Size = new System.Drawing.Size(170, 35);
+            this.editMeasureOKScope.TabIndex = 17;
+            this.editMeasureOKScope.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
+            // label8
+            // 
+            this.label8.Location = new System.Drawing.Point(18, 207);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(216, 29);
+            this.label8.TabIndex = 17;
+            this.label8.Text = "정대 합격 범위";
+            this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // label7
+            // 
+            this.label7.Location = new System.Drawing.Point(121, 151);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(113, 29);
+            this.label7.TabIndex = 15;
+            this.label7.Text = "표시단위";
+            this.label7.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // comMeasureUnit
+            // 
+            this.comMeasureUnit.FormattingEnabled = true;
+            this.comMeasureUnit.Items.AddRange(new object[] {
+            "mm",
+            "각도"});
+            this.comMeasureUnit.Location = new System.Drawing.Point(249, 149);
+            this.comMeasureUnit.Name = "comMeasureUnit";
+            this.comMeasureUnit.Size = new System.Drawing.Size(167, 35);
+            this.comMeasureUnit.TabIndex = 14;
+            // 
+            // label6
+            // 
+            this.label6.Location = new System.Drawing.Point(121, 96);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(113, 29);
+            this.label6.TabIndex = 13;
+            this.label6.Text = "측정순서";
+            this.label6.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // label5
+            // 
+            this.label5.Location = new System.Drawing.Point(121, 44);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(113, 29);
+            this.label5.TabIndex = 12;
+            this.label5.Text = "측정방향";
+            this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // comMeasureOrder
+            // 
+            this.comMeasureOrder.FormattingEnabled = true;
+            this.comMeasureOrder.Items.AddRange(new object[] {
+            "상항등->하향등",
+            "하향등->상향등"});
+            this.comMeasureOrder.Location = new System.Drawing.Point(249, 94);
+            this.comMeasureOrder.Name = "comMeasureOrder";
+            this.comMeasureOrder.Size = new System.Drawing.Size(167, 35);
+            this.comMeasureOrder.TabIndex = 1;
+            // 
+            // comMeasureDirection
+            // 
+            this.comMeasureDirection.FormattingEnabled = true;
+            this.comMeasureDirection.Items.AddRange(new object[] {
+            "좌->우",
+            "우->좌"});
+            this.comMeasureDirection.Location = new System.Drawing.Point(249, 42);
+            this.comMeasureDirection.Name = "comMeasureDirection";
+            this.comMeasureDirection.Size = new System.Drawing.Size(167, 35);
+            this.comMeasureDirection.TabIndex = 0;
+            // 
+            // groupBox1
+            // 
+            this.groupBox1.Controls.Add(this.editMeasureOKScope);
+            this.groupBox1.Controls.Add(this.label8);
+            this.groupBox1.Controls.Add(this.label7);
+            this.groupBox1.Controls.Add(this.comMeasureUnit);
+            this.groupBox1.Controls.Add(this.label6);
+            this.groupBox1.Controls.Add(this.label5);
+            this.groupBox1.Controls.Add(this.comMeasureOrder);
+            this.groupBox1.Controls.Add(this.comMeasureDirection);
+            this.groupBox1.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox1.Location = new System.Drawing.Point(7, 58);
+            this.groupBox1.Name = "groupBox1";
+            this.groupBox1.Size = new System.Drawing.Size(434, 306);
+            this.groupBox1.TabIndex = 26;
+            this.groupBox1.TabStop = false;
+            this.groupBox1.Text = "측정 설정";
+            // 
             // BTN_CAM_SAVE
-            //
+            // 
             this.BTN_CAM_SAVE.Font = new System.Drawing.Font("Arial", 36F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.BTN_CAM_SAVE.Location = new System.Drawing.Point(774, 9);
+            this.BTN_CAM_SAVE.Location = new System.Drawing.Point(769, 7);
             this.BTN_CAM_SAVE.Name = "BTN_CAM_SAVE";
             this.BTN_CAM_SAVE.Size = new System.Drawing.Size(136, 61);
-            this.BTN_CAM_SAVE.TabIndex = 10;
+            this.BTN_CAM_SAVE.TabIndex = 25;
             this.BTN_CAM_SAVE.Text = "저장";
             this.BTN_CAM_SAVE.UseVisualStyleBackColor = true;
             this.BTN_CAM_SAVE.Click += new System.EventHandler(this.BTN_CAM_SAVE_Click);
-            //
-            // groupBox1
-            //
-            this.groupBox1.Controls.Add(this.textBox7);
-            this.groupBox1.Controls.Add(this.label8);
-            this.groupBox1.Controls.Add(this.label7);
-            this.groupBox1.Controls.Add(this.comboBox3);
-            this.groupBox1.Controls.Add(this.label6);
-            this.groupBox1.Controls.Add(this.label5);
-            this.groupBox1.Controls.Add(this.comboBox2);
-            this.groupBox1.Controls.Add(this.comboBox1);
-            this.groupBox1.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.Location = new System.Drawing.Point(12, 60);
-            this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(434, 306);
-            this.groupBox1.TabIndex = 11;
-            this.groupBox1.TabStop = false;
-            this.groupBox1.Text = "측정 설정";
-            this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
-            //
-            // comboBox1
-            //
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Items.AddRange(new object[] {
-            "좌->우",
-            "우->좌"});
-            this.comboBox1.Location = new System.Drawing.Point(249, 34);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(160, 35);
-            this.comboBox1.TabIndex = 0;
-            //
-            // label5
-            //
-            this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(15, 37);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(109, 27);
-            this.label5.TabIndex = 1;
-            this.label5.Text = "측정방향";
-            //
-            // comboBox2
-            //
-            this.comboBox2.FormattingEnabled = true;
-            this.comboBox2.Items.AddRange(new object[] {
-            "상향->하향",
-            "하향->상향"});
-            this.comboBox2.Location = new System.Drawing.Point(249, 80);
-            this.comboBox2.Name = "comboBox2";
-            this.comboBox2.Size = new System.Drawing.Size(160, 35);
-            this.comboBox2.TabIndex = 2;
-            //
-            // label6
-            //
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(15, 83);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(109, 27);
-            this.label6.TabIndex = 3;
-            this.label6.Text = "측정순서";
-            //
-            // comboBox3
-            //
-            this.comboBox3.FormattingEnabled = true;
-            this.comboBox3.Items.AddRange(new object[] {
-            "4항목",
-            "2항목(좌/우)"});
-            this.comboBox3.Location = new System.Drawing.Point(249, 126);
-            this.comboBox3.Name = "comboBox3";
-            this.comboBox3.Size = new System.Drawing.Size(160, 35);
-            this.comboBox3.TabIndex = 4;
-            //
-            // label7
-            //
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(15, 129);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(131, 27);
-            this.label7.TabIndex = 5;
-            this.label7.Text = "검사항목수";
-            //
-            // label8
-            //
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.ForeColor = System.Drawing.Color.Gray;
-            this.label8.Location = new System.Drawing.Point(16, 180);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(400, 50);
-            this.label8.TabIndex = 6;
-            this.label8.Text = "* 측정방향: 좌측/우측 램프 측정 순서\r\n* 측정순서: 상향/하향 빔 측정 순서";
-            //
-            // textBox7
-            //
-            this.textBox7.Location = new System.Drawing.Point(249, 250);
-            this.textBox7.Name = "textBox7";
-            this.textBox7.Size = new System.Drawing.Size(160, 35);
-            this.textBox7.TabIndex = 7;
-            this.textBox7.Visible = false;
-            //
-            // groupBox2
-            //
-            this.groupBox2.Controls.Add(this.textBox2);
-            this.groupBox2.Controls.Add(this.textBox1);
-            this.groupBox2.Controls.Add(this.label14);
-            this.groupBox2.Controls.Add(this.label13);
-            this.groupBox2.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox2.Location = new System.Drawing.Point(460, 60);
-            this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(450, 140);
-            this.groupBox2.TabIndex = 12;
-            this.groupBox2.TabStop = false;
-            this.groupBox2.Text = "카메라 설정";
-            //
-            // label13
-            //
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(15, 40);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(131, 27);
-            this.label13.TabIndex = 0;
-            this.label13.Text = "정대 카메라";
-            //
-            // label14
-            //
-            this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(15, 86);
-            this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(131, 27);
-            this.label14.TabIndex = 1;
-            this.label14.Text = "측정 카메라";
-            //
-            // textBox1
-            //
-            this.textBox1.Location = new System.Drawing.Point(200, 37);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(100, 35);
-            this.textBox1.TabIndex = 2;
-            this.textBox1.Text = "1";
-            //
-            // textBox2
-            //
-            this.textBox2.Location = new System.Drawing.Point(200, 83);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(100, 35);
-            this.textBox2.TabIndex = 3;
-            this.textBox2.Text = "2";
-            //
-            // groupBox3
-            //
-            this.groupBox3.Controls.Add(this.textBox5);
-            this.groupBox3.Controls.Add(this.label3);
-            this.groupBox3.Controls.Add(this.textBox4);
-            this.groupBox3.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox3.Location = new System.Drawing.Point(12, 380);
-            this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(434, 120);
-            this.groupBox3.TabIndex = 13;
-            this.groupBox3.TabStop = false;
-            this.groupBox3.Text = "서버 설정";
-            //
-            // textBox4
-            //
-            this.textBox4.Location = new System.Drawing.Point(100, 37);
-            this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(200, 35);
-            this.textBox4.TabIndex = 0;
-            this.textBox4.Text = "192.168.10.119";
-            //
-            // label3
-            //
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(15, 40);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(30, 27);
-            this.label3.TabIndex = 1;
-            this.label3.Text = "IP";
-            //
-            // textBox5
-            //
-            this.textBox5.Location = new System.Drawing.Point(100, 78);
-            this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(200, 35);
-            this.textBox5.TabIndex = 2;
-            this.textBox5.Text = "50001";
-            //
-            // groupBox4
-            //
-            this.groupBox4.Controls.Add(this.textBox9);
-            this.groupBox4.Controls.Add(this.label11);
-            this.groupBox4.Controls.Add(this.textBox3);
-            this.groupBox4.Controls.Add(this.label10);
-            this.groupBox4.Controls.Add(this.label4);
-            this.groupBox4.Controls.Add(this.textBox8);
-            this.groupBox4.Controls.Add(this.label2);
-            this.groupBox4.Controls.Add(this.textBox6);
-            this.groupBox4.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox4.Location = new System.Drawing.Point(460, 210);
-            this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(450, 200);
-            this.groupBox4.TabIndex = 14;
-            this.groupBox4.TabStop = false;
-            this.groupBox4.Text = "오프셋 설정";
-            //
-            // textBox6
-            //
-            this.textBox6.Location = new System.Drawing.Point(200, 37);
-            this.textBox6.Name = "textBox6";
-            this.textBox6.Size = new System.Drawing.Size(100, 35);
-            this.textBox6.TabIndex = 0;
-            this.textBox6.Text = "0";
-            //
-            // label2
-            //
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(15, 40);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(131, 27);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "Offset X (L)";
-            //
-            // textBox8
-            //
-            this.textBox8.Location = new System.Drawing.Point(200, 78);
-            this.textBox8.Name = "textBox8";
-            this.textBox8.Size = new System.Drawing.Size(100, 35);
-            this.textBox8.TabIndex = 2;
-            this.textBox8.Text = "0";
-            //
-            // label4
-            //
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(15, 81);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(131, 27);
-            this.label4.TabIndex = 3;
-            this.label4.Text = "Offset Y (L)";
-            //
-            // textBox3
-            //
-            this.textBox3.Location = new System.Drawing.Point(200, 119);
-            this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(100, 35);
-            this.textBox3.TabIndex = 4;
-            this.textBox3.Text = "0";
-            //
-            // label10
-            //
-            this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(15, 122);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(135, 27);
-            this.label10.TabIndex = 5;
-            this.label10.Text = "Offset X (R)";
-            //
-            // textBox9
-            //
-            this.textBox9.Location = new System.Drawing.Point(200, 160);
-            this.textBox9.Name = "textBox9";
-            this.textBox9.Size = new System.Drawing.Size(100, 35);
-            this.textBox9.TabIndex = 6;
-            this.textBox9.Text = "0";
-            //
-            // label11
-            //
-            this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(15, 163);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(135, 27);
-            this.label11.TabIndex = 7;
-            this.label11.Text = "Offset Y (R)";
-            //
-            // groupBox5
-            //
-            this.groupBox5.Controls.Add(this.label12);
-            this.groupBox5.Controls.Add(this.label17);
-            this.groupBox5.Controls.Add(this.textBox13);
-            this.groupBox5.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox5.Location = new System.Drawing.Point(12, 510);
-            this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(434, 100);
-            this.groupBox5.TabIndex = 15;
-            this.groupBox5.TabStop = false;
-            this.groupBox5.Text = "DB 설정";
-            //
-            // textBox13
-            //
-            this.textBox13.Location = new System.Drawing.Point(100, 37);
-            this.textBox13.Name = "textBox13";
-            this.textBox13.Size = new System.Drawing.Size(310, 35);
-            this.textBox13.TabIndex = 0;
-            this.textBox13.Text = "KI-HLT_ADAS.db";
-            //
-            // label17
-            //
-            this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(15, 40);
-            this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(55, 27);
-            this.label17.TabIndex = 1;
-            this.label17.Text = "경로";
-            //
-            // label12
-            //
-            this.label12.AutoSize = true;
-            this.label12.Font = new System.Drawing.Font("Arial", 10F);
-            this.label12.ForeColor = System.Drawing.Color.Gray;
-            this.label12.Location = new System.Drawing.Point(16, 78);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(300, 16);
-            this.label12.TabIndex = 2;
-            this.label12.Text = "* 상대경로는 실행 파일 기준";
-            //
+            // 
+            // label1
+            // 
+            this.label1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.label1.Location = new System.Drawing.Point(7, 7);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(147, 23);
+            this.label1.TabIndex = 24;
+            this.label1.Text = "Setting Dlg";
+            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // Frm_ConfigSetting
-            //
+            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(924, 630);
+            this.ClientSize = new System.Drawing.Size(924, 655);
             this.Controls.Add(this.groupBox5);
             this.Controls.Add(this.groupBox4);
             this.Controls.Add(this.groupBox3);
@@ -412,61 +407,61 @@ namespace KI_HLADAS
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.BTN_CAM_SAVE);
             this.Controls.Add(this.label1);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "Frm_ConfigSetting";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "설정";
             this.Load += new System.EventHandler(this.Frm_ConfigSetting_Load);
-            this.groupBox1.ResumeLayout(false);
-            this.groupBox1.PerformLayout();
-            this.groupBox2.ResumeLayout(false);
-            this.groupBox2.PerformLayout();
-            this.groupBox3.ResumeLayout(false);
-            this.groupBox3.PerformLayout();
-            this.groupBox4.ResumeLayout(false);
-            this.groupBox4.PerformLayout();
             this.groupBox5.ResumeLayout(false);
             this.groupBox5.PerformLayout();
+            this.groupBox4.ResumeLayout(false);
+            this.groupBox4.PerformLayout();
+            this.groupBox3.ResumeLayout(false);
+            this.groupBox3.PerformLayout();
+            this.groupBox2.ResumeLayout(false);
+            this.groupBox2.PerformLayout();
+            this.groupBox1.ResumeLayout(false);
+            this.groupBox1.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Button BTN_CAM_SAVE;
-        private System.Windows.Forms.GroupBox groupBox1;
-        private System.Windows.Forms.ComboBox comboBox1;
-        private System.Windows.Forms.ComboBox comboBox2;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.ComboBox comboBox3;
-        private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.GroupBox groupBox2;
-        private System.Windows.Forms.Label label13;
-        private System.Windows.Forms.Label label14;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.GroupBox groupBox3;
-        private System.Windows.Forms.TextBox textBox4;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.TextBox textBox5;
-        private System.Windows.Forms.GroupBox groupBox4;
-        private System.Windows.Forms.TextBox textBox6;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox textBox7;
-        private System.Windows.Forms.TextBox textBox8;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.TextBox textBox3;
-        private System.Windows.Forms.Label label10;
-        private System.Windows.Forms.TextBox textBox9;
-        private System.Windows.Forms.Label label11;
-        private System.Windows.Forms.GroupBox groupBox5;
-        private System.Windows.Forms.TextBox textBox13;
-        private System.Windows.Forms.Label label17;
         private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.Label label17;
+        private System.Windows.Forms.GroupBox groupBox5;
+        private System.Windows.Forms.TextBox editAutoHomeCount;
+        private System.Windows.Forms.TextBox editDistanceUDMaxLimit;
+        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.TextBox editDistanceLRMaxLimit;
+        private System.Windows.Forms.Label label10;
+        private System.Windows.Forms.TextBox editDistanceSTDHeight;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.TextBox editDistanceVehicleCenter;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.GroupBox groupBox4;
+        private System.Windows.Forms.TextBox editPLCPort;
+        private System.Windows.Forms.TextBox editPLCIP;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.GroupBox groupBox3;
+        private System.Windows.Forms.TextBox editSecDisplay;
+        private System.Windows.Forms.TextBox editSecJudge;
+        private System.Windows.Forms.Label label13;
+        private System.Windows.Forms.GroupBox groupBox2;
+        private System.Windows.Forms.Label label14;
+        private System.Windows.Forms.TextBox editMeasureOKScope;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.ComboBox comMeasureUnit;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.ComboBox comMeasureOrder;
+        private System.Windows.Forms.ComboBox comMeasureDirection;
+        private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.Button BTN_CAM_SAVE;
+        private System.Windows.Forms.Label label1;
     }
 }
