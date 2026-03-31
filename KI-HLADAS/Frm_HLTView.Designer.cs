@@ -33,7 +33,7 @@ namespace KI_HLADAS
             this.btnStopAlign = new System.Windows.Forms.Button();
             this.lblAlignStatusLabel = new System.Windows.Forms.Label();
             this.lblAlignStatus = new System.Windows.Forms.Label();
-            this.btnAlignNext = new System.Windows.Forms.Button();
+
 
             this.panelMeasureControls = new System.Windows.Forms.Panel();
             this.lblMeasureCameraLabel = new System.Windows.Forms.Label();
@@ -108,7 +108,6 @@ namespace KI_HLADAS
             this.panelAlignControls.Controls.Add(this.btnStopAlign);
             this.panelAlignControls.Controls.Add(this.lblAlignStatusLabel);
             this.panelAlignControls.Controls.Add(this.lblAlignStatus);
-            this.panelAlignControls.Controls.Add(this.btnAlignNext);
             this.panelAlignControls.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelAlignControls.Name = "panelAlignControls";
             this.panelAlignControls.TabIndex = 0;
@@ -218,21 +217,6 @@ namespace KI_HLADAS
 
             this.panelAlignControls.Controls.Add(this.lblHeightLabel);
             this.panelAlignControls.Controls.Add(this.txtHeight);
-
-            this.btnAlignNext.BackColor = System.Drawing.Color.FromArgb(0, 150, 50);
-            this.btnAlignNext.FlatAppearance.BorderSize = 0;
-            this.btnAlignNext.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAlignNext.Font = new System.Drawing.Font("맑은 고딕", 12F, System.Drawing.FontStyle.Bold);
-            this.btnAlignNext.ForeColor = System.Drawing.Color.White;
-            this.btnAlignNext.Location = new System.Drawing.Point(15, 345);
-            this.btnAlignNext.Name = "btnAlignNext";
-            this.btnAlignNext.Size = new System.Drawing.Size(390, 45);
-            this.btnAlignNext.TabIndex = 8;
-            this.btnAlignNext.Text = "NEXT ▶";
-            this.btnAlignNext.UseVisualStyleBackColor = false;
-            this.btnAlignNext.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAlignNext.Enabled = true;
-            this.btnAlignNext.Click += new System.EventHandler(this.btnAlignNext_Click);
 
             this.panelMeasureControls.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
             this.panelMeasureControls.Controls.Add(this.lblMeasureCameraLabel);
@@ -610,7 +594,7 @@ namespace KI_HLADAS
         private System.Windows.Forms.Button btnStopAlign;
         private System.Windows.Forms.Label lblAlignStatusLabel;
         private System.Windows.Forms.Label lblAlignStatus;
-        private System.Windows.Forms.Button btnAlignNext;
+
 
         private System.Windows.Forms.Label lblMeasureCameraLabel;
         private System.Windows.Forms.ComboBox cboMeasureCamera;
@@ -630,6 +614,7 @@ namespace KI_HLADAS
         private System.Windows.Forms.ComboBox cboModel;
         private System.Windows.Forms.Button btnBackToAlign;
         private System.Windows.Forms.Button btnCalibration;
+        private System.Windows.Forms.Button btnMeasureNext;
 
         private System.Windows.Forms.Panel panelStatus;
         private System.Windows.Forms.Label lblBeamType;
@@ -639,13 +624,8 @@ namespace KI_HLADAS
         private System.Windows.Forms.Label lblCandela;
         private System.Windows.Forms.Label lblJudgment;
         private System.Windows.Forms.Label lblMessage;
-
         private System.Windows.Forms.Label lblStepInfo;
         private System.Windows.Forms.Label lblHeightLabel;
         private System.Windows.Forms.TextBox txtHeight;
-        private System.Windows.Forms.Button btnMeasureNext;
-
-        private CrossControl _crossControl;
-
     }
 }

@@ -30,9 +30,8 @@ namespace KI_HLADAS.HLT
         private HLTInspectionResult _resultLow = new HLTInspectionResult();
 
         // 차량 정보
-        private string _jsno = "";
-        private string _cno = "";
-        private string _kind = "";
+        private string _vin = "";
+        private string _model = "";
         private string _type = "";
 
         // 현재 측정값 (ViewMesure의 m_nResCD, m_dResCMX, m_dResCMY 등)
@@ -197,21 +196,19 @@ namespace KI_HLADAS.HLT
         /// <summary>
         /// 검사 시작 — Main 화면에서 호출
         /// </summary>
-        public void StartInspection(string jsno, string cno, string kind, string type)
+        public void StartInspection(string vin, string model, string type)
         {
-            _jsno = jsno;
-            _cno = cno;
-            _kind = kind;
+            _vin = vin;
+            _model = model;
             _type = type;
 
             _step = InspectionStep.N01;
 
-            // DB에서 기존 결과 조회 (재측정 시 이전 데이터 복원)
-            _resultHigh = RestoreOrCreate(jsno, cno, kind, type, 0);
-            _resultLow = RestoreOrCreate(jsno, cno, kind, type, 1);
+            _resultHigh = RestoreOrCreate(vin, model, type, 0);
+            _resultLow = RestoreOrCreate(vin, model, type, 1);
 
-            Log("검사 시작: {0}, {1}, 시퀀스=[{2}→{3}→{4}→{5}]",
-                jsno, cno,
+            Log("검사 시작: VIN={0}, MODEL={1}, 시퀀스=[{2}→{3}→{4}→{5}]",
+                vin, model,
                 _sequence[0].DisplayName, _sequence[1].DisplayName,
                 _sequence[2].DisplayName, _sequence[3].DisplayName);
 
@@ -221,29 +218,28 @@ namespace KI_HLADAS.HLT
         /// <summary>
         /// 기존 StartInspection 호환 (BeamType 파라미터 무시)
         /// </summary>
-        public void StartInspection(BeamType beamType, string jsno, string cno, string kind, string type)
+        public void StartInspection(BeamType beamType, string vin, string model, string type)
         {
-            StartInspection(jsno, cno, kind, type);
+            StartInspection(vin, model, type);
         }
 
-        private HLTInspectionResult RestoreOrCreate(string jsno, string cno, string kind, string type, int nHorL)
+        private HLTInspectionResult RestoreOrCreate(string vin, string model, string type, int nHorL)
         {
             HLTInspectionResult result = null;
 
             if (_database != null)
             {
-                try { result = _database.FindResultByJSNO(jsno, nHorL); }
+                try { result = _database.FindResultByVIN(vin, nHorL); }
                 catch { result = null; }
             }
 
-            if (result == null || string.IsNullOrEmpty(result.JSNO))
+            if (result == null || string.IsNullOrEmpty(result.VIN))
             {
                 result = new HLTInspectionResult();
             }
 
-            result.JSNO = jsno;
-            result.C_NO = cno;
-            result.KIND = kind;
+            result.VIN = vin;
+            result.MODEL = model;
             result.TYPE = type;
             result.SEND = "N";
 
@@ -469,9 +465,9 @@ namespace KI_HLADAS.HLT
 
                 var data = new HLTResultData
                 {
-                    TestNo = result.JSNO,
-                    VIN = result.C_NO,
-                    Kind = result.KIND,
+                    TestNo = result.VIN,
+                    VIN = result.VIN,
+                    Kind = result.MODEL,
                     Type = result.TYPE,
                     LeftCdVal = result.L_CD,
                     LeftCdResult = result.L_CD_PAN,

@@ -59,7 +59,6 @@ namespace KI_HLADAS
 
         ////////////////////////////// INTERFACE CMD ////////////////////////////////////////////////
         /// STEP에 사용되는 상수
-        /// STEP에 사용되는 상수
         public const int STEP_WAIT = 0;
 
         public const int STEP_START_CYCLE = 100;
@@ -138,7 +137,6 @@ namespace KI_HLADAS
 
 		public bool IsTestThreadRun() {  return _bTestThreadRun; }
 		public void SetTestThreadRun(bool bRun) { _bTestThreadRun=bRun; }
-        public bool m_bNextStep = false;
 
         /////////////////////////////////////////////////////////////////////////////////////
 
@@ -159,11 +157,21 @@ namespace KI_HLADAS
 
 			// HLT 초기화 (캘리브레이션, 모델파라미터, 판정기준 로드)
 			HLTController.Initialize();
+
+			// TestThread 생성 및 시작
+			_testThread = new TestThread(this);
+			_testThread.StartThread();
         }
 
 
 		public void ReleaseAll()
 		{
+			if (_testThread != null)
+			{
+				_testThread.StopThread();
+				_testThread = null;
+			}
+
 			if (HLTController != null)
 			{
 				HLTController.Dispose();

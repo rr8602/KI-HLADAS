@@ -7,29 +7,38 @@ using System.Threading.Tasks;
 namespace KI_HLADAS
 {
 
-	public struct DB_RESULT
-	{
-		public String strNo;
-		public String strTestNo;
-		public String strBarcode;
-		public String strPJI;
-		public String strVin;
-		public String strModelCode;
-		public String strModelName;
-		public String strWheelBase;
-		public String strGenbancName;
-		public String strTestStep;
-		public String strCheckSpeed;
-		public String strMaxSpeed;
-		public String strIsOK;
-		public String strComment;
-		public String strErr;
-		public String strIsUse;
-		public String strTestTime;
-		public String strStartTime;
-		public String strEndTime;
-		public String strCreateDate;
-	}
+    public struct DB_RESULT
+    {
+        public String N_ID;
+        public String TEST_NO;
+        public String VIN;
+        public String BARCODE;
+        public String MODEL;
+        public String TEST_OK;
+        public String START_DATE_TIME;
+        public String FINISH_DATE_TIME;
+        public String CREATE_DATE;
+        public String IS_USE;
+        public String BEAM_TYPE;
+        public String TYPE;
+        public String L_CD;
+        public String L_UD;
+        public String L_LR;
+        public String R_CD;
+        public String R_UD;
+        public String R_LR;
+        public String L_CD_PAN;
+        public String L_UD_PAN;
+        public String L_LR_PAN;
+        public String R_CD_PAN;
+        public String R_UD_PAN;
+        public String R_LR_PAN;
+        public String TOTALPAN;
+        public String HEIGHT_L;
+        public String HEIGHT_R;
+        public String SEND;
+        public String TEST_DATE;
+    }
     public struct ST_SETTING
     {
         public String N_ID;

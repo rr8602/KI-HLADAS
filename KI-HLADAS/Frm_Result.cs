@@ -145,7 +145,7 @@ namespace KI_HLADAS
             }
 
             listView1.Items.Clear();
-            
+
 
             foreach (var data in dbList)
             {
@@ -241,7 +241,7 @@ namespace KI_HLADAS
 
 
 
-            string filePath = Path.Combine(path,"Result_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv"  );
+            string filePath = Path.Combine(path, "Result_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv");
 
 
 
@@ -257,7 +257,7 @@ namespace KI_HLADAS
 
             List<DB_DATA> allList = new List<DB_DATA>();
 
-            for(int i = 0; i < vinList.Count; i++)
+            for (int i = 0; i < vinList.Count; i++)
             {
                 String v = vinList[i].ToString();
 
@@ -287,7 +287,7 @@ namespace KI_HLADAS
                 }
             }
 
-            if(allList.Count == 0)   return;
+            if (allList.Count == 0) return;
 
 
             //allList를 저장한다.

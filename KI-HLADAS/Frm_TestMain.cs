@@ -1,11 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace KI_HLADAS
@@ -13,20 +8,23 @@ namespace KI_HLADAS
 	public partial class Frm_TestMain : Form
 	{
         GlobalClass _GV = GlobalClass.Instance;
+
         public Frm_TestMain()
 		{
 			InitializeComponent();
 		}
+
 		protected override CreateParams CreateParams
 		{
 			get
 			{
 				const int WS_CAPTION = 0x00C00000;
 				CreateParams cp = base.CreateParams;
-				cp.Style &= ~WS_CAPTION; // WS_CAPTION 비트 제거 → 타이틀바 제거
+				cp.Style &= ~WS_CAPTION;
 				return cp;
 			}
 		}
+
 		private void Frm_TestMain_Load(object sender, EventArgs e)
 		{
             InitListView();
@@ -34,10 +32,84 @@ namespace KI_HLADAS
             String strToday = DateTime.Now.ToString("yyyy-MM-dd");
             LoadResult(strToday);
 
+            Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
+
             this.Refresh();
-            //listView1.Refresh();
-            //BTN_DATE.Refresh();
         }
+
+        #region HLT Start/Stop
+
+        private void btnStart_Click(object sender, EventArgs e)
+        {
+            string vin = txtVIN.Text.Trim();
+            if (string.IsNullOrEmpty(vin))
+            {
+                txtVIN.Focus();
+                lblStatus.Text = "VIN을 입력하세요";
+                lblStatus.ForeColor = Color.FromArgb(249, 6, 6);
+                return;
+            }
+
+            btnStart.Enabled = false;
+            btnStop.Enabled = true;
+            txtVIN.Enabled = false;
+            lblStatus.Text = "검사 중...";
+            lblStatus.ForeColor = Color.FromArgb(0, 200, 83);
+
+            Broker.testBroker.Publish(Topics.Test.StartHLT, vin);
+
+            var tt = _GV._testThread;
+            if (tt != null)
+            {
+                tt.CycleStart("DEFAULT", true, false, vin);
+            }
+        }
+
+        private void btnStop_Click(object sender, EventArgs e)
+        {
+            var tt = _GV._testThread;
+            if (tt != null)
+            {
+                tt.StopCycle();
+            }
+
+            ResetToReady("중지됨");
+        }
+
+        private void OnTestStepChanged(object data)
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action<object>(OnTestStepChanged), data);
+                return;
+            }
+
+            string step = data as string;
+            if (step == null) return;
+
+            if (step == "STEP_END_CYCLE" || step == "STEP_WAIT")
+            {
+                ResetToReady("완료");
+
+                String strToday = DateTime.Now.ToString("yyyy-MM-dd");
+                LoadResult(strToday);
+            }
+        }
+
+        private void ResetToReady(string statusText)
+        {
+            btnStart.Enabled = true;
+            btnStop.Enabled = false;
+            txtVIN.Enabled = true;
+            lblStatus.Text = statusText;
+            lblStatus.ForeColor = Color.FromArgb(0, 200, 83);
+            txtVIN.Text = "";
+            txtVIN.Focus();
+        }
+
+        #endregion
+
+        #region ListView / Result
 
         private void InitListView()
         {
@@ -50,27 +122,25 @@ namespace KI_HLADAS
             listView1.DrawItem += listView1_DrawItem;
             listView1.DrawSubItem += listView1_DrawSubItem;
 
-
             listView1.Columns.Add("NO", 0, HorizontalAlignment.Center);
             listView1.Columns.Add("VIN", 290, HorizontalAlignment.Center);
             listView1.Columns.Add("Model", 160, HorizontalAlignment.Center);
             listView1.Columns.Add("Result", 160, HorizontalAlignment.Center);
             listView1.Columns.Add("DateTime", 290, HorizontalAlignment.Center);
             listView1.Columns.Add("", 0, HorizontalAlignment.Center);
-
         }
+
         private void BTN_DATE_Click(object sender, EventArgs e)
         {
-            Size size = new Size(450, 450); // 충분히 크게
+            Size size = new Size(450, 450);
             CCalendar calendar = new CCalendar(size);
-
 
             Form popup = new Form
             {
                 FormBorderStyle = FormBorderStyle.None,
                 StartPosition = FormStartPosition.Manual,
                 ShowInTaskbar = false,
-                ClientSize = size // 충분히 크게
+                ClientSize = size
             };
 
             Point location = BTN_DATE.PointToScreen(Point.Empty);
@@ -78,7 +148,6 @@ namespace KI_HLADAS
             popup.Controls.Add(calendar);
             calendar.DateSelected += (s, date) =>
             {
-
                 String strDate = BTN_DATE.Text;
                 BTN_DATE.Text = date.ToString("yyyy-MM-dd ▼");
 
@@ -88,9 +157,7 @@ namespace KI_HLADAS
                     strDate = strDate.Replace(" ", "");
                     strDate = strDate.Replace("▼", "");
                     LoadResult(strDate);
-
                 }
-
 
                 popup.Close();
             };
@@ -100,14 +167,10 @@ namespace KI_HLADAS
 
         public void LoadResult(String strDate)
         {
-
-
             listView1.Items.Clear();
-
 
             List<DB_DATA> dbData = new List<DB_DATA>();
             dbData = _GV.DBController.GetResultData(strDate);
-
 
             for (int i = 0; i < dbData.Count; i++)
             {
@@ -122,10 +185,7 @@ namespace KI_HLADAS
                 listView1.Items.Add(item);
             }
             lblCount.Text = "Result : " + dbData.Count.ToString();
-
         }
-
-
 
         private void listView1_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)
         {
@@ -135,29 +195,25 @@ namespace KI_HLADAS
             else if (e.Header.TextAlign == HorizontalAlignment.Right)
                 sf.Alignment = StringAlignment.Far;
             else
-                sf.Alignment = StringAlignment.Near; // 기본: 왼쪽 정렬
+                sf.Alignment = StringAlignment.Near;
 
             sf.LineAlignment = StringAlignment.Center;
 
-            using (SolidBrush backBrush = new SolidBrush(Color.Gray)) // 배경색
-            using (SolidBrush textBrush = new SolidBrush(Color.White)) // 글자색
-
+            using (SolidBrush backBrush = new SolidBrush(Color.Gray))
+            using (SolidBrush textBrush = new SolidBrush(Color.White))
             {
-                //sf.Alignment = StringAlignment.Near;
-                //sf.LineAlignment = StringAlignment.Center;
-
                 e.Graphics.FillRectangle(backBrush, e.Bounds);
                 e.Graphics.DrawString(e.Header.Text, listView1.Font, textBrush, e.Bounds, sf);
             }
         }
+
         private void listView1_DrawItem(object sender, DrawListViewItemEventArgs e)
         {
-            e.DrawDefault = true; // 기본 항목은 자동 처리
+            e.DrawDefault = true;
         }
 
         private void listView1_DrawSubItem(object sender, DrawListViewSubItemEventArgs e)
         {
-            //e.DrawDefault = true; // 서브아이템도 자동 처리
             using (StringFormat sf = new StringFormat())
             {
                 HorizontalAlignment align = listView1.Columns[e.ColumnIndex].TextAlign;
@@ -175,7 +231,6 @@ namespace KI_HLADAS
                 }
                 sf.LineAlignment = StringAlignment.Center;
 
-                // 배경색 (선택된 행은 다르게 표시 가능)
                 if (e.Item.Selected)
                 {
                     e.Graphics.FillRectangle(SystemBrushes.Highlight, e.Bounds);
@@ -193,8 +248,7 @@ namespace KI_HLADAS
         {
             DB_DATA data;
             _GV.DBController.GetColumnNameData("APP_RESULT", out data);
-            String strDate = DateTime.Now.ToString("yyyyMMdd-HHmmss");
-            
+
             data.Set("TEST_NO", _GV.DBController.GetTestNo());
             data.Set("VIN", "V12345");
             data.Set("MODEL", "CAR-001");
@@ -204,7 +258,7 @@ namespace KI_HLADAS
 
             _GV.DBController.InsertResult(data);
         }
+
+        #endregion
     }
-
-
 }

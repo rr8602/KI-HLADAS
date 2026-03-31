@@ -125,10 +125,11 @@ namespace KI_HLADAS
             lblTotalResult.SetBounds(xItem, y, tableW, totalH);
             y += totalH + gap;
 
-            // ===== MAIN 버튼 (오른쪽 상단, 작게 배치) =====
+            // ===== MAIN 버튼 (오른쪽 상단) =====
             int btnW = 120;
             int btnH = 40;
             btnMain.SetBounds(w - pad - btnW, pad, btnW, btnH);
+            btnMain.BringToFront();
 
             // ===== 오류 목록 (남은 공간 모두 사용) =====
             int infoBottom = h - pad;
@@ -143,6 +144,11 @@ namespace KI_HLADAS
         public void ShowReport(HLTInspectionResult highResult, HLTInspectionResult lowResult)
         {
             lstInfo.Items.Clear();
+
+            if (highResult != null)
+                highResult.CalcTotalPan();
+            if (lowResult != null)
+                lowResult.CalcTotalPan();
 
             if (highResult != null)
             {
@@ -166,18 +172,17 @@ namespace KI_HLADAS
                 AddErrorMessages("LOW", lowResult);
             }
 
-            string totalPan = "";
-            if (highResult != null && !string.IsNullOrEmpty(highResult.TOTALPAN))
-                totalPan = highResult.TOTALPAN;
-            if (lowResult != null && !string.IsNullOrEmpty(lowResult.TOTALPAN))
-                totalPan = lowResult.TOTALPAN;
+            string highPan = highResult != null ? highResult.TOTALPAN : "";
+            string lowPan = lowResult != null ? lowResult.TOTALPAN : "";
+            bool allOk = (highPan == "OK" && lowPan == "OK");
+            bool anyNg = (highPan == "NG" || lowPan == "NG");
 
-            if (totalPan == "OK")
+            if (allOk)
             {
                 lblTotalResult.Text = "종합 판정: OK";
                 lblTotalResult.ForeColor = COLOR_OK;
             }
-            else if (totalPan == "NG")
+            else if (anyNg)
             {
                 lblTotalResult.Text = "종합 판정: NG";
                 lblTotalResult.ForeColor = COLOR_NG;

@@ -207,6 +207,13 @@
     <Compile Include="Frm_HLTView.Designer.cs">
       <DependentUpon>Frm_HLTView.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_CameraViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_CameraViewer.Designer.cs">
+      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ClientSocket.cs" />
     <Compile Include="HLT\DoubleBufferedPictureBox.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -214,7 +221,6 @@
     <Compile Include="HLT\DisplayUnitConverter.cs" />
     <Compile Include="HLT\HLTConfig.cs" />
     <Compile Include="HLT\HLTDataClient.cs" />
-    <Compile Include="HLT\HLTInspectionManager.cs" />
     <Compile Include="HLT\HLTController.cs" />
     <Compile Include="HLT\Camera\IDSCamera.cs" />
     <Compile Include="HLT\Helpers\BitmapMatConverter.cs" />
@@ -279,9 +285,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_PLCOut.resx">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Result.resx">
-      <DependentUpon>Frm_Result.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_TestMain.resx">
       <DependentUpon>Frm_TestMain.cs</DependentUpon>

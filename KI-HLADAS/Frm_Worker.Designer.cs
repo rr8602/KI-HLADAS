@@ -35,6 +35,7 @@
             this.cButton2 = new KI_HLADAS.CButton();
             this.cButton3 = new KI_HLADAS.CButton();
             this.cButton1 = new KI_HLADAS.CButton();
+            this.stcCameraCandela = new KI_HLADAS.RoundLabel();
             this.SuspendLayout();
             // 
             // stcCameraYPosition
@@ -54,9 +55,9 @@
             this.stcCameraYPosition.HeadColor = System.Drawing.Color.White;
             this.stcCameraYPosition.HeadDisplay = 3;
             this.stcCameraYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcCameraYPosition.Location = new System.Drawing.Point(1488, 387);
+            this.stcCameraYPosition.Location = new System.Drawing.Point(1524, 395);
             this.stcCameraYPosition.Name = "stcCameraYPosition";
-            this.stcCameraYPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcCameraYPosition.Size = new System.Drawing.Size(367, 138);
             this.stcCameraYPosition.TabIndex = 2;
             this.stcCameraYPosition.Text = "99";
             this.stcCameraYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -80,9 +81,9 @@
             this.stcDeviceYPosition.HeadColor = System.Drawing.Color.SlateBlue;
             this.stcDeviceYPosition.HeadDisplay = 6;
             this.stcDeviceYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcDeviceYPosition.Location = new System.Drawing.Point(1488, 699);
+            this.stcDeviceYPosition.Location = new System.Drawing.Point(1524, 683);
             this.stcDeviceYPosition.Name = "stcDeviceYPosition";
-            this.stcDeviceYPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcDeviceYPosition.Size = new System.Drawing.Size(367, 138);
             this.stcDeviceYPosition.TabIndex = 3;
             this.stcDeviceYPosition.Text = "656";
             this.stcDeviceYPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -106,9 +107,9 @@
             this.stcDeviceXPosition.HeadColor = System.Drawing.Color.IndianRed;
             this.stcDeviceXPosition.HeadDisplay = 5;
             this.stcDeviceXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcDeviceXPosition.Location = new System.Drawing.Point(1488, 544);
+            this.stcDeviceXPosition.Location = new System.Drawing.Point(1524, 539);
             this.stcDeviceXPosition.Name = "stcDeviceXPosition";
-            this.stcDeviceXPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcDeviceXPosition.Size = new System.Drawing.Size(367, 138);
             this.stcDeviceXPosition.TabIndex = 4;
             this.stcDeviceXPosition.Text = "656";
             this.stcDeviceXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -132,9 +133,9 @@
             this.stcCameraXPosition.HeadColor = System.Drawing.Color.Gold;
             this.stcCameraXPosition.HeadDisplay = 1;
             this.stcCameraXPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.stcCameraXPosition.Location = new System.Drawing.Point(1488, 241);
+            this.stcCameraXPosition.Location = new System.Drawing.Point(1524, 249);
             this.stcCameraXPosition.Name = "stcCameraXPosition";
-            this.stcCameraXPosition.Size = new System.Drawing.Size(290, 138);
+            this.stcCameraXPosition.Size = new System.Drawing.Size(367, 138);
             this.stcCameraXPosition.TabIndex = 5;
             this.stcCameraXPosition.Text = "656";
             this.stcCameraXPosition.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -210,11 +211,38 @@
             this.cButton1.Text = "MODEL";
             this.cButton1.UseVisualStyleBackColor = false;
             // 
+            // stcCameraCandela
+            // 
+            this.stcCameraCandela.BackColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraCandela.BackgroundColor = System.Drawing.Color.SteelBlue;
+            this.stcCameraCandela.BorderColor = System.Drawing.Color.Gray;
+            this.stcCameraCandela.BorderRadius = 5;
+            this.stcCameraCandela.BorderSize = 0;
+            this.stcCameraCandela.BottomColor = System.Drawing.Color.White;
+            this.stcCameraCandela.BottomText = "CD";
+            this.stcCameraCandela.BottomTextSize = 20;
+            this.stcCameraCandela.FlatAppearance.BorderSize = 0;
+            this.stcCameraCandela.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.stcCameraCandela.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.stcCameraCandela.ForeColor = System.Drawing.Color.IndianRed;
+            this.stcCameraCandela.HeadColor = System.Drawing.Color.Gold;
+            this.stcCameraCandela.HeadDisplay = 0;
+            this.stcCameraCandela.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.stcCameraCandela.Location = new System.Drawing.Point(1524, 105);
+            this.stcCameraCandela.Name = "stcCameraCandela";
+            this.stcCameraCandela.Size = new System.Drawing.Size(367, 138);
+            this.stcCameraCandela.TabIndex = 6;
+            this.stcCameraCandela.Text = "656";
+            this.stcCameraCandela.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.stcCameraCandela.TextColor = System.Drawing.Color.IndianRed;
+            this.stcCameraCandela.UseVisualStyleBackColor = false;
+            // 
             // Frm_Worker
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1970, 1061);
+            this.Controls.Add(this.stcCameraCandela);
             this.Controls.Add(this.stcCameraYPosition);
             this.Controls.Add(this.stcDeviceYPosition);
             this.Controls.Add(this.stcDeviceXPosition);
@@ -242,5 +270,6 @@
         private RoundLabel stcDeviceYPosition;
         private RoundLabel stcDeviceXPosition;
         private RoundLabel stcCameraXPosition;
+        private RoundLabel stcCameraCandela;
     }
 }

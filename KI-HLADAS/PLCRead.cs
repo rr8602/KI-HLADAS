@@ -317,8 +317,8 @@ namespace KI_HLADAS
 
 
 
-        public void SetWatchDoc(bool bOn)        {            SetBit(500, 0, bOn);        }
-        public void SetPCError(bool bOn)        { SetBit(500, 1, bOn); }
+        public void SetWatchDoc(bool bOn) { SetBit(500, 0, bOn); }
+        public void SetPCError(bool bOn) { SetBit(500, 1, bOn); }
         public void SetAlarmReset(bool bOn) { SetBit(500, 2, bOn); }
         public void SetBuzzerReset(bool bOn) { SetBit(500, 3, bOn); }
 
@@ -357,7 +357,7 @@ namespace KI_HLADAS
         public void SetManual4XZero(bool bOn) { SetBit(510, 2, bOn); }
         public void SetManual4XPosition(bool bOn) { SetBit(510, 3, bOn); }
 
-        
+
         public void SetManual5ZPlusMove(bool bOn) { SetBit(512, 0, bOn); }
         public void SetManual5ZMinusMove(bool bOn) { SetBit(512, 1, bOn); }
         public void SetManual5ZZero(bool bOn) { SetBit(512, 2, bOn); }

@@ -28,6 +28,8 @@ namespace KI_HLADAS.HLT
 
         private HLTDataManager _dataManager;
         private HLTDatabase _database;
+        public HLTDatabase Database { get { return _database; } }
+
         private CalibrationData _calibration;
         private ModelParameter _currentModel;
         private StandardData _currentStandard;

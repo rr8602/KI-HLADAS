@@ -10,13 +10,13 @@ using System.Windows.Forms;
 
 namespace KI_HLADAS
 {
-	public partial class Frm_ConfigModel : Form
-	{
+    public partial class Frm_ConfigModel : Form
+    {
         GlobalClass _GV = GlobalClass.Instance;
         public Frm_ConfigModel()
-		{
-			InitializeComponent();
-		}
+        {
+            InitializeComponent();
+        }
 
         private void Frm_ConfigModel_Load(object sender, EventArgs e)
         {
@@ -130,12 +130,8 @@ namespace KI_HLADAS
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            try
-            {
-                String ModelName = listBox1.SelectedItem.ToString();
-                SetModelData(ModelName);
-            }
-            catch { }
+            String ModelName = listBox1.SelectedItem.ToString();
+            SetModelData(ModelName);
         }
         private void SetModelData(String ModelName)
         {

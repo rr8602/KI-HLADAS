@@ -182,7 +182,7 @@ namespace KI_HLADAS
         {
             // 화면 양 끝의 월드 좌표 계산
             var leftWorld = ScreenToWorld(new PointF(0, 0));
-            var rightWorld = ScreenToWorld(new PointF(1400, 920));
+            var rightWorld = ScreenToWorld(new PointF(Width, Height));
 
             using (Pen axisPen = new Pen(Color.DarkGray, 1.5f))
             {
@@ -207,7 +207,7 @@ namespace KI_HLADAS
             float gridSize = GetDynamicGridSize();
 
             var topLeft = ScreenToWorld(new PointF(0, 0));
-            var bottomRight = ScreenToWorld(new PointF(1400, 920));
+            var bottomRight = ScreenToWorld(new PointF(Width, Height));
 
             float startX = (float)Math.Floor(topLeft.X / gridSize) * gridSize;
             float endX = bottomRight.X;
@@ -463,10 +463,10 @@ namespace KI_HLADAS
                 Font, Brushes.White, 10, 10);
 
             g.DrawString($"Cross: {crossWorld.X:F2}, {crossWorld.Y:F2}",
-                Font, Brushes.White, 1100, 10);
+                Font, Brushes.White, Width - 300, 10);
 
             g.DrawString($"Mouse: {mouseWorld.X:F2}, {mouseWorld.Y:F2}",
-                Font, Brushes.White, 10, 880);
+                Font, Brushes.White, 10, Height - 40);
         }
 
         private void DrawAxisTicks(Graphics g)

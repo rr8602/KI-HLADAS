@@ -17,11 +17,20 @@ namespace KI_HLADAS
 			public const string TestNo = "Test.TestNo";
 			public const string Barcode = "Test.Barcode";
 			public const string BenchMsg = "Test.Msg";
+			public const string ProcessMsg = "Test.ProcessMsg";
+			public const string StartHLT = "Test.StartHLT";
         }
         public static class HLT
         {
             public const string Msg = "HLT.Message";
             public const string Result = "HLT.Result";
+            public const string ClearOverlay = "HLT.ClearOverlay";
+        }
+
+        public static class ADAS
+        {
+            public const string Camera = "ADAS.Camera";
+            public const string Radar = "ADAS.Radar";
         }
 
         public static class DS
@@ -104,26 +113,26 @@ namespace KI_HLADAS
 			}
 		}
 
-		// 기존의 동기 방식 (호출자가 끝날 때까지 기다림)
-		public void Publish(string topic, object data)
-		{
-			List<Action<object>> handlersCopy;
+        // 기존의 동기 방식 (호출자가 끝날 때까지 기다림)
+        public void Publish(string topic, object data)
+        {
+            List<Action<object>> handlersCopy;
 
-			lock (_lock)
-			{
-				if (!subscribers.ContainsKey(topic)) return;
-				// 리스트를 복사하여 lock 범위를 최소화 (실행 중에 구독/해지 가능하게 함)
-				handlersCopy = subscribers[topic].ToList();
-			}
+            lock (_lock)
+            {
+                if (!subscribers.ContainsKey(topic)) return;
+                // 리스트를 복사하여 lock 범위를 최소화 (실행 중에 구독/해지 가능하게 함)
+                handlersCopy = subscribers[topic].ToList();
+            }
 
-			foreach (var handler in handlersCopy)
-			{
-				try { handler(data); }
-				catch (Exception ex) { Console.WriteLine($"Error in {topic}: {ex.Message}"); }
-			}
-		}
+            foreach (var handler in handlersCopy)
+            {
+                try { handler(data); }
+                catch (Exception ex) { Console.WriteLine($"Error in {topic}: {ex.Message}"); }
+            }
+        }
 
 
 
-	}
+    }
 }

@@ -246,7 +246,7 @@ namespace KI_HLADAS
             GWA.STM(strSQL);
 
             List<DB_DATA> dbData = new List<DB_DATA>();
-            
+
             //String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '" + StartDate + "'  and START_DATE < '" + EndDate + "'";
             dbData = LoadData(strSQL);
             return dbData;
@@ -254,7 +254,7 @@ namespace KI_HLADAS
 
         public List<DB_DATA> GetResultData(String strDate)  //strDate == 2026-03-12 15:55:44
         {
-            
+
 
             DateTime date = DateTime.Parse(strDate);
             DateTime start = date.Date;           // 2026-03-12 00:00:00
@@ -267,7 +267,7 @@ namespace KI_HLADAS
 
             List<DB_DATA> dbData = new List<DB_DATA>();
             String TableName = "APP_RESULT";
-            String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '"+StartDate+ "'  and START_DATE < '" + EndDate+"'";
+            String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '" + StartDate + "'  and START_DATE < '" + EndDate + "'";
             dbData = LoadData(strSQL);
             return dbData;
         }
@@ -301,7 +301,7 @@ namespace KI_HLADAS
             List<DB_DATA> dbData = new List<DB_DATA>();
             String TableName = "APP_RESULT";
             String strSQL = $"SELECT * FROM APP_RESULT WHERE VIN IN ({string.Join(",", vinList.Select(v => $"'{v}'"))})";
-            
+
             if (High == "Y") strSQL = strSQL + "AND BEAM_TYPE = 'HIGH'";
             else strSQL = strSQL + "AND BEAM_TYPE = 'LOW'";
 
@@ -335,19 +335,19 @@ namespace KI_HLADAS
 
                 //가장 큰 숫자를 찾는다. 포멧 이슈 문제가 발생할수 있어서 이렇게 처리함   ex : 20260312-15, 20260312-0016
                 int nMaxNo = 0;
-                for(int i = 0 ; i < dbData.Count; i++)
+                for (int i = 0; i < dbData.Count; i++)
                 {
                     String strNo = dbData[i].Get("TEST_NO");
                     strNo = strNo.Replace(strToDay + "-", "");
 
                     if (int.TryParse(strNo, out int testNo))
                     {
-                        if(nMaxNo < testNo) nMaxNo = testNo;
+                        if (nMaxNo < testNo) nMaxNo = testNo;
                     }
 
                 }
 
-                strTestNo = strToDay +"-"+(nMaxNo + 1).ToString("D4");
+                strTestNo = strToDay + "-" + (nMaxNo + 1).ToString("D4");
 
             }
 
@@ -387,33 +387,33 @@ namespace KI_HLADAS
             DB_DATA data = new DB_DATA(colCount);
 
             int idx = 0;
-            data.ColName[idx] = "TEST_NO";          data.ColValue[idx] = testNo; idx++;
-            data.ColName[idx] = "CREATE_DATE";       data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
-            data.ColName[idx] = "START_DATE_TIME";   data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
-            data.ColName[idx] = "IS_USE";            data.ColValue[idx] = "Y"; idx++;
-            data.ColName[idx] = "TEST_OK";           data.ColValue[idx] = result.TOTALPAN; idx++;
-            data.ColName[idx] = "VIN";               data.ColValue[idx] = result.VIN; idx++;
-            data.ColName[idx] = "MODEL";             data.ColValue[idx] = result.MODEL; idx++;
+            data.ColName[idx] = "TEST_NO"; data.ColValue[idx] = testNo; idx++;
+            data.ColName[idx] = "CREATE_DATE"; data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
+            data.ColName[idx] = "START_DATE_TIME"; data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
+            data.ColName[idx] = "IS_USE"; data.ColValue[idx] = "Y"; idx++;
+            data.ColName[idx] = "TEST_OK"; data.ColValue[idx] = result.TOTALPAN; idx++;
+            data.ColName[idx] = "VIN"; data.ColValue[idx] = result.VIN; idx++;
+            data.ColName[idx] = "MODEL"; data.ColValue[idx] = result.MODEL; idx++;
 
-            data.ColName[idx] = "BEAM_TYPE";    data.ColValue[idx] = beamType; idx++;
-            data.ColName[idx] = "TYPE";         data.ColValue[idx] = result.TYPE; idx++;
-            data.ColName[idx] = "L_CD";         data.ColValue[idx] = result.L_CD; idx++;
-            data.ColName[idx] = "L_UD";         data.ColValue[idx] = result.L_UD; idx++;
-            data.ColName[idx] = "L_LR";         data.ColValue[idx] = result.L_LR; idx++;
-            data.ColName[idx] = "R_CD";         data.ColValue[idx] = result.R_CD; idx++;
-            data.ColName[idx] = "R_UD";         data.ColValue[idx] = result.R_UD; idx++;
-            data.ColName[idx] = "R_LR";         data.ColValue[idx] = result.R_LR; idx++;
-            data.ColName[idx] = "L_CD_PAN";     data.ColValue[idx] = result.L_CD_PAN; idx++;
-            data.ColName[idx] = "L_UD_PAN";     data.ColValue[idx] = result.L_UD_PAN; idx++;
-            data.ColName[idx] = "L_LR_PAN";     data.ColValue[idx] = result.L_LR_PAN; idx++;
-            data.ColName[idx] = "R_CD_PAN";     data.ColValue[idx] = result.R_CD_PAN; idx++;
-            data.ColName[idx] = "R_UD_PAN";     data.ColValue[idx] = result.R_UD_PAN; idx++;
-            data.ColName[idx] = "R_LR_PAN";     data.ColValue[idx] = result.R_LR_PAN; idx++;
-            data.ColName[idx] = "TOTALPAN";     data.ColValue[idx] = result.TOTALPAN; idx++;
-            data.ColName[idx] = "HEIGHT_L";     data.ColValue[idx] = result.HEIGHT_L; idx++;
-            data.ColName[idx] = "HEIGHT_R";     data.ColValue[idx] = result.HEIGHT_R; idx++;
-            data.ColName[idx] = "SEND";         data.ColValue[idx] = result.SEND; idx++;
-            data.ColName[idx] = "TEST_DATE";    data.ColValue[idx] = result.TEST_DATE; idx++;
+            data.ColName[idx] = "BEAM_TYPE"; data.ColValue[idx] = beamType; idx++;
+            data.ColName[idx] = "TYPE"; data.ColValue[idx] = result.TYPE; idx++;
+            data.ColName[idx] = "L_CD"; data.ColValue[idx] = result.L_CD; idx++;
+            data.ColName[idx] = "L_UD"; data.ColValue[idx] = result.L_UD; idx++;
+            data.ColName[idx] = "L_LR"; data.ColValue[idx] = result.L_LR; idx++;
+            data.ColName[idx] = "R_CD"; data.ColValue[idx] = result.R_CD; idx++;
+            data.ColName[idx] = "R_UD"; data.ColValue[idx] = result.R_UD; idx++;
+            data.ColName[idx] = "R_LR"; data.ColValue[idx] = result.R_LR; idx++;
+            data.ColName[idx] = "L_CD_PAN"; data.ColValue[idx] = result.L_CD_PAN; idx++;
+            data.ColName[idx] = "L_UD_PAN"; data.ColValue[idx] = result.L_UD_PAN; idx++;
+            data.ColName[idx] = "L_LR_PAN"; data.ColValue[idx] = result.L_LR_PAN; idx++;
+            data.ColName[idx] = "R_CD_PAN"; data.ColValue[idx] = result.R_CD_PAN; idx++;
+            data.ColName[idx] = "R_UD_PAN"; data.ColValue[idx] = result.R_UD_PAN; idx++;
+            data.ColName[idx] = "R_LR_PAN"; data.ColValue[idx] = result.R_LR_PAN; idx++;
+            data.ColName[idx] = "TOTALPAN"; data.ColValue[idx] = result.TOTALPAN; idx++;
+            data.ColName[idx] = "HEIGHT_L"; data.ColValue[idx] = result.HEIGHT_L; idx++;
+            data.ColName[idx] = "HEIGHT_R"; data.ColValue[idx] = result.HEIGHT_R; idx++;
+            data.ColName[idx] = "SEND"; data.ColValue[idx] = result.SEND; idx++;
+            data.ColName[idx] = "TEST_DATE"; data.ColValue[idx] = result.TEST_DATE; idx++;
 
             return InsertResult(data);
         }

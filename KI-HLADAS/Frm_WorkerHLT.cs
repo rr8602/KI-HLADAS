@@ -25,7 +25,7 @@ namespace KI_HLADAS
 
         private void Frm_WorkerHLT_Load(object sender, EventArgs e)
         {
-            Width = 1400;
+            Width = 1500;
             Height = 920;
 
             MaximizeBox = false;
