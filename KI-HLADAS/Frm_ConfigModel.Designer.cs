@@ -552,6 +552,7 @@
             this.BTN_DETAIL.TabIndex = 43;
             this.BTN_DETAIL.Text = "Detail";
             this.BTN_DETAIL.UseVisualStyleBackColor = true;
+            this.BTN_DETAIL.Click += new System.EventHandler(this.BTN_DETAIL_Click);
             // 
             // editModelName
             // 

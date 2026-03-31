@@ -221,7 +221,36 @@ namespace KI_HLADAS
             return Exec(strSQL);
 
         }
+        public List<DB_DATA> GetResultData(DateTime dtStart, DateTime dtEnd)  //strDate == 2026-03-12
+        {
 
+
+            DateTime end = dtEnd.AddDays(1);      // 2026-03-13 00:00:00
+
+            String StartDate = dtStart.ToString("yyyy-MM-dd HH:mm:ss");
+            String EndDate = end.ToString("yyyy-MM-dd HH:mm:ss");
+
+            String TableName = "APP_RESULT";
+
+            String strSQL = @"
+            SELECT N_ID, VIN, MODEL, START_DATE_TIME, TOTALPAN
+            FROM (
+                SELECT N_ID, VIN, MODEL, START_DATE_TIME, TOTALPAN,
+                       ROW_NUMBER() OVER (PARTITION BY VIN ORDER BY START_DATE_TIME DESC) AS RN
+                FROM " + TableName + @"
+                WHERE START_DATE_TIME >= '" + StartDate + @"'
+                  AND START_DATE_TIME < '" + EndDate + @"'
+            ) A
+            WHERE RN = 1";
+
+            GWA.STM(strSQL);
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+            
+            //String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '" + StartDate + "'  and START_DATE < '" + EndDate + "'";
+            dbData = LoadData(strSQL);
+            return dbData;
+        }
 
         public List<DB_DATA> GetResultData(String strDate)  //strDate == 2026-03-12 15:55:44
         {
@@ -240,6 +269,50 @@ namespace KI_HLADAS
             String TableName = "APP_RESULT";
             String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '"+StartDate+ "'  and START_DATE < '" + EndDate+"'";
             dbData = LoadData(strSQL);
+            return dbData;
+        }
+        public List<DB_DATA> GetResultDataFromVin(String VIN, String High)  //strDate == 2026-03-12 15:55:44
+        {
+
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+            String TableName = "APP_RESULT";
+            String strSQL = "SELECT * FROM " + TableName + " WHERE VIN = '" + VIN + "' ";
+
+            if (High == "HIGH") strSQL = strSQL + "AND BEAM_TYPE = 'HIGH'";
+            else strSQL = strSQL + "AND BEAM_TYPE = 'LOW'";
+
+            strSQL = strSQL + " ORDER BY CREATE_DATE DESC";
+
+            GWA.STM(strSQL);
+
+            dbData = LoadData(strSQL);
+
+
+
+            return dbData;
+        }
+
+        //너무 복잡해져서 사용하지 않음. HIGH, LOW 정렬문제
+        public List<DB_DATA> GetResultDataFromVinList(List<string> vinList, String High)  //strDate == 2026-03-12 15:55:44
+        {
+
+
+            List<DB_DATA> dbData = new List<DB_DATA>();
+            String TableName = "APP_RESULT";
+            String strSQL = $"SELECT * FROM APP_RESULT WHERE VIN IN ({string.Join(",", vinList.Select(v => $"'{v}'"))})";
+            
+            if (High == "Y") strSQL = strSQL + "AND BEAM_TYPE = 'HIGH'";
+            else strSQL = strSQL + "AND BEAM_TYPE = 'LOW'";
+
+            strSQL = strSQL + " ORDER BY CREATE_DATE DESC";
+
+            GWA.STM(strSQL);
+
+            dbData = LoadData(strSQL);
+
+
+
             return dbData;
         }
         public String GetTestNo()

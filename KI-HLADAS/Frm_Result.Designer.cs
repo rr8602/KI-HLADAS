@@ -61,34 +61,36 @@
             this.lblLowLLR = new System.Windows.Forms.Label();
             this.lblLowRLR = new System.Windows.Forms.Label();
             this.lblTotalResult = new System.Windows.Forms.Label();
-            this.lstInfo = new System.Windows.Forms.ListBox();
             this.lblVin = new System.Windows.Forms.Label();
             this.lblModelName = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // listView1
             // 
-            this.listView1.Font = new System.Drawing.Font("Arial", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.listView1.Font = new System.Drawing.Font("Arial", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.listView1.HideSelection = false;
             this.listView1.Location = new System.Drawing.Point(28, 72);
-            this.listView1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.listView1.Margin = new System.Windows.Forms.Padding(4);
             this.listView1.Name = "listView1";
             this.listView1.Size = new System.Drawing.Size(1033, 808);
             this.listView1.TabIndex = 1;
             this.listView1.UseCompatibleStateImageBehavior = false;
+            this.listView1.SelectedIndexChanged += new System.EventHandler(this.listView1_SelectedIndexChanged);
             // 
             // dtStart
             // 
-            this.dtStart.Font = new System.Drawing.Font("Arial Narrow", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtStart.Font = new System.Drawing.Font("Arial", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtStart.Location = new System.Drawing.Point(28, 34);
             this.dtStart.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.dtStart.Name = "dtStart";
             this.dtStart.Size = new System.Drawing.Size(282, 29);
             this.dtStart.TabIndex = 2;
+            this.dtStart.ValueChanged += new System.EventHandler(this.dtStart_ValueChanged);
             // 
             // dtEnd
             // 
-            this.dtEnd.Font = new System.Drawing.Font("Arial Narrow", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtEnd.Font = new System.Drawing.Font("Arial", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.dtEnd.Location = new System.Drawing.Point(375, 34);
             this.dtEnd.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.dtEnd.Name = "dtEnd";
@@ -116,6 +118,7 @@
             this.BTN_SEARCH.TabIndex = 26;
             this.BTN_SEARCH.Text = "조회";
             this.BTN_SEARCH.UseVisualStyleBackColor = true;
+            this.BTN_SEARCH.Click += new System.EventHandler(this.BTN_SEARCH_Click);
             // 
             // BTN_SAVE
             // 
@@ -127,13 +130,14 @@
             this.BTN_SAVE.TabIndex = 26;
             this.BTN_SAVE.Text = "저장";
             this.BTN_SAVE.UseVisualStyleBackColor = true;
+            this.BTN_SAVE.Click += new System.EventHandler(this.BTN_SAVE_Click);
             // 
             // lblHighHeader
             // 
             this.lblHighHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
             this.lblHighHeader.Font = new System.Drawing.Font("맑은 고딕", 14F, System.Drawing.FontStyle.Bold);
             this.lblHighHeader.ForeColor = System.Drawing.Color.Yellow;
-            this.lblHighHeader.Location = new System.Drawing.Point(1080, 166);
+            this.lblHighHeader.Location = new System.Drawing.Point(1082, 258);
             this.lblHighHeader.Name = "lblHighHeader";
             this.lblHighHeader.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.lblHighHeader.Size = new System.Drawing.Size(631, 42);
@@ -146,7 +150,7 @@
             this.lblHighColItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblHighColItem.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighColItem.ForeColor = System.Drawing.Color.LightGray;
-            this.lblHighColItem.Location = new System.Drawing.Point(1080, 209);
+            this.lblHighColItem.Location = new System.Drawing.Point(1082, 301);
             this.lblHighColItem.Name = "lblHighColItem";
             this.lblHighColItem.Size = new System.Drawing.Size(130, 35);
             this.lblHighColItem.TabIndex = 30;
@@ -158,7 +162,7 @@
             this.lblHighColLeft.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblHighColLeft.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighColLeft.ForeColor = System.Drawing.Color.White;
-            this.lblHighColLeft.Location = new System.Drawing.Point(1211, 209);
+            this.lblHighColLeft.Location = new System.Drawing.Point(1213, 301);
             this.lblHighColLeft.Name = "lblHighColLeft";
             this.lblHighColLeft.Size = new System.Drawing.Size(249, 35);
             this.lblHighColLeft.TabIndex = 31;
@@ -170,7 +174,7 @@
             this.lblHighColRight.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblHighColRight.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighColRight.ForeColor = System.Drawing.Color.White;
-            this.lblHighColRight.Location = new System.Drawing.Point(1462, 209);
+            this.lblHighColRight.Location = new System.Drawing.Point(1464, 301);
             this.lblHighColRight.Name = "lblHighColRight";
             this.lblHighColRight.Size = new System.Drawing.Size(249, 35);
             this.lblHighColRight.TabIndex = 32;
@@ -182,7 +186,7 @@
             this.lblHighItemCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblHighItemCD.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighItemCD.ForeColor = System.Drawing.Color.LightGray;
-            this.lblHighItemCD.Location = new System.Drawing.Point(1080, 245);
+            this.lblHighItemCD.Location = new System.Drawing.Point(1082, 337);
             this.lblHighItemCD.Name = "lblHighItemCD";
             this.lblHighItemCD.Size = new System.Drawing.Size(130, 56);
             this.lblHighItemCD.TabIndex = 33;
@@ -194,7 +198,7 @@
             this.lblHighLCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighLCD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighLCD.ForeColor = System.Drawing.Color.White;
-            this.lblHighLCD.Location = new System.Drawing.Point(1211, 245);
+            this.lblHighLCD.Location = new System.Drawing.Point(1213, 337);
             this.lblHighLCD.Name = "lblHighLCD";
             this.lblHighLCD.Size = new System.Drawing.Size(249, 56);
             this.lblHighLCD.TabIndex = 34;
@@ -206,7 +210,7 @@
             this.lblHighRCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighRCD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighRCD.ForeColor = System.Drawing.Color.White;
-            this.lblHighRCD.Location = new System.Drawing.Point(1462, 245);
+            this.lblHighRCD.Location = new System.Drawing.Point(1464, 337);
             this.lblHighRCD.Name = "lblHighRCD";
             this.lblHighRCD.Size = new System.Drawing.Size(249, 56);
             this.lblHighRCD.TabIndex = 35;
@@ -218,7 +222,7 @@
             this.lblHighItemUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblHighItemUD.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighItemUD.ForeColor = System.Drawing.Color.LightGray;
-            this.lblHighItemUD.Location = new System.Drawing.Point(1080, 302);
+            this.lblHighItemUD.Location = new System.Drawing.Point(1082, 394);
             this.lblHighItemUD.Name = "lblHighItemUD";
             this.lblHighItemUD.Size = new System.Drawing.Size(130, 56);
             this.lblHighItemUD.TabIndex = 36;
@@ -230,7 +234,7 @@
             this.lblHighLUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighLUD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighLUD.ForeColor = System.Drawing.Color.White;
-            this.lblHighLUD.Location = new System.Drawing.Point(1211, 302);
+            this.lblHighLUD.Location = new System.Drawing.Point(1213, 394);
             this.lblHighLUD.Name = "lblHighLUD";
             this.lblHighLUD.Size = new System.Drawing.Size(249, 56);
             this.lblHighLUD.TabIndex = 37;
@@ -242,7 +246,7 @@
             this.lblHighRUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighRUD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighRUD.ForeColor = System.Drawing.Color.White;
-            this.lblHighRUD.Location = new System.Drawing.Point(1462, 302);
+            this.lblHighRUD.Location = new System.Drawing.Point(1464, 394);
             this.lblHighRUD.Name = "lblHighRUD";
             this.lblHighRUD.Size = new System.Drawing.Size(249, 56);
             this.lblHighRUD.TabIndex = 38;
@@ -254,7 +258,7 @@
             this.lblHighItemLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblHighItemLR.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblHighItemLR.ForeColor = System.Drawing.Color.LightGray;
-            this.lblHighItemLR.Location = new System.Drawing.Point(1080, 359);
+            this.lblHighItemLR.Location = new System.Drawing.Point(1082, 451);
             this.lblHighItemLR.Name = "lblHighItemLR";
             this.lblHighItemLR.Size = new System.Drawing.Size(130, 56);
             this.lblHighItemLR.TabIndex = 39;
@@ -266,7 +270,7 @@
             this.lblHighLLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighLLR.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighLLR.ForeColor = System.Drawing.Color.White;
-            this.lblHighLLR.Location = new System.Drawing.Point(1211, 359);
+            this.lblHighLLR.Location = new System.Drawing.Point(1213, 451);
             this.lblHighLLR.Name = "lblHighLLR";
             this.lblHighLLR.Size = new System.Drawing.Size(249, 56);
             this.lblHighLLR.TabIndex = 40;
@@ -278,7 +282,7 @@
             this.lblHighRLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblHighRLR.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblHighRLR.ForeColor = System.Drawing.Color.White;
-            this.lblHighRLR.Location = new System.Drawing.Point(1462, 359);
+            this.lblHighRLR.Location = new System.Drawing.Point(1464, 451);
             this.lblHighRLR.Name = "lblHighRLR";
             this.lblHighRLR.Size = new System.Drawing.Size(249, 56);
             this.lblHighRLR.TabIndex = 41;
@@ -290,7 +294,7 @@
             this.lblLowHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
             this.lblLowHeader.Font = new System.Drawing.Font("맑은 고딕", 14F, System.Drawing.FontStyle.Bold);
             this.lblLowHeader.ForeColor = System.Drawing.Color.Cyan;
-            this.lblLowHeader.Location = new System.Drawing.Point(1080, 419);
+            this.lblLowHeader.Location = new System.Drawing.Point(1082, 511);
             this.lblLowHeader.Name = "lblLowHeader";
             this.lblLowHeader.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.lblLowHeader.Size = new System.Drawing.Size(631, 42);
@@ -303,7 +307,7 @@
             this.lblLowColItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblLowColItem.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowColItem.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowColItem.Location = new System.Drawing.Point(1080, 462);
+            this.lblLowColItem.Location = new System.Drawing.Point(1082, 554);
             this.lblLowColItem.Name = "lblLowColItem";
             this.lblLowColItem.Size = new System.Drawing.Size(130, 35);
             this.lblLowColItem.TabIndex = 43;
@@ -315,7 +319,7 @@
             this.lblLowColLeft.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblLowColLeft.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowColLeft.ForeColor = System.Drawing.Color.White;
-            this.lblLowColLeft.Location = new System.Drawing.Point(1211, 462);
+            this.lblLowColLeft.Location = new System.Drawing.Point(1213, 554);
             this.lblLowColLeft.Name = "lblLowColLeft";
             this.lblLowColLeft.Size = new System.Drawing.Size(249, 35);
             this.lblLowColLeft.TabIndex = 44;
@@ -327,7 +331,7 @@
             this.lblLowColRight.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(44)))));
             this.lblLowColRight.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowColRight.ForeColor = System.Drawing.Color.White;
-            this.lblLowColRight.Location = new System.Drawing.Point(1462, 462);
+            this.lblLowColRight.Location = new System.Drawing.Point(1464, 554);
             this.lblLowColRight.Name = "lblLowColRight";
             this.lblLowColRight.Size = new System.Drawing.Size(249, 35);
             this.lblLowColRight.TabIndex = 45;
@@ -339,7 +343,7 @@
             this.lblLowItemCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblLowItemCD.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowItemCD.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowItemCD.Location = new System.Drawing.Point(1080, 498);
+            this.lblLowItemCD.Location = new System.Drawing.Point(1082, 590);
             this.lblLowItemCD.Name = "lblLowItemCD";
             this.lblLowItemCD.Size = new System.Drawing.Size(130, 56);
             this.lblLowItemCD.TabIndex = 46;
@@ -351,7 +355,7 @@
             this.lblLowLCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowLCD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowLCD.ForeColor = System.Drawing.Color.White;
-            this.lblLowLCD.Location = new System.Drawing.Point(1211, 498);
+            this.lblLowLCD.Location = new System.Drawing.Point(1213, 590);
             this.lblLowLCD.Name = "lblLowLCD";
             this.lblLowLCD.Size = new System.Drawing.Size(249, 56);
             this.lblLowLCD.TabIndex = 47;
@@ -363,7 +367,7 @@
             this.lblLowRCD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowRCD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowRCD.ForeColor = System.Drawing.Color.White;
-            this.lblLowRCD.Location = new System.Drawing.Point(1462, 498);
+            this.lblLowRCD.Location = new System.Drawing.Point(1464, 590);
             this.lblLowRCD.Name = "lblLowRCD";
             this.lblLowRCD.Size = new System.Drawing.Size(249, 56);
             this.lblLowRCD.TabIndex = 48;
@@ -375,7 +379,7 @@
             this.lblLowItemUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblLowItemUD.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowItemUD.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowItemUD.Location = new System.Drawing.Point(1080, 555);
+            this.lblLowItemUD.Location = new System.Drawing.Point(1082, 647);
             this.lblLowItemUD.Name = "lblLowItemUD";
             this.lblLowItemUD.Size = new System.Drawing.Size(130, 56);
             this.lblLowItemUD.TabIndex = 49;
@@ -387,7 +391,7 @@
             this.lblLowLUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowLUD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowLUD.ForeColor = System.Drawing.Color.White;
-            this.lblLowLUD.Location = new System.Drawing.Point(1211, 555);
+            this.lblLowLUD.Location = new System.Drawing.Point(1213, 647);
             this.lblLowLUD.Name = "lblLowLUD";
             this.lblLowLUD.Size = new System.Drawing.Size(249, 56);
             this.lblLowLUD.TabIndex = 50;
@@ -399,7 +403,7 @@
             this.lblLowRUD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowRUD.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowRUD.ForeColor = System.Drawing.Color.White;
-            this.lblLowRUD.Location = new System.Drawing.Point(1462, 555);
+            this.lblLowRUD.Location = new System.Drawing.Point(1464, 647);
             this.lblLowRUD.Name = "lblLowRUD";
             this.lblLowRUD.Size = new System.Drawing.Size(249, 56);
             this.lblLowRUD.TabIndex = 51;
@@ -411,7 +415,7 @@
             this.lblLowItemLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
             this.lblLowItemLR.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowItemLR.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowItemLR.Location = new System.Drawing.Point(1080, 612);
+            this.lblLowItemLR.Location = new System.Drawing.Point(1082, 704);
             this.lblLowItemLR.Name = "lblLowItemLR";
             this.lblLowItemLR.Size = new System.Drawing.Size(130, 56);
             this.lblLowItemLR.TabIndex = 52;
@@ -423,7 +427,7 @@
             this.lblLowLLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowLLR.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowLLR.ForeColor = System.Drawing.Color.White;
-            this.lblLowLLR.Location = new System.Drawing.Point(1211, 612);
+            this.lblLowLLR.Location = new System.Drawing.Point(1213, 704);
             this.lblLowLLR.Name = "lblLowLLR";
             this.lblLowLLR.Size = new System.Drawing.Size(249, 56);
             this.lblLowLLR.TabIndex = 53;
@@ -435,7 +439,7 @@
             this.lblLowRLR.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(28)))));
             this.lblLowRLR.Font = new System.Drawing.Font("맑은 고딕", 24F, System.Drawing.FontStyle.Bold);
             this.lblLowRLR.ForeColor = System.Drawing.Color.White;
-            this.lblLowRLR.Location = new System.Drawing.Point(1462, 612);
+            this.lblLowRLR.Location = new System.Drawing.Point(1464, 704);
             this.lblLowRLR.Name = "lblLowRLR";
             this.lblLowRLR.Size = new System.Drawing.Size(249, 56);
             this.lblLowRLR.TabIndex = 54;
@@ -447,31 +451,19 @@
             this.lblTotalResult.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
             this.lblTotalResult.Font = new System.Drawing.Font("맑은 고딕", 32F, System.Drawing.FontStyle.Bold);
             this.lblTotalResult.ForeColor = System.Drawing.Color.Gray;
-            this.lblTotalResult.Location = new System.Drawing.Point(1080, 678);
+            this.lblTotalResult.Location = new System.Drawing.Point(1082, 770);
             this.lblTotalResult.Name = "lblTotalResult";
-            this.lblTotalResult.Size = new System.Drawing.Size(631, 70);
+            this.lblTotalResult.Size = new System.Drawing.Size(631, 110);
             this.lblTotalResult.TabIndex = 55;
             this.lblTotalResult.Text = "종합 판정: -";
             this.lblTotalResult.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lstInfo
-            // 
-            this.lstInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(33)))));
-            this.lstInfo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lstInfo.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
-            this.lstInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(6)))), ((int)(((byte)(6)))));
-            this.lstInfo.ItemHeight = 20;
-            this.lstInfo.Location = new System.Drawing.Point(1080, 758);
-            this.lstInfo.Name = "lstInfo";
-            this.lstInfo.Size = new System.Drawing.Size(631, 122);
-            this.lstInfo.TabIndex = 56;
             // 
             // lblVin
             // 
             this.lblVin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
             this.lblVin.Font = new System.Drawing.Font("맑은 고딕", 14F, System.Drawing.FontStyle.Bold);
             this.lblVin.ForeColor = System.Drawing.Color.LimeGreen;
-            this.lblVin.Location = new System.Drawing.Point(1080, 72);
+            this.lblVin.Location = new System.Drawing.Point(1082, 160);
             this.lblVin.Name = "lblVin";
             this.lblVin.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.lblVin.Size = new System.Drawing.Size(631, 42);
@@ -484,13 +476,25 @@
             this.lblModelName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
             this.lblModelName.Font = new System.Drawing.Font("맑은 고딕", 14F, System.Drawing.FontStyle.Bold);
             this.lblModelName.ForeColor = System.Drawing.Color.LimeGreen;
-            this.lblModelName.Location = new System.Drawing.Point(1080, 116);
+            this.lblModelName.Location = new System.Drawing.Point(1082, 204);
             this.lblModelName.Name = "lblModelName";
             this.lblModelName.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.lblModelName.Size = new System.Drawing.Size(631, 42);
             this.lblModelName.TabIndex = 29;
             this.lblModelName.Text = "모델명 : ";
             this.lblModelName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // label1
+            // 
+            this.label1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(55)))));
+            this.label1.Font = new System.Drawing.Font("맑은 고딕", 32F, System.Drawing.FontStyle.Bold);
+            this.label1.ForeColor = System.Drawing.Color.Gray;
+            this.label1.Location = new System.Drawing.Point(1082, 72);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(631, 76);
+            this.label1.TabIndex = 55;
+            this.label1.Text = "검사결과";
+            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // Frm_Result
             // 
@@ -525,8 +529,8 @@
             this.Controls.Add(this.lblLowItemLR);
             this.Controls.Add(this.lblLowLLR);
             this.Controls.Add(this.lblLowRLR);
+            this.Controls.Add(this.label1);
             this.Controls.Add(this.lblTotalResult);
-            this.Controls.Add(this.lstInfo);
             this.Controls.Add(this.BTN_SAVE);
             this.Controls.Add(this.BTN_SEARCH);
             this.Controls.Add(this.label6);
@@ -534,7 +538,7 @@
             this.Controls.Add(this.dtStart);
             this.Controls.Add(this.listView1);
             this.Font = new System.Drawing.Font("Arial", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "Frm_Result";
             this.Text = "Frm_Report";
             this.Load += new System.EventHandler(this.Frm_Result_Load);
@@ -577,8 +581,8 @@
         private System.Windows.Forms.Label lblLowLLR;
         private System.Windows.Forms.Label lblLowRLR;
         private System.Windows.Forms.Label lblTotalResult;
-        private System.Windows.Forms.ListBox lstInfo;
         private System.Windows.Forms.Label lblVin;
         private System.Windows.Forms.Label lblModelName;
+        private System.Windows.Forms.Label label1;
     }
 }

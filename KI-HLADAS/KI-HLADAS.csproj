@@ -280,6 +280,9 @@
     <EmbeddedResource Include="Frm_PLCOut.resx">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Frm_Result.resx">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Frm_TestMain.resx">
       <DependentUpon>Frm_TestMain.cs</DependentUpon>
     </EmbeddedResource>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ namespace KI_HLADAS
 {
     public partial class Frm_Result : Form
     {
+        GlobalClass _GV = GlobalClass.Instance;
         public Frm_Result()
         {
             InitializeComponent();
@@ -129,12 +131,195 @@ namespace KI_HLADAS
 
         private void SetResultList()
         {
+
+
+
+
+
+            List<DB_DATA> dbList = new List<DB_DATA>();
+            dbList = _GV.DBController.GetResultData(dtStart.Value.Date, dtEnd.Value.Date);
+
+            if (dbList == null || dbList.Count == 0)
+            {
+                return;
+            }
+
             listView1.Items.Clear();
+            
+
+            foreach (var data in dbList)
+            {
+                ListViewItem item = new ListViewItem(data.Get("N_ID"));
+
+                item.SubItems.Add(data.Get("VIN"));
+                item.SubItems.Add(data.Get("MODEL"));
+                item.SubItems.Add(data.Get("TOTALPAN"));
+                item.SubItems.Add(data.Get("START_DATE_TIME"));
+
+                listView1.Items.Add(item);
+            }
+
 
         }
         private void SetResultData()
         {
 
+        }
+
+        private void BTN_SEARCH_Click(object sender, EventArgs e)
+        {
+            SetResultList();
+
+        }
+
+        private void listView1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (listView1.SelectedItems.Count == 0)
+                return;
+
+            ListViewItem item = listView1.SelectedItems[0];
+
+            string N_ID = item.Text;                  // 첫 번째 컬럼
+            String VIN = item.SubItems[1].Text;
+
+            {
+                List<DB_DATA> dbList = _GV.DBController.GetResultDataFromVin(VIN, "HIGH");
+
+                if (dbList == null || dbList.Count == 0) return;
+
+                DB_DATA data = dbList[0];
+                lblVin.Text = data.Get("VIN");
+                lblModelName.Text = data.Get("MODEL");
+                lblHighLCD.Text = data.Get("L_CD");
+                lblHighLUD.Text = data.Get("L_UD");
+                lblHighLLR.Text = data.Get("L_LR");
+
+                lblHighRCD.Text = data.Get("R_CD");
+                lblHighRUD.Text = data.Get("R_UD");
+                lblHighRLR.Text = data.Get("R_LR");
+
+                lblTotalResult.Text = data.Get("TOTALPAN");
+
+            }
+            {
+                List<DB_DATA> dbList = _GV.DBController.GetResultDataFromVin(VIN, "LOW");
+
+                if (dbList == null || dbList.Count == 0) return;
+
+                DB_DATA data = dbList[0];
+                lblVin.Text = data.Get("VIN");
+                lblModelName.Text = data.Get("MODEL");
+                lblLowLCD.Text = data.Get("L_CD");
+                lblLowLUD.Text = data.Get("L_UD");
+                lblLowLLR.Text = data.Get("L_LR");
+
+                lblLowRCD.Text = data.Get("R_CD");
+                lblLowRUD.Text = data.Get("R_UD");
+                lblLowRLR.Text = data.Get("R_LR");
+
+                lblTotalResult.Text = data.Get("TOTALPAN");
+
+            }
+
+
+        }
+
+        private void dtStart_ValueChanged(object sender, EventArgs e)
+        {
+            GWA.STM(dtStart.Value.ToString());
+        }
+
+        private void BTN_SAVE_Click(object sender, EventArgs e)
+        {
+            //List내용을 csv로 저장
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+
+
+
+            string filePath = Path.Combine(path,"Result_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv"  );
+
+
+
+            List<string> vinList = new List<string>();
+
+            foreach (ListViewItem item in listView1.Items)
+            {
+                // VIN 컬럼이 예: 1번째 서브아이템 (0: 첫 컬럼)
+                vinList.Add(item.SubItems[1].Text);
+            }
+
+            if (vinList.Count == 0) return;
+
+            List<DB_DATA> allList = new List<DB_DATA>();
+
+            for(int i = 0; i < vinList.Count; i++)
+            {
+                String v = vinList[i].ToString();
+
+                {
+                    List<DB_DATA> dbList = _GV.DBController.GetResultDataFromVin(v, "HIGH");
+                    if (dbList == null || dbList.Count == 0)
+                    {
+
+                    }
+                    else
+                    {
+                        allList.Add(dbList[0]);
+                    }
+
+                }
+                {
+                    List<DB_DATA> dbList = _GV.DBController.GetResultDataFromVin(v, "LOW");
+                    if (dbList == null || dbList.Count == 0)
+                    {
+
+                    }
+                    else
+                    {
+                        allList.Add(dbList[0]);
+                    }
+
+                }
+            }
+
+            if(allList.Count == 0)   return;
+
+
+            //allList를 저장한다.
+            StringBuilder sb = new StringBuilder();
+
+            {
+                List<String> colList = new List<String>();
+                DB_DATA dbData = allList[0];
+                for (int i = 0; i < dbData.ColCount; i++)
+                {
+                    colList.Add(dbData.ColName[i]);
+                }
+
+
+                sb.AppendLine(string.Join(",", colList));
+
+            }
+
+
+            for (int i = 0; i < allList.Count; i++)
+            {
+                List<String> colValList = new List<String>();
+                DB_DATA dbData = allList[i];
+                for (int n = 0; n < dbData.ColCount; n++)
+                {
+                    colValList.Add(dbData.ColValue[n]);
+                }
+                sb.AppendLine(string.Join(",", colValList));
+
+            }
+
+            File.WriteAllText(filePath, "\uFEFF" + sb.ToString(), Encoding.UTF8);
         }
     }
 }
