@@ -130,8 +130,12 @@ namespace KI_HLADAS
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            String ModelName = listBox1.SelectedItem.ToString();
-            SetModelData(ModelName);
+            try
+            {
+                String ModelName = listBox1.SelectedItem.ToString();
+                SetModelData(ModelName);
+            }
+            catch { }
         }
         private void SetModelData(String ModelName)
         {
