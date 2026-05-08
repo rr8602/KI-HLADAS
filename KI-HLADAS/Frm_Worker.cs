@@ -1,5 +1,6 @@
 using KI_HLADAS.HLT;
 using KI_HLADAS.HLT.Camera;
+using KI_HLADAS.HLT.Helpers;
 using KI_HLADAS.HLT.ImageProcessing;
 
 using System;
@@ -9,6 +10,8 @@ using System.Drawing.Imaging;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+
+using Timer = System.Windows.Forms.Timer;
 
 namespace KI_HLADAS
 {
@@ -28,9 +31,22 @@ namespace KI_HLADAS
 
         // 측정 모드용 CrossControl
         private CrossControl _crossControl;
-        private AlignmentResult _lastAlignment;
 
-		public Frm_Worker()
+        // 정대 탭 카메라 미러 (CrossControl 위에 표시)
+        private PictureBox _cameraMirror;
+        private volatile bool _alignTabActive = true;
+
+        // 단위 토글 (cm ↔ 각도)
+        private bool _showDegree = false;
+        private double _lastCmX, _lastCmY;
+        private const double CM_PER_DEGREE = 17.45;
+        private volatile bool _mirrorSuppressed;
+        private Timer _timer_aligncopy;
+        private Timer _timer_viewcopy;
+        private Timer _timer_PLC_STATUS;
+
+		private int _lastCD;
+        public Frm_Worker()
 		{
 			InitializeComponent();
 		}
@@ -63,25 +79,77 @@ namespace KI_HLADAS
 		{
 			_hltController = GlobalClass.Instance.HLTController;
 			CreateDlgs();
-			CreateAlignOverlay();
 			CreateCrossControl();
 
-			if (_hltController != null)
+            if (_hltController != null)
 			{
-				_hltController.OnAlignmentRawFrame += OnAlignmentRawFrame;
-				_hltController.OnAlignmentStopped += OnAlignmentStopped;
-				_hltController.OnRawCameraFrame += OnMeasurementRawFrame;
-				_hltController.OnAlignmentComplete += OnAlignmentComplete;
+				_hltController.AlignCameraStopped += OnAlignmentStopped;
+				_hltController.AlignAnalysisCompleted += OnAlignmentComplete;
 			}
 
-			Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
+			//Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnTestStepChanged);
 			Broker.testBroker.Subscribe(Topics.Test.ProcessMsg, OnProcessMessage);
-			Broker.HLTBroker.Subscribe(Topics.HLT.Msg, OnHLTPositionMessage);
-            Broker.HLTBroker.Subscribe(Topics.HLT.Msg, UpdateMessage);
-			Broker.HLTBroker.Subscribe(Topics.HLT.ClearOverlay, OnClearOverlay);
+			Broker.testBroker.Subscribe(Topics.Test.ModelMsg, OnModelMessage);
+			Broker.testBroker.Subscribe(Topics.Test.DirMsg, OnDirMessage);
+            Broker.HLTBroker.Subscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+            
+            _timer_aligncopy = new Timer();
+            _timer_aligncopy.Interval = 500;
+            _timer_aligncopy.Tick += AlignCopy_Tick;
+            _timer_aligncopy.Start();
+
+            _timer_viewcopy = new Timer();
+            _timer_viewcopy.Interval = 500;
+            _timer_viewcopy.Tick += ViewCopy_Tick;
+            _timer_viewcopy.Start();
+
+            _timer_PLC_STATUS = new Timer();
+            _timer_PLC_STATUS.Interval = 500;
+            _timer_PLC_STATUS.Tick += PLC_Status_Tick;
+            _timer_PLC_STATUS.Start();
         }
 
-		private void CreateDlgs()
+        private void PLC_Status_Tick(object sender, EventArgs e)
+		{
+			if (_GV.PLCRead == null) return;
+            short plcX = _GV.PLCRead.Get1XPos();
+            short plcY = _GV.PLCRead.Get3YPos();
+            short plcZ = _GV.PLCRead.Get2ZPos();
+
+            stcDeviceXPosition.Text = plcX.ToString();
+            stcDeviceYPosition.Text = plcY.ToString();
+            stcDeviceZPosition.Text = plcZ.ToString();
+        }
+
+        private void AlignCopy_Tick(object sender, EventArgs e)
+        {
+            if (_GV._bAlignStart)
+			{
+                Rectangle area = new Rectangle(138, 100, 1320, 704);
+                GWA.CaptureScreenAreaToPictureBox(pic_copy, area);
+				pic_copy.Visible = true;
+            }
+			else
+			{
+				pic_copy.Visible = false;
+			}
+        }
+
+        private void ViewCopy_Tick(object sender, EventArgs e)
+        {
+            if (_GV._vStart)
+            {
+                Rectangle area = new Rectangle(135, 100, 1320, 704);
+                GWA.CaptureScreenAreaToPictureBox(pic_view_copy, area);
+                pic_view_copy.Visible = true;
+            }
+            else
+            {
+                pic_view_copy.Visible = false;
+            }
+        }
+
+        private void CreateDlgs()
 		{
 			int nHltWidth = 1400;
 
@@ -93,8 +161,6 @@ namespace KI_HLADAS
 			hltDlg.Width = nHltWidth;
 			hltDlg.Height = Constants.WorkerViewHeight - 120;
 			hltDlg.Show();
-
-
 		}
 
 		private void CreateCrossControl()
@@ -106,7 +172,10 @@ namespace KI_HLADAS
 			this.Controls.Add(_crossControl);
 		}
 
-		private void OnHLTPositionMessage(object data)
+        /// <summary>
+        /// HLT.Msg 수신: MeasureMode/AlignMode 전환 + Position 좌표 업데이트 (CrossControl + cm 환산)
+        /// </summary>
+        private void OnHLTPositionMessage(object data)
 		{
 			if (this.InvokeRequired)
 			{
@@ -124,12 +193,66 @@ namespace KI_HLADAS
 			{
 				HideCrossControl();
 			}
-			else if (msg.Command == "Position" && _crossControl != null && _crossControl.Visible)
+			else if (msg.Command == "Position")
 			{
-				float xPos, yPos;
-				float.TryParse(msg.XPos, out xPos);
-				float.TryParse(msg.YPos, out yPos);
-				_crossControl.SetCrossPosition(xPos, yPos);
+				// cm 값 저장 후 현재 단위로 표시 (CrossControl 포함)
+				double.TryParse(msg.HAngle, out _lastCmX);
+				double.TryParse(msg.VAngle, out _lastCmY);
+				int.TryParse(msg.Candela, out _lastCD);
+				UpdateUnitDisplay();
+				CandelaValue(_lastCD);
+            }
+		}
+
+		/// <summary>
+		/// 단위 토글: cm ↔ DMS (stcCamera 동기화)
+		/// </summary>
+		private void BtnUnitToggle_Click(object sender, EventArgs e)
+		{
+			_showDegree = !_showDegree;
+			btnUnitToggleX.Text = _showDegree ? "각도" : "cm";
+			btnUnitToggleY.Text = _showDegree ? "각도" : "cm";
+			if (_crossControl != null) _crossControl.ShowDegree = _showDegree;
+			UpdateUnitDisplay();
+		}
+
+		/// <summary>
+		/// 소수점 각도 → DMS 문자열 변환 (예: 1.53° → "1° 31'")
+		/// </summary>
+		private string ToDMS(double decimalDegrees)
+		{
+			bool neg = decimalDegrees < 0;
+			double abs = Math.Abs(decimalDegrees);
+			int deg = (int)abs;
+			double remainder = (abs - deg) * 60.0;
+			int min = (int)remainder;
+			if (min == 60) { deg++; min = 0; }
+			return string.Format("{0}{1}°{2}'", neg ? "-" : "", deg, min);
+		}
+
+		private void UpdateUnitDisplay()
+		{
+			if (_showDegree)
+			{
+				double degX = _lastCmX / CM_PER_DEGREE;
+				double degY = _lastCmY / CM_PER_DEGREE;
+				stcCameraXPosition.HeadDisplay = degX < 0 ? 3 : degX > 0 ? 4 : 0;
+				stcCameraXPosition.Text = ToDMS(degX);
+				stcCameraYPosition.HeadDisplay = degY < 0 ? 2 : degY > 0 ? 1 : 0;
+				stcCameraYPosition.Text = ToDMS(degY);
+			}
+			else
+			{
+				stcCameraXPosition.HeadDisplay = _lastCmX < 0 ? 3 : _lastCmX > 0 ? 4 : 0;
+				stcCameraXPosition.Text = string.Format("{0:F1}", _lastCmX);
+				stcCameraYPosition.HeadDisplay = _lastCmY < 0 ? 2 : _lastCmY > 0 ? 1 : 0;
+				stcCameraYPosition.Text = string.Format("{0:F1}", _lastCmY);
+			}
+
+			// CrossControl에 항상 cm 값 전달 (축 라벨은 ShowDegree로 내부 변환)
+			if (_crossControl != null && _crossControl.Visible)
+			{
+				_crossControl.SetCrossPosition((float)_lastCmX, (float)_lastCmY);
 			}
 		}
 
@@ -149,81 +272,13 @@ namespace KI_HLADAS
 			if (hltDlg != null) hltDlg.Visible = true;
 		}
 
-		private void CreateAlignOverlay()
-		{
-			_alignOverlay = new DoubleBufferedPictureBox();
-			_alignOverlay.Name = "alignOverlay";
-			_alignOverlay.Location = new Point(15, 110);
-			_alignOverlay.Size = new Size(1400, Constants.WorkerViewHeight - 120);
-			_alignOverlay.BackColor = Color.Black;
-			_alignOverlay.SizeMode = PictureBoxSizeMode.StretchImage;
-			_alignOverlay.Visible = false;
-
-			this.Controls.Add(_alignOverlay);
-			_alignOverlay.BringToFront();
-		}
-
 		private void OnAlignmentComplete(AlignmentResult result)
 		{
-			_lastAlignment = result;
-		}
-
-		private void OnClearOverlay(object data)
-		{
-			bool suppress = true;
-			if (data is bool b) suppress = b;
-
-			_suppressAlignOverlay = suppress;
-
-			if (_alignOverlay == null || _alignOverlay.IsDisposed) return;
-			try
+			// 정대 모드: PLC 서보 위치를 stcCamera에 표시
+			if (this.InvokeRequired)
 			{
-				_alignOverlay.BeginInvoke(new Action(() =>
-				{
-					if (_alignOverlay == null || _alignOverlay.IsDisposed) return;
-					_overlayVisible = false;
-					_alignOverlay.Visible = false;
-					Bitmap old = _alignOverlay.Image as Bitmap;
-					_alignOverlay.Image = null;
-					if (old != null) old.Dispose();
-				}));
-			}
-			catch { }
-		}
-
-		private void OnAlignmentRawFrame(byte[] data, int w, int h, bool isMono)
-		{
-			if (_suppressAlignOverlay) return;
-			if (_alignOverlay == null || _alignOverlay.IsDisposed) return;
-
-			try
-			{
-				Bitmap raw = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
-				Bitmap bmp = ConvertTo32bpp(raw);
-				DrawCrosshairOnBitmap(bmp);
-
-				_alignOverlay.BeginInvoke(new Action(() =>
-				{
-					if (_alignOverlay == null || _alignOverlay.IsDisposed)
-					{
-						bmp.Dispose();
-						return;
-					}
-
-					if (!_overlayVisible)
-					{
-						_overlayVisible = true;
-						_alignOverlay.Visible = true;
-						_alignOverlay.BringToFront();
-					}
-
-					Bitmap old = _alignOverlay.Image as Bitmap;
-					_alignOverlay.Image = bmp;
-					if (old != null) old.Dispose();
-				}));
-			}
-			catch
-			{
+				this.BeginInvoke(new Action<AlignmentResult>(OnAlignmentComplete), result);
+				return;
 			}
 		}
 
@@ -235,39 +290,6 @@ namespace KI_HLADAS
 			HideAlignOverlay();
 		}
 
-		private void OnMeasurementRawFrame(byte[] data, int w, int h, bool isMono)
-		{
-			if (_suppressAlignOverlay) return;
-			if (_alignOverlay == null || _alignOverlay.IsDisposed) return;
-			if (_crossControl != null && _crossControl.Visible) return;
-			if (_hltController != null && _hltController.IsAlignmentRunning) return;
-
-			try
-			{
-				Bitmap bmp = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
-
-				_alignOverlay.BeginInvoke(new Action(() =>
-				{
-					if (_alignOverlay == null || _alignOverlay.IsDisposed)
-					{
-						bmp.Dispose();
-						return;
-					}
-
-					if (!_overlayVisible)
-					{
-						_overlayVisible = true;
-						_alignOverlay.Visible = true;
-						_alignOverlay.BringToFront();
-					}
-
-					Bitmap old = _alignOverlay.Image as Bitmap;
-					_alignOverlay.Image = bmp;
-					if (old != null) old.Dispose();
-				}));
-			}
-			catch { }
-		}
 
 		public void HideAlignOverlay()
 		{
@@ -287,38 +309,18 @@ namespace KI_HLADAS
 			if (old != null) old.Dispose();
 		}
 
-        private void UpdateMessage(object data)
+        private void OnModelMessage(object model)
         {
             if (this.InvokeRequired)
             {
-                this.BeginInvoke(new Action<object>(UpdateMessage), data);
+                this.BeginInvoke(new Action<object>(OnModelMessage), model);
                 return;
             }
-            HLT_MSG msg = (HLT_MSG)data;
 
-            if (msg.Command == "Position")
+            string msg = model as string;
+            if (msg != null)
             {
-                int xPos;
-                int yPos;
-                int.TryParse(msg.XPos, out xPos);
-                int.TryParse(msg.YPos, out yPos);
-
-                int nCameraXHead = 0;
-                if (xPos < 0) nCameraXHead = 3;
-                else if (xPos > 0) nCameraXHead = 4;
-                else nCameraXHead = 0;
-
-                stcCameraXPosition.HeadDisplay = nCameraXHead;
-                stcCameraXPosition.Text = msg.XPos;
-
-                int nCameraYHead = 0;
-                if (yPos < 0) nCameraYHead = 2;
-                else if (yPos > 0) nCameraYHead = 1;
-                else nCameraYHead = 0;
-
-                stcCameraYPosition.HeadDisplay = nCameraYHead;
-                stcCameraYPosition.Text = msg.YPos;
-
+                cButton1.Text = msg;
             }
         }
 
@@ -337,7 +339,22 @@ namespace KI_HLADAS
             }
         }
 
-        private void OnTestStepChanged(object data)
+        private void OnDirMessage(object dir)
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action<object>(OnDirMessage), dir);
+                return;
+            }
+
+            string msg = dir as string;
+            if (msg != null)
+            {
+                cButton3.Text = msg;
+            }
+        }
+
+        /*private void OnTestStepChanged(object data)
 		{
 			if (this.InvokeRequired)
 			{
@@ -350,11 +367,11 @@ namespace KI_HLADAS
 
 			switch (step)
 			{
-				// 측정 시작 → 정대 오버레이 숨김, CrossControl 표시
+				// 측정 시작 → CrossControl 먼저 표시(BringToFront) → 정대 오버레이 숨김
 				case "STEP_HLT_MEASURE":
 				case "STEP_HLT_MEASURE_CHECK":
-					HideAlignOverlay();
 					ShowCrossControl();
+					HideAlignOverlay();
 					break;
 
 				case "STEP_END_CYCLE":
@@ -369,44 +386,19 @@ namespace KI_HLADAS
 					HideCrossControl();
 					break;
 
-				// 정대 모드 진입 → CrossControl 숨김 + 오버레이 억제 해제
+				// 정대 모드 진입 → 미러 프레임 수신 허용 (CrossControl은 첫 프레임 도착 시 숨김)
+				case "STEP_HLT_HOME_MOVE":
+				case "STEP_HLT_HOME_MOVE_CHECK":
+				case "STEP_HLT_MOVE":
+				case "STEP_HLT_MOVE_CHECK":
 				case "STEP_HLT_MOVE_ALIGN":
 				case "STEP_HLT_MOVE_ALIGN_CHECK":
 					_suppressAlignOverlay = false;
-					HideCrossControl();
+					if (hltDlg != null) hltDlg.Visible = false;
 					break;
 			}
-		}
+		}*/
 
-        private void CancelDevicePositionToken()
-        {
-            if (_DevicePositioncts != null && !_DevicePositioncts.IsCancellationRequested)
-            {
-                try { _DevicePositioncts.Cancel(); }
-                catch (ObjectDisposedException) { } // 이미 Dispose된 경우 무시
-            }
-        }
-        private void TaskDevicePosition()
-        {
-            CancelDevicePositionToken();
-            _DevicePositioncts = new CancellationTokenSource();
-            Task.Run(() => TaskDevicePositionRun(_DevicePositioncts.Token));
-        }
-        private void TaskDevicePositionRun(CancellationToken token)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    ShowDevicePosition();
-                }
-                catch (Exception ex)
-                {
-                    GWA.STM("ShowDevicePosition Error: " + ex.Message);
-                }
-                Thread.Sleep(100);
-            }
-        }
         private void ShowDevicePosition()
         {
             if (InvokeRequired)
@@ -422,183 +414,44 @@ namespace KI_HLADAS
             nDeviceY = _GV.PLCRead.GetHLTYPosition();
 
             stcDeviceXPosition.Text = nDeviceX.ToString();
-            stcDeviceYPosition.Text = nDeviceY.ToString();
-
-
+            stcDeviceZPosition.Text = nDeviceY.ToString();
         }
 
-		private Bitmap ConvertTo32bpp(Bitmap src)
-		{
-			if ((src.PixelFormat & PixelFormat.Indexed) == 0)
-				return src;
-
-			Bitmap dst = new Bitmap(src.Width, src.Height, PixelFormat.Format32bppArgb);
-			using (Graphics g = Graphics.FromImage(dst))
-				g.DrawImage(src, 0, 0, src.Width, src.Height);
-			src.Dispose();
-			return dst;
-		}
-
-		private void DrawCrosshairOnBitmap(Bitmap bmp)
-		{
-			var alignment = _lastAlignment;
-			int bw = bmp.Width;
-			int bh = bmp.Height;
-			float centerX = bw / 2f;
-			float centerY = bh / 2f;
-
-			float crossX = centerX;
-			float crossY = centerY;
-			bool hasResult = false;
-
-			if (alignment != null && alignment.IsValid && alignment.LampCount >= 1)
-			{
-				crossX = alignment.BoundaryCenter.X;
-				crossY = alignment.BoundaryCenter.Y;
-				hasResult = true;
-			}
-
-			float crossWorldX = crossX - centerX;
-			float crossWorldY = centerY - crossY;
-			bool inside = Math.Abs(crossWorldX) <= 100 && Math.Abs(crossWorldY) <= 100;
-
-			using (Graphics g = Graphics.FromImage(bmp))
-			{
-				g.SmoothingMode = SmoothingMode.AntiAlias;
-
-				float halfSq = 100f;
-				using (Brush sqBrush = new SolidBrush(
-					inside ? Color.FromArgb(50, Color.Ivory) : Color.FromArgb(40, Color.DimGray)))
-					g.FillRectangle(sqBrush, centerX - halfSq, centerY - halfSq, halfSq * 2, halfSq * 2);
-				using (Pen sqPen = new Pen(Color.FromArgb(80, Color.Gray), 1f))
-					g.DrawRectangle(sqPen, centerX - halfSq, centerY - halfSq, halfSq * 2, halfSq * 2);
-
-				using (Pen axisPen = new Pen(Color.FromArgb(150, Color.DarkGray), 1.5f))
-				{
-					g.DrawLine(axisPen, 0, centerY, bw, centerY);
-					g.DrawLine(axisPen, centerX, 0, centerX, bh);
-				}
-
-				float tickStep = 100f;
-				using (Pen tickPen = new Pen(Color.Gray, 1))
-				using (Font font = new Font("Segoe UI", 8))
-				using (Brush labelBrush = new SolidBrush(Color.Red))
-				{
-					for (float t = tickStep; t < bw / 2f; t += tickStep)
-					{
-						g.DrawLine(tickPen, centerX + t, centerY - 5, centerX + t, centerY + 5);
-						g.DrawString(t.ToString("0"), font, labelBrush, centerX + t - 10, centerY + 8);
-						g.DrawLine(tickPen, centerX - t, centerY - 5, centerX - t, centerY + 5);
-						g.DrawString((-t).ToString("0"), font, labelBrush, centerX - t - 15, centerY + 8);
-					}
-					for (float t = tickStep; t < bh / 2f; t += tickStep)
-					{
-						g.DrawLine(tickPen, centerX - 5, centerY - t, centerX + 5, centerY - t);
-						g.DrawString(t.ToString("0"), font, labelBrush, centerX + 6, centerY - t - 6);
-						g.DrawLine(tickPen, centerX - 5, centerY + t, centerX + 5, centerY + t);
-						g.DrawString((-t).ToString("0"), font, labelBrush, centerX + 6, centerY + t - 6);
-					}
-				}
-
-				Color crossColor = inside ? Color.LimeGreen : Color.Red;
-				float armLen = 80f;
-				float slope = 0.3f;
-
-				using (Pen pen = new Pen(crossColor, 2f))
-				{
-					g.DrawLine(pen, crossX, crossY - armLen, crossX, crossY + armLen);
-					g.DrawLine(pen, crossX - armLen, crossY, crossX, crossY);
-					g.DrawLine(pen, crossX, crossY, crossX + armLen, crossY - armLen * slope);
-				}
-
-				float arrowThreshold = 5f;
-				float arrowSize = 50f;
-				using (Pen arrowPen = new Pen(Color.Red, 3f))
-				{
-					if (Math.Abs(crossWorldX) >= arrowThreshold)
-					{
-						float ay = bh - 40f;
-						if (crossWorldX > 0)
-						{
-							g.DrawLine(arrowPen, centerX + arrowSize, ay, centerX - arrowSize, ay);
-							g.DrawLine(arrowPen, centerX - arrowSize, ay, centerX - arrowSize + 10, ay - 10);
-							g.DrawLine(arrowPen, centerX - arrowSize, ay, centerX - arrowSize + 10, ay + 10);
-						}
-						else
-						{
-							g.DrawLine(arrowPen, centerX - arrowSize, ay, centerX + arrowSize, ay);
-							g.DrawLine(arrowPen, centerX + arrowSize, ay, centerX + arrowSize - 10, ay - 10);
-							g.DrawLine(arrowPen, centerX + arrowSize, ay, centerX + arrowSize - 10, ay + 10);
-						}
-					}
-
-					if (Math.Abs(crossWorldY) >= arrowThreshold)
-					{
-						float ax = bw - bw / 20f;
-						float ayCtr = bh - 60f;
-						float arrowV = 40f;
-						if (crossWorldY > 0)
-						{
-							g.DrawLine(arrowPen, ax, ayCtr - arrowV, ax, ayCtr + arrowV);
-							g.DrawLine(arrowPen, ax, ayCtr + arrowV, ax - 10, ayCtr + arrowV - 10);
-							g.DrawLine(arrowPen, ax, ayCtr + arrowV, ax + 10, ayCtr + arrowV - 10);
-						}
-						else
-						{
-							g.DrawLine(arrowPen, ax, ayCtr - arrowV, ax, ayCtr + arrowV);
-							g.DrawLine(arrowPen, ax, ayCtr - arrowV, ax - 10, ayCtr - arrowV + 10);
-							g.DrawLine(arrowPen, ax, ayCtr - arrowV, ax + 10, ayCtr - arrowV + 10);
-						}
-					}
-				}
-
-				if (hasResult)
-				{
-					bool hasLeft = (alignment.LeftLampCenter.X != 0 || alignment.LeftLampCenter.Y != 0);
-					bool hasRight = (alignment.RightLampCenter.X != 0 || alignment.RightLampCenter.Y != 0);
-
-					using (Pen lampPen = new Pen(Color.Cyan, 2f))
-					{
-						if (hasLeft)
-						{
-							float lx = alignment.LeftLampCenter.X;
-							float ly = alignment.LeftLampCenter.Y;
-							g.DrawLine(lampPen, lx - 20, ly, lx + 20, ly);
-							g.DrawLine(lampPen, lx, ly - 20, lx, ly + 20);
-						}
-						if (alignment.LampCount >= 2 && hasRight)
-						{
-							float rx = alignment.RightLampCenter.X;
-							float ry = alignment.RightLampCenter.Y;
-							g.DrawLine(lampPen, rx - 20, ry, rx + 20, ry);
-							g.DrawLine(lampPen, rx, ry - 20, rx, ry + 20);
-						}
-					}
-				}
-
-				using (Font hudFont = new Font("Segoe UI", 9f))
-				{
-					g.DrawString($"Cross: {crossWorldX:F1}, {crossWorldY:F1}",
-						hudFont, Brushes.White, bw - 200, 10);
-				}
-			}
-		}
+        private void CandelaValue(int cd)
+        {
+            if (this.InvokeRequired)
+            {
+                this.BeginInvoke(new Action(() => CandelaValue(cd)));
+                return;
+            }
+            if (cd < 0)
+            {
+                stcCameraCandela.Text = "-";
+                stcCameraXPosition.Text = "-";
+                stcCameraYPosition.Text = "-";
+                stcCameraXPosition.HeadDisplay = 0;
+                stcCameraYPosition.HeadDisplay = 0;
+            }
+            else
+            {
+                stcCameraCandela.Text = cd.ToString();
+            }
+        }
 
         private void Frm_Worker_FormClosing(object sender, FormClosingEventArgs e)
 		{
-			Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnTestStepChanged);
+			//Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnTestStepChanged);
 			Broker.testBroker.Unsubscribe(Topics.Test.ProcessMsg, OnProcessMessage);
+			Broker.testBroker.Unsubscribe(Topics.Test.ModelMsg, OnModelMessage);
+			Broker.testBroker.Unsubscribe(Topics.Test.DirMsg, OnDirMessage);
 			Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, OnHLTPositionMessage);
-			Broker.HLTBroker.Unsubscribe(Topics.HLT.ClearOverlay, OnClearOverlay);
 
 			_overlayVisible = false;
 
 			if (_hltController != null)
 			{
-				_hltController.OnAlignmentRawFrame -= OnAlignmentRawFrame;
-				_hltController.OnAlignmentStopped -= OnAlignmentStopped;
-				_hltController.OnRawCameraFrame -= OnMeasurementRawFrame;
-				_hltController.OnAlignmentComplete -= OnAlignmentComplete;
+				_hltController.AlignCameraStopped -= OnAlignmentStopped;
+				_hltController.AlignAnalysisCompleted -= OnAlignmentComplete;
 			}
 
 			if (_alignOverlay != null)
@@ -610,6 +463,15 @@ namespace KI_HLADAS
 				_alignOverlay = null;
 			}
 
+
+			if (_cameraMirror != null)
+			{
+				Bitmap old2 = _cameraMirror.Image as Bitmap;
+				_cameraMirror.Image = null;
+				if (old2 != null) old2.Dispose();
+				_cameraMirror.Dispose();
+				_cameraMirror = null;
+			}
 
 			if (_crossControl != null)
 			{

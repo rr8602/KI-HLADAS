@@ -24,6 +24,7 @@ namespace KI_HLADAS
             editModelName.Text = ModelName;
             SetData();
         }
+
         private void SetData()
         {
 
@@ -33,7 +34,13 @@ namespace KI_HLADAS
             DB_DATA data = dbData[0];
 
             comADMAlgHotPoint.SelectedItem = data.Get("ADM_ALG_HOT_POINT");
-            comADMAlgCutOff.SelectedItem = data.Get("ADM_ALG_CUT_OFF");
+
+            int cutoffType = 0;
+            int.TryParse(data.Get("ADM_CUTOFF_TYPE"), out cutoffType);
+            if (cutoffType >= 0 && cutoffType < comADMAlgCutOff.Items.Count)
+                comADMAlgCutOff.SelectedIndex = cutoffType;
+            else
+                comADMAlgCutOff.SelectedIndex = 0;
 
 
             editADMOffsetLX.Text = data.Get("ADM_OFFSET_LX");
@@ -72,38 +79,13 @@ namespace KI_HLADAS
             }
             else
             {
-
                 DB_DATA viewData = GetModelData();
-                DB_DATA newData = dbData[0];
-                newData.Set("N_ID", null);
-                newData.Set("MODEL_NAME", ModelName);
+                viewData.Set("MODEL_NAME", ModelName);
 
-                newData.Set("ADM_ALG_HOT_POINT", viewData.Get("ADM_ALG_HOT_POINT"));
-                newData.Set("ADM_ALG_CUT_OFF", viewData.Get("ADM_ALG_CUT_OFF"));
-
-                newData.Set("ADM_OFFSET_LX", viewData.Get("ADM_OFFSET_LX"));
-                newData.Set("ADM_OFFSET_RX", viewData.Get("ADM_OFFSET_RX"));
-                newData.Set("ADM_OFFSET_LY", viewData.Get("ADM_OFFSET_LY"));
-                newData.Set("ADM_OFFSET_RY", viewData.Get("ADM_OFFSET_RY"));
-
-
-                newData.Set("ADM_ALIGN_EXPOSURE_L", viewData.Get("ADM_ALIGN_EXPOSURE_L"));
-                newData.Set("ADM_ALIGN_EXPOSURE_R", viewData.Get("ADM_ALIGN_EXPOSURE_R"));
-
-                newData.Set("ADM_ALIGN_MARGIN_X", viewData.Get("ADM_ALIGN_MARGIN_X"));
-                newData.Set("ADM_ALIGN_MARGIN_Y", viewData.Get("ADM_ALIGN_MARGIN_Y"));
-
-                newData.Set("ADM_ALIGN_ALG_L", viewData.Get("ADM_ALIGN_ALG_L"));
-                newData.Set("ADM_ALIGN_ALG_R", viewData.Get("ADM_ALIGN_ALG_R"));
-
-
-                newData.Set("CREATE_DATE", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-                newData.Set("IS_USE", "Y");
-
-                int nRc = _GV.DBController.InsertCarModel(newData, ModelName);
+                int nRc = _GV.DBController.UpdateCarModel(viewData, ModelName);
                 if (nRc == 0)
                 {
-                    GWA.STM ("저장되었습니다.");
+                    GWA.STM("저장되었습니다.");
                 }
                 else
                 {
@@ -119,7 +101,7 @@ namespace KI_HLADAS
             _GV.DBController.GetColumnNameData("CAR_MODEL", out dbData);
 
             dbData.Set("ADM_ALG_HOT_POINT", comADMAlgHotPoint.SelectedItem.ToString());
-            dbData.Set("ADM_ALG_CUT_OFF", comADMAlgCutOff.SelectedItem.ToString());
+            dbData.Set("ADM_CUTOFF_TYPE", comADMAlgCutOff.SelectedIndex.ToString());
             
 
             dbData.Set("ADM_OFFSET_LX", editADMOffsetLX.Text);

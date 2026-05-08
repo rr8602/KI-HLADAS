@@ -6,9 +6,10 @@ using System.Text;
 namespace KI_HLADAS.HLT
 {
     /// <summary>
-    /// HLT Config.ini 로드/저장
+    /// HLT dev.ini 로드/저장
     /// [CONFIG] 섹션: IP, PORT, PRIORITY, DISPLAY_TYPE, MODEL_NM 등
     /// [PARAM] 섹션: 영상 처리 파라미터
+    /// [DEV_CAM] 섹션: 카메라 Gain/BlackLevel/Exposure/Gamma
     /// </summary>
     public class HLTConfig
     {
@@ -24,9 +25,9 @@ namespace KI_HLADAS.HLT
 
         public string IP { get; set; } = "192.168.10.119";
         public string Port { get; set; } = "50001";
-        public string Priority { get; set; } = "0";       // 0=좌측 우선, 1=우측 우선
-        public string BeamPriority { get; set; } = "0";  // 0=상향 우선, 1=하향 우선
-        public string DisplayType { get; set; } = "0";     // 0=Degree, 1=Minute, 2=CM
+        public string Priority { get; set; } = "0";
+        public string BeamPriority { get; set; } = "0";
+        public string DisplayType { get; set; } = "0";
         public string BoardPort { get; set; } = "0";
         public string PCPort { get; set; } = "0";
         public string BikeMode { get; set; } = "0";
@@ -36,7 +37,7 @@ namespace KI_HLADAS.HLT
         public string SaveImage { get; set; } = "0";
         public string DBPath { get; set; } = "KI-HLT_ADAS.db";
         public string BoardType { get; set; } = "0";
-        public string ItemCount { get; set; } = "0";  // 0=4항목, 1=2항목(좌/우)
+        public string ItemCount { get; set; } = "0";
 
         #endregion
 
@@ -81,7 +82,6 @@ namespace KI_HLADAS.HLT
         {
             if (!File.Exists(_iniPath)) return;
 
-            // CONFIG 섹션
             IP = ReadString("CONFIG", "IP", IP);
             Port = ReadString("CONFIG", "PORT", Port);
             Priority = ReadString("CONFIG", "PRIORITY", Priority);
@@ -98,7 +98,6 @@ namespace KI_HLADAS.HLT
             BoardType = ReadString("CONFIG", "BOARD_TYPE", BoardType);
             ItemCount = ReadString("CONFIG", "ITEM_COUNT", ItemCount);
 
-            // PARAM 섹션
             HotAvg = ReadInt("PARAM", "HOT_AVG", HotAvg);
             HotTh = ReadInt("PARAM", "HOT_TH", HotTh);
             CutAvg = ReadInt("PARAM", "CUT_AVG", CutAvg);
@@ -112,7 +111,6 @@ namespace KI_HLADAS.HLT
             OffsetXR = ReadInt("PARAM", "OFFSET_XR", OffsetXR);
             OffsetYR = ReadInt("PARAM", "OFFSET_YR", OffsetYR);
 
-            // DEV_CAM 섹션
             DevAlignGain = ReadInt("DEV_CAM", "ALIGN_GAIN", DevAlignGain);
             DevAlignBlackLevel = ReadInt("DEV_CAM", "ALIGN_BLACKLEVEL", DevAlignBlackLevel);
             DevAlignExposure = ReadDouble("DEV_CAM", "ALIGN_EXPOSURE", DevAlignExposure);
@@ -133,7 +131,6 @@ namespace KI_HLADAS.HLT
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 Directory.CreateDirectory(dir);
 
-            // CONFIG 섹션
             WriteString("CONFIG", "IP", IP);
             WriteString("CONFIG", "PORT", Port);
             WriteString("CONFIG", "PRIORITY", Priority);
@@ -150,7 +147,6 @@ namespace KI_HLADAS.HLT
             WriteString("CONFIG", "BOARD_TYPE", BoardType);
             WriteString("CONFIG", "ITEM_COUNT", ItemCount);
 
-            // PARAM 섹션
             WriteString("PARAM", "HOT_AVG", HotAvg.ToString());
             WriteString("PARAM", "HOT_TH", HotTh.ToString());
             WriteString("PARAM", "CUT_AVG", CutAvg.ToString());
@@ -164,7 +160,6 @@ namespace KI_HLADAS.HLT
             WriteString("PARAM", "OFFSET_XR", OffsetXR.ToString());
             WriteString("PARAM", "OFFSET_YR", OffsetYR.ToString());
 
-            // DEV_CAM 섹션
             WriteString("DEV_CAM", "ALIGN_GAIN", DevAlignGain.ToString());
             WriteString("DEV_CAM", "ALIGN_BLACKLEVEL", DevAlignBlackLevel.ToString());
             WriteString("DEV_CAM", "ALIGN_EXPOSURE", DevAlignExposure.ToString("F1"));
@@ -177,7 +172,7 @@ namespace KI_HLADAS.HLT
 
         #endregion
 
-        #region INI 유틸
+        #region INI 헬퍼
 
         private string ReadString(string section, string key, string defaultValue)
         {

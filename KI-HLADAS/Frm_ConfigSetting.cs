@@ -25,66 +25,90 @@ namespace KI_HLADAS
 
         private void LoadSetting()
         {
-            List<DB_DATA> rows = new List<DB_DATA>();
-            rows = _GV.DBController.GetSettingData();
+            
+            editPLCIP.Text = _GV.iniSetting.PLC_IP;
+            editPLCPort.Text = _GV.iniSetting.PLC_PORT.ToString();
+            editServerIP.Text = _GV.iniSetting.SERVER_IP;
+            editServerPort.Text = _GV.iniSetting.SERVER_PORT.ToString();
+            editSecJudge.Text = _GV.iniSetting.OK_TIME.ToString();
+            editSecDisplay.Text = _GV.iniSetting.DISPLAY_TIME.ToString();
+            
+            comMeasureDirection.SelectedIndex = (int)_GV.iniSetting.MEASURE_DIRECTION;
+            comMeasureOrder.SelectedIndex = (int)_GV.iniSetting.MEASURE_ORDER;
+            
+            comMeasureUnit.SelectedIndex = (int)_GV.iniSetting.MEASURE_UNIT;
+            editMeasureALIGN_RANGE.Text = _GV.iniSetting.ALIGN_RANGE.ToString();
+            editDistanceVehicleCenter.Text = _GV.iniSetting.HLT_CENTER.ToString();
+            editDistanceSTDHeight.Text = _GV.iniSetting.HLT_STD_HEIGHT.ToString();
+            editDistanceSTDHeight_ADAS.Text = _GV.iniSetting.ADAS_STD_HEIGHT.ToString();
 
-            if (rows == null || rows.Count < 1)
-            {
-                return;
-            }
-            DB_DATA dbData = rows[0];
+            editDistanceLRMaxLimit.Text = _GV.iniSetting.HLT_LR_MAX.ToString();
+            editDistanceUDMaxLimit.Text = _GV.iniSetting.HLT_UD_MAX.ToString();
+            editDistanceFRMaxLimit.Text = _GV.iniSetting.HLT_FR_MAX.ToString();
 
-            editPLCIP.Text = dbData.Get("PLC_IP");
-            editPLCPort.Text = dbData.Get("PLC_PORT");
-            editSecJudge.Text = dbData.Get("SEC_JUDGE");
-            editSecDisplay.Text = dbData.Get("SEC_DISPLAY");
-            comMeasureDirection.SelectedItem = dbData.Get("MEASURE_DIRECTION");
-            comMeasureOrder.SelectedItem = dbData.Get("MEASURE_ORDER");
-            comMeasureUnit.SelectedItem = dbData.Get("MEASURE_UNIT");
-            editMeasureOKScope.Text = dbData.Get("MEASURE_OK_SCOPE");
-            editDistanceVehicleCenter.Text = dbData.Get("DISTANCE_VEHICLE_CENTER");
-            editDistanceSTDHeight.Text = dbData.Get("DISTANCE_STD_HEIGHT");
-            editDistanceLRMaxLimit.Text = dbData.Get("DISTANCE_LR_MAX_LIMIT");
-            editDistanceUDMaxLimit.Text = dbData.Get("DISTANCE_UD_MAX_LIMIT");
-            editAutoHomeCount.Text = dbData.Get("AUTO_HOME_COUNT");
+            editDistanceFRMaxLimit_ADAS.Text = _GV.iniSetting.ADAS_FR_MAX.ToString();
+            editDistanceLRMaxLimit_ADAS.Text = _GV.iniSetting.ADAS_LR_MAX.ToString();
+            editDistanceUDMaxLimit_ADAS.Text = _GV.iniSetting.ADAS_UD_MAX.ToString();
+
 
         }
         private void BTN_CAM_SAVE_Click(object sender, EventArgs e)
         {
-            DB_DATA data;
-            _GV.DBController.GetColumnNameData("APP_SETTING", out data);
 
-            data.Set("PLC_IP", editPLCIP.Text);
-            data.Set("PLC_PORT", editPLCPort.Text);
-            data.Set("SEC_JUDGE", editSecJudge.Text);
-            data.Set("SEC_DISPLAY", editSecDisplay.Text);
-            data.Set("MEASURE_DIRECTION", comMeasureDirection.SelectedItem.ToString());
-            data.Set("MEASURE_ORDER", comMeasureOrder.SelectedItem.ToString());
-            data.Set("MEASURE_UNIT", comMeasureUnit.SelectedItem.ToString());
-            data.Set("MEASURE_OK_SCOPE", editMeasureOKScope.Text);
+            DialogResult result = MessageBox.Show(
+                "저장 하시겠습니까?",
+                "확인",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
 
-            data.Set("DISTANCE_VEHICLE_CENTER", editDistanceVehicleCenter.Text);
-            data.Set("DISTANCE_STD_HEIGHT", editDistanceSTDHeight.Text);
-            data.Set("DISTANCE_LR_MAX_LIMIT", editDistanceLRMaxLimit.Text);
-            data.Set("DISTANCE_UD_MAX_LIMIT", editDistanceUDMaxLimit.Text);
-            data.Set("AUTO_HOME_COUNT", editAutoHomeCount.Text);
+            if (result == DialogResult.Yes)
+            {
+                
+            }
+            else
+            {
+                return;
+            }
 
+            // [CONFIG]
+            _GV.iniSetting.PLC_IP = editPLCIP.Text;
+            _GV.iniSetting.PLC_PORT = int.TryParse(editPLCPort.Text, out var port) ? port : 0;
+            _GV.iniSetting.SERVER_IP = editServerIP.Text;
+            _GV.iniSetting.SERVER_PORT = int.TryParse(editServerPort.Text, out var sPort) ? sPort : 50001;
 
-            data.Set("CREATE_DATE", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            data.Set("IS_USE", "Y");
+            _GV.iniSetting.OK_TIME = int.TryParse(editSecJudge.Text, out var ok) ? ok : 0;
+            _GV.iniSetting.DISPLAY_TIME = int.TryParse(editSecDisplay.Text, out var disp) ? disp : 0;
 
-            _GV.DBController.InsertSetting(data);
+            _GV.iniSetting.MEASURE_DIRECTION = (IniSetting.MeasureDirection)comMeasureDirection.SelectedIndex;
+            _GV.iniSetting.MEASURE_ORDER = (IniSetting.MeasureOrder)comMeasureOrder.SelectedIndex;
+            _GV.iniSetting.MEASURE_UNIT = (IniSetting.MeasureUnit)comMeasureUnit.SelectedIndex;
 
+            _GV.iniSetting.ALIGN_RANGE = int.TryParse(editMeasureALIGN_RANGE.Text, out var align) ? align : 0;
+
+            // [DIST]
+            _GV.iniSetting.HLT_CENTER = int.TryParse(editDistanceVehicleCenter.Text, out var center) ? center : 0;
+            _GV.iniSetting.HLT_STD_HEIGHT = int.TryParse(editDistanceSTDHeight.Text, out var std) ? std : 0;
+            _GV.iniSetting.ADAS_STD_HEIGHT = int.TryParse(editDistanceSTDHeight_ADAS.Text, out var std1) ? std1 : 0;
+
+            // [LIMIT]
+            _GV.iniSetting.HLT_LR_MAX = int.TryParse(editDistanceLRMaxLimit.Text, out var lr) ? lr : 0;
+            _GV.iniSetting.HLT_UD_MAX = int.TryParse(editDistanceUDMaxLimit.Text, out var ud) ? ud : 0;
+            _GV.iniSetting.HLT_FR_MAX = int.TryParse(editDistanceFRMaxLimit.Text, out var fr) ? fr : 0;
+
+            _GV.iniSetting.ADAS_LR_MAX = int.TryParse(editDistanceLRMaxLimit_ADAS.Text, out var adas_lr) ? adas_lr : 0;
+            _GV.iniSetting.ADAS_UD_MAX = int.TryParse(editDistanceUDMaxLimit_ADAS.Text, out var adas_ud) ? adas_ud : 0;
+            _GV.iniSetting.ADAS_FR_MAX = int.TryParse(editDistanceFRMaxLimit_ADAS.Text, out var adas_fr) ? adas_fr : 0;
+
+            // 저장
+            _GV.iniSetting.Save();
+
+            MessageBox.Show("설정이 저장되었습니다.");
         }
-        private void groupBox1_Enter(object sender, EventArgs e)
+
+        private void Frm_ConfigSetting_VisibleChanged(object sender, EventArgs e)
         {
-
+            LoadSetting();
         }
-
-        private void comboBox5_SelectedIndexChanged(object sender, EventArgs e)
-        {
-        }
-
-
     }
 }

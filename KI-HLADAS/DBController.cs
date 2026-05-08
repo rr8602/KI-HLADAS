@@ -9,33 +9,17 @@ namespace KI_HLADAS
 {
     public class DBController : _SQLiteController
     {
-        private static readonly string[] HLT_COLUMNS = new string[]
-        {
-            "BEAM_TYPE",   // HIGH / LOW 구분
-            "TYPE",        // 검사유형
-            "L_CD",        // 좌측 광도(cd)
-            "L_UD",        // 좌측 상하(mm)
-            "L_LR",        // 좌측 좌우(mm)
-            "R_CD",        // 우측 광도(cd)
-            "R_UD",        // 우측 상하(mm)
-            "R_LR",        // 우측 좌우(mm)
-            "L_CD_PAN",    // 좌측 광도 판정
-            "L_UD_PAN",    // 좌측 상하 판정
-            "L_LR_PAN",    // 좌측 좌우 판정
-            "R_CD_PAN",    // 우측 광도 판정
-            "R_UD_PAN",    // 우측 상하 판정
-            "R_LR_PAN",    // 우측 좌우 판정
-            "TOTALPAN",    // 종합 판정
-            "HEIGHT_L",    // 좌측 전조등 높이
-            "HEIGHT_R",    // 우측 전조등 높이
-            "SEND",        // 서버 전송 여부
-            "TEST_DATE"    // 검사 일시
-        };
+        private static readonly System.Reflection.FieldInfo[] _modelFields
+            = typeof(ST_MODEL).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+
+        private static readonly System.Reflection.FieldInfo[] _resultFields
+            = typeof(DB_RESULT).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+
 
         public DBController()
         {
             SetDBFile("KI-HLT_ADAS.db");
-            EnsureHLTColumns();
+            EnsureResultColumns();
         }
         public int GetColumnNameData(String TableName, out DB_DATA dbData)
         {
@@ -55,7 +39,7 @@ namespace KI_HLADAS
         }
 
 
-        public List<DB_DATA> GetModelList()  //strDate == 2026-03-12 15:55:44
+        public List<DB_DATA> GetModelList()
         {
             String TableName = "CAR_MODEL";
 
@@ -85,124 +69,38 @@ namespace KI_HLADAS
             dbData = LoadData(strSQL);
             return dbData;
         }
+
         public ST_MODEL GetModel(String ModelName)
         {
             ST_MODEL model = new ST_MODEL();
 
             if (String.IsNullOrWhiteSpace(ModelName)) return model;
 
-            List<DB_DATA> dbData = new List<DB_DATA>();
-
-            String strSQL = "";
-
-            strSQL = "SELECT *  FROM CAR_MODEL  WHERE MODEL_NAME = '" + ModelName + "' and IS_USE = 'Y'";
-
+            String strSQL = "SELECT * FROM CAR_MODEL WHERE MODEL_NAME = '" + ModelName + "' and IS_USE = 'Y'";
             GWA.STM(strSQL);
-            dbData = LoadData(strSQL);
+            List<DB_DATA> dbData = LoadData(strSQL);
 
             if (dbData == null || dbData.Count == 0) return model;
 
             DB_DATA data = dbData[0];
+            object boxed = model;
 
-            model.N_ID = data.Get("N_ID");
-            model.MODEL_NAME = data.Get("MODEL_NAME");
-            model.MODEL_HANDLE_POS = data.Get("MODEL_HANDLE_POS");
-            model.MODEL_ALIGN_METHOD = data.Get("MODEL_ALIGN_METHOD");
-            model.MODEL_MEASURE_TYPE = data.Get("MODEL_MEASURE_TYPE");
-            model.MODEL_HIGH_HOR_DISTANCE = data.Get("MODEL_HIGH_HOR_DISTANCE");
-            model.MODEL_HIGH_VER_DISTANCE = data.Get("MODEL_HIGH_VER_DISTANCE");
-            model.MODEL_HIGH_DEP_DISTANCE = data.Get("MODEL_HIGH_DEP_DISTANCE");
-            model.MODEL_LOW_HOR_DISTANCE = data.Get("MODEL_LOW_HOR_DISTANCE");
-            model.MODEL_LOW_VER_DISTANCE = data.Get("MODEL_LOW_VER_DISTANCE");
-            model.MODEL_LOW_DEP_DISTANCE = data.Get("MODEL_LOW_DEP_DISTANCE");
-            model.STD_LOW_CD_HIGH = data.Get("STD_LOW_CD_HIGH");
-            model.STD_LOW_CD_LOW = data.Get("STD_LOW_CD_LOW");
-            model.STD_LOW_LEFT_LAMP_HIGH_LIMIT = data.Get("STD_LOW_LEFT_LAMP_HIGH_LIMIT");
-            model.STD_LOW_LEFT_LAMP_LOW_LIMIT = data.Get("STD_LOW_LEFT_LAMP_LOW_LIMIT");
-            model.STD_LOW_LEFT_LAMP_LEFT_LIMIT = data.Get("STD_LOW_LEFT_LAMP_LEFT_LIMIT");
-            model.STD_LOW_LEFT_LAMP_RIGHT_LIMIT = data.Get("STD_LOW_LEFT_LAMP_RIGHT_LIMIT");
-            model.STD_LOW_RIGHT_LAMP_HIGH_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_HIGH_LIMIT");
-            model.STD_LOW_RIGHT_LAMP_LOW_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_LOW_LIMIT");
-            model.STD_LOW_RIGHT_LAMP_LEFT_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_LEFT_LIMIT");
-            model.STD_LOW_RIGHT_LAMP_RIGHT_LIMIT = data.Get("STD_LOW_RIGHT_LAMP_RIGHT_LIMIT");
-            model.STD_HIGH_CD_HIGH = data.Get("STD_HIGH_CD_HIGH");
-            model.STD_HIGH_CD_LOW = data.Get("STD_HIGH_CD_LOW");
-            model.STD_HIGH_LEFT_LAMP_HIGH_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_HIGH_LIMIT");
-            model.STD_HIGH_LEFT_LAMP_LOW_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_LOW_LIMIT");
-            model.STD_HIGH_LEFT_LAMP_LEFT_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_LEFT_LIMIT");
-            model.STD_HIGH_LEFT_LAMP_RIGHT_LIMIT = data.Get("STD_HIGH_LEFT_LAMP_RIGHT_LIMIT");
-            model.STD_HIGH_RIGHT_LAMP_HIGH_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_HIGH_LIMIT");
-            model.STD_HIGH_RIGHT_LAMP_LOW_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_LOW_LIMIT");
-            model.STD_HIGH_RIGHT_LAMP_LEFT_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_LEFT_LIMIT");
-            model.STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT = data.Get("STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT");
-            model.ADAS_HOR_DISTANCE = data.Get("ADAS_HOR_DISTANCE");
-            model.ADAS_VER_DISTANCE = data.Get("ADAS_VER_DISTANCE");
-            model.ADAS_DEP_DISTANCE = data.Get("ADAS_DEP_DISTANCE");
-            model.ADM_ALG_HOT_POINT = data.Get("ADM_ALG_HOT_POINT");
-            model.ADM_ALG_CUT_OFF = data.Get("ADM_ALG_CUT_OFF");
-            model.ADM_OFFSET_LX = data.Get("ADM_OFFSET_LX");
-            model.ADM_OFFSET_RX = data.Get("ADM_OFFSET_RX");
-            model.ADM_OFFSET_LY = data.Get("ADM_OFFSET_LY");
-            model.ADM_OFFSET_RY = data.Get("ADM_OFFSET_RY");
-            model.ADM_ALIGN_EXPOSURE_L = data.Get("ADM_ALIGN_EXPOSURE_L");
-            model.ADM_ALIGN_EXPOSURE_R = data.Get("ADM_ALIGN_EXPOSURE_R");
-            model.ADM_ALIGN_MARGIN_X = data.Get("ADM_ALIGN_MARGIN_X");
-            model.ADM_ALIGN_MARGIN_Y = data.Get("ADM_ALIGN_MARGIN_Y");
-            model.ADM_ALIGN_ALG_L = data.Get("ADM_ALIGN_ALG_L");
-            model.ADM_ALIGN_ALG_R = data.Get("ADM_ALIGN_ALG_R");
-            model.CREATE_DATE = data.Get("CREATE_DATE");
-            model.IS_USE = data.Get("IS_USE");
+            foreach (var field in _modelFields)
+            {
+                Type ft = field.FieldType;
 
+                if (ft == typeof(String))
+                    field.SetValue(boxed, data.Get(field.Name) ?? "");
+                else if (ft == typeof(int))
+                    field.SetValue(boxed, data.GetInt(field.Name));
+                else if (ft == typeof(double))
+                    field.SetValue(boxed, data.GetDouble(field.Name));
+                else if (ft.IsEnum)
+                    field.SetValue(boxed, Enum.ToObject(ft, data.GetInt(field.Name)));
+            }
 
-
+            model = (ST_MODEL)boxed;
             return model;
-        }
-        public List<DB_DATA> GetSettingData()
-        {
-            List<DB_DATA> dbData = new List<DB_DATA>();
-            String TableName = "APP_SETTING";
-            String strSQL = "SELECT * FROM " + TableName + " WHERE IS_USE = 'Y' LIMIT 1";
-            dbData = LoadData(strSQL);
-            return dbData;
-        }
-        public ST_SETTING GetSetting()
-        {
-            ST_SETTING setting = new ST_SETTING();
-            List<DB_DATA> dbData = new List<DB_DATA>();
-            String TableName = "APP_SETTING";
-            String strSQL = "SELECT * FROM " + TableName + " WHERE IS_USE = 'Y' LIMIT 1";
-            dbData = LoadData(strSQL);
-
-            if (dbData == null || dbData.Count == 0) return setting;
-            DB_DATA data = dbData[0];
-
-            setting.N_ID = data.Get("N_ID");
-            setting.PLC_IP = data.Get("PLC_IP");
-            setting.PLC_PORT = data.Get("PLC_PORT");
-            setting.SEC_JUDGE = data.Get("SEC_JUDGE");
-            setting.SEC_DISPLAY = data.Get("SEC_DISPLAY");
-            setting.MEASURE_DIRECTION = data.Get("MEASURE_DIRECTION");
-            setting.MEASURE_ORDER = data.Get("MEASURE_ORDER");
-            setting.MEASURE_UNIT = data.Get("MEASURE_UNIT");
-            setting.MEASURE_OK_SCOPE = data.Get("MEASURE_OK_SCOPE");
-            setting.DISTANCE_VEHICLE_CENTER = data.Get("DISTANCE_VEHICLE_CENTER");
-            setting.DISTANCE_STD_HEIGHT = data.Get("DISTANCE_STD_HEIGHT");
-            setting.DISTANCE_LR_MAX_LIMIT = data.Get("DISTANCE_LR_MAX_LIMIT");
-            setting.DISTANCE_UD_MAX_LIMIT = data.Get("DISTANCE_UD_MAX_LIMIT");
-            setting.AUTO_HOME_COUNT = data.Get("AUTO_HOME_COUNT");
-            setting.CREATE_DATE = data.Get("CREATE_DATE");
-            setting.IS_USE = data.Get("");
-
-            return setting;
-        }
-        public int InsertSetting(DB_DATA dbData)
-        {
-            String TableName = "APP_SETTING";
-            String strSQL = "UPDATE " + TableName + " Set IS_USE = 'N'";
-            Exec(strSQL);
-
-
-            return InsertRow(dbData, TableName);
         }
 
         public int InsertCarModel(DB_DATA dbData, String ModelName)
@@ -210,10 +108,9 @@ namespace KI_HLADAS
             String TableName = "CAR_MODEL";
             String strSQL = "UPDATE " + TableName + " Set IS_USE = 'N' WHERE MODEL_NAME = '" + ModelName + "'";
             Exec(strSQL);
-
-
             return InsertRow(dbData, TableName);
         }
+
         public int DeleteCarModel(String ModelName)
         {
             String TableName = "CAR_MODEL";
@@ -221,6 +118,7 @@ namespace KI_HLADAS
             return Exec(strSQL);
 
         }
+
         public List<DB_DATA> GetResultData(DateTime dtStart, DateTime dtEnd)  //strDate == 2026-03-12
         {
 
@@ -254,8 +152,6 @@ namespace KI_HLADAS
 
         public List<DB_DATA> GetResultData(String strDate)  //strDate == 2026-03-12 15:55:44
         {
-
-
             DateTime date = DateTime.Parse(strDate);
             DateTime start = date.Date;           // 2026-03-12 00:00:00
             DateTime end = start.AddDays(1);      // 2026-03-13 00:00:00
@@ -263,18 +159,16 @@ namespace KI_HLADAS
             String StartDate = start.ToString("yyyy-MM-dd HH:mm:ss");
             String EndDate = end.ToString("yyyy-MM-dd HH:mm:ss");
 
-
-
             List<DB_DATA> dbData = new List<DB_DATA>();
             String TableName = "APP_RESULT";
-            String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE >= '" + StartDate + "'  and START_DATE < '" + EndDate + "'";
+            String strSQL = "SELECT * FROM " + TableName + " WHERE START_DATE_TIME >= '" + StartDate + "'  and START_DATE_TIME < '" + EndDate + "'";
+            GWA.STM(strSQL);
             dbData = LoadData(strSQL);
             return dbData;
         }
+
         public List<DB_DATA> GetResultDataFromVin(String VIN, String High)  //strDate == 2026-03-12 15:55:44
         {
-
-
             List<DB_DATA> dbData = new List<DB_DATA>();
             String TableName = "APP_RESULT";
             String strSQL = "SELECT * FROM " + TableName + " WHERE VIN = '" + VIN + "' ";
@@ -282,13 +176,11 @@ namespace KI_HLADAS
             if (High == "HIGH") strSQL = strSQL + "AND BEAM_TYPE = 'HIGH'";
             else strSQL = strSQL + "AND BEAM_TYPE = 'LOW'";
 
-            strSQL = strSQL + " ORDER BY CREATE_DATE DESC";
+            strSQL = strSQL + " ORDER BY N_ID DESC";
 
             GWA.STM(strSQL);
 
             dbData = LoadData(strSQL);
-
-
 
             return dbData;
         }
@@ -305,15 +197,20 @@ namespace KI_HLADAS
             if (High == "Y") strSQL = strSQL + "AND BEAM_TYPE = 'HIGH'";
             else strSQL = strSQL + "AND BEAM_TYPE = 'LOW'";
 
-            strSQL = strSQL + " ORDER BY CREATE_DATE DESC";
+            strSQL = strSQL + " ORDER BY N_ID DESC";
 
             GWA.STM(strSQL);
 
             dbData = LoadData(strSQL);
 
-
-
             return dbData;
+        }
+
+
+        public int InsertRegInfo(DB_DATA dbData)
+        {
+            String TableName = "APP_RESULT";
+            return InsertRow(dbData, TableName);
         }
         public String GetTestNo()
         {
@@ -360,68 +257,170 @@ namespace KI_HLADAS
             return InsertRow(dbData, TableName);
         }
 
+        private const string PIVOT_SELECT =
+            "SELECT MAX(N_ID) AS N_ID, VIN, MAX(MODEL) AS MODEL, " +
+            "MAX(CASE WHEN BEAM_TYPE='HIGH' THEN TOTALPAN ELSE '' END) AS HIGH_RESULT, " +
+            "MAX(CASE WHEN BEAM_TYPE='LOW' THEN TOTALPAN ELSE '' END) AS LOW_RESULT, " +
+            "MAX(START_DATE_TIME) AS START_DATE_TIME FROM APP_RESULT ";
 
+        // 오늘 날짜 기준 VIN별 1행
+        public List<DB_DATA> GetTodayResultsPivot()
+        {
+            string startStr = DateTime.Now.Date.ToString("yyyy-MM-dd HH:mm:ss");
+            string endStr = DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss");
+            string strSQL = PIVOT_SELECT +
+                "WHERE START_DATE_TIME >= ? AND START_DATE_TIME < ? " +
+                "GROUP BY VIN ORDER BY MAX(N_ID) DESC";
+            return LoadDataWithParam(strSQL, startStr, endStr);
+        }
 
+        // 날짜 필터 VIN별 1행
+        public List<DB_DATA> GetResultDataPivot(string strDate)
+        {
+            DateTime date = DateTime.Parse(strDate);
+            string startStr = date.Date.ToString("yyyy-MM-dd HH:mm:ss");
+            string endStr = date.Date.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss");
+            string strSQL = PIVOT_SELECT +
+                "WHERE START_DATE_TIME >= ? AND START_DATE_TIME < ? " +
+                "GROUP BY VIN ORDER BY MAX(N_ID) DESC";
+            return LoadDataWithParam(strSQL, startStr, endStr);
+        }
 
-        private void EnsureHLTColumns()
+        // 전체 DB에서 해당 VIN 존재 여부 확인
+        public bool VinExists(string vin)
+        {
+            if (string.IsNullOrEmpty(vin)) return false;
+            List<DB_DATA> rows = LoadDataWithParam(
+                "SELECT COUNT(*) AS CNT FROM APP_RESULT WHERE VIN=?", vin);
+            if (rows == null || rows.Count == 0) return false;
+            string cnt = rows[0].Get("CNT") ?? "0";
+            int.TryParse(cnt, out int n);
+            return n > 0;
+        }
+
+        // 가장 최근 완료된 VIN의 합산 1행
+        public List<DB_DATA> GetLatestVinResultPivot()
+        {
+            string strSQL = PIVOT_SELECT +
+                "WHERE VIN = " +
+                "(SELECT VIN FROM APP_RESULT ORDER BY N_ID DESC LIMIT 1) " +
+                "GROUP BY VIN";
+            return LoadData(strSQL);
+        }
+
+        private void EnsureResultColumns()
         {
             try
             {
                 List<string> existing = GetColumnNames("APP_RESULT");
-                foreach (string col in HLT_COLUMNS)
+                foreach (var field in _resultFields)
                 {
-                    if (existing != null && existing.Contains(col))
+                    if (existing != null && existing.Contains(field.Name))
                         continue;
-
-                    string sql = "ALTER TABLE APP_RESULT ADD COLUMN " + col + " TEXT DEFAULT ''";
-                    Exec(sql);
+                    Exec("ALTER TABLE APP_RESULT ADD COLUMN " + field.Name + " TEXT DEFAULT ''");
                 }
             }
             catch { }
         }
 
         public int InsertHLTResult(string testNo, string beamType,
-            HLT.Models.HLTInspectionResult result)
+            DB_RESULT result, string startDateTime, string finishDateTime)
         {
-            int colCount = 7 + HLT_COLUMNS.Length; // TEST_NO + CREATE_DATE + START_DATE_TIME + IS_USE + TEST_OK + VIN + MODEL + HLT columns
-            DB_DATA data = new DB_DATA(colCount);
+            result.TEST_NO = testNo;
+            result.BEAM_TYPE = beamType;
+            result.START_DATE_TIME = startDateTime;
+            result.FINISH_DATE_TIME = finishDateTime;
+            result.TEST_OK = result.TOTALPAN;
 
+            DB_DATA data = new DB_DATA(_resultFields.Length);
+            object boxed = result;
             int idx = 0;
-            data.ColName[idx] = "TEST_NO"; data.ColValue[idx] = testNo; idx++;
-            data.ColName[idx] = "CREATE_DATE"; data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
-            data.ColName[idx] = "START_DATE_TIME"; data.ColValue[idx] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); idx++;
-            data.ColName[idx] = "IS_USE"; data.ColValue[idx] = "Y"; idx++;
-            data.ColName[idx] = "TEST_OK"; data.ColValue[idx] = result.TOTALPAN; idx++;
-            data.ColName[idx] = "VIN"; data.ColValue[idx] = result.VIN; idx++;
-            data.ColName[idx] = "MODEL"; data.ColValue[idx] = result.MODEL; idx++;
-
-            data.ColName[idx] = "BEAM_TYPE"; data.ColValue[idx] = beamType; idx++;
-            data.ColName[idx] = "TYPE"; data.ColValue[idx] = result.TYPE; idx++;
-            data.ColName[idx] = "L_CD"; data.ColValue[idx] = result.L_CD; idx++;
-            data.ColName[idx] = "L_UD"; data.ColValue[idx] = result.L_UD; idx++;
-            data.ColName[idx] = "L_LR"; data.ColValue[idx] = result.L_LR; idx++;
-            data.ColName[idx] = "R_CD"; data.ColValue[idx] = result.R_CD; idx++;
-            data.ColName[idx] = "R_UD"; data.ColValue[idx] = result.R_UD; idx++;
-            data.ColName[idx] = "R_LR"; data.ColValue[idx] = result.R_LR; idx++;
-            data.ColName[idx] = "L_CD_PAN"; data.ColValue[idx] = result.L_CD_PAN; idx++;
-            data.ColName[idx] = "L_UD_PAN"; data.ColValue[idx] = result.L_UD_PAN; idx++;
-            data.ColName[idx] = "L_LR_PAN"; data.ColValue[idx] = result.L_LR_PAN; idx++;
-            data.ColName[idx] = "R_CD_PAN"; data.ColValue[idx] = result.R_CD_PAN; idx++;
-            data.ColName[idx] = "R_UD_PAN"; data.ColValue[idx] = result.R_UD_PAN; idx++;
-            data.ColName[idx] = "R_LR_PAN"; data.ColValue[idx] = result.R_LR_PAN; idx++;
-            data.ColName[idx] = "TOTALPAN"; data.ColValue[idx] = result.TOTALPAN; idx++;
-            data.ColName[idx] = "HEIGHT_L"; data.ColValue[idx] = result.HEIGHT_L; idx++;
-            data.ColName[idx] = "HEIGHT_R"; data.ColValue[idx] = result.HEIGHT_R; idx++;
-            data.ColName[idx] = "SEND"; data.ColValue[idx] = result.SEND; idx++;
-            data.ColName[idx] = "TEST_DATE"; data.ColValue[idx] = result.TEST_DATE; idx++;
-
+            for (int i = 0; i < _resultFields.Length; i++)
+            {
+                if (_resultFields[i].Name == "N_ID") continue;
+                data.ColName[idx] = _resultFields[i].Name;
+                data.ColValue[idx] = (_resultFields[i].GetValue(boxed) as string) ?? "";
+                idx++;
+            }
             return InsertResult(data);
         }
 
-        private void CreateSettingDB()
-        {
-            //String strSQL = "CREATE TABLE APP_SETTING (\r\n    N_ID INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    CAM1_IP TEXT,\r\n    CAM2_IP TEXT,\r\n    CREATE_DATE TEXT,\r\n    IS_USE TEXT\r\n);";
+        #region ADAS 결과
 
+        public void InsertADASResult(string vin, string model,
+            string camFoeX, string camFoeY, string camRoll, string camHeight, string camStatus,
+            string radEolResult, string radCurElev, string radCurAzNear, string radCurAzFar,
+            string radEolElev, string radEolAzNear, string radEolAzFar)
+        {
+            string sql = string.Format(
+                "INSERT OR REPLACE INTO APP_ADAS_RESULT (VIN, MODEL, " +
+                "CAM_FOEX, CAM_FOEY, CAM_ROLL, CAM_HEIGHT, CAM_STATUS, " +
+                "RAD_EOL_RESULT, RAD_CUR_ELEV, RAD_CUR_AZ_NEAR, RAD_CUR_AZ_FAR, " +
+                "RAD_EOL_ELEV, RAD_EOL_AZ_NEAR, RAD_EOL_AZ_FAR, " +
+                "TEST_DATE, CREATE_DATE, IS_USE) VALUES (" +
+                "'{0}','{1}'," +
+                "'{2}','{3}','{4}','{5}','{6}'," +
+                "'{7}','{8}','{9}','{10}'," +
+                "'{11}','{12}','{13}'," +
+                "'{14}','{15}','Y')",
+                Esc(vin), Esc(model),
+                Esc(camFoeX), Esc(camFoeY), Esc(camRoll), Esc(camHeight), Esc(camStatus),
+                Esc(radEolResult), Esc(radCurElev), Esc(radCurAzNear), Esc(radCurAzFar),
+                Esc(radEolElev), Esc(radEolAzNear), Esc(radEolAzFar),
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            Exec(sql);
         }
+
+        public DB_DATA FindADASResultByVIN(string vin)
+        {
+            string sql = string.Format(
+                "SELECT * FROM APP_ADAS_RESULT WHERE VIN = '{0}' AND IS_USE = 'Y' ORDER BY N_ID DESC LIMIT 1",
+                Esc(vin));
+            List<DB_DATA> rows = LoadData(sql);
+            if (rows != null && rows.Count > 0)
+                return rows[0];
+            return null;
+        }
+
+        private string Esc(string val)
+        {
+            if (val == null) return "";
+            return val.Replace("'", "''");
+        }
+
+        #endregion
+
+        #region 모델 부분 UPDATE
+
+        public void UpdateModelOffset(string modelName, int offsetLX, int offsetLY, int offsetRX, int offsetRY, int cutoffType)
+        {
+            string sql = string.Format(
+                "UPDATE CAR_MODEL SET ADM_OFFSET_LX='{0}', ADM_OFFSET_LY='{1}', ADM_OFFSET_RX='{2}', ADM_OFFSET_RY='{3}', ADM_CUTOFF_TYPE='{4}' WHERE MODEL_NAME='{5}' AND IS_USE='Y'",
+                offsetLX, offsetLY, offsetRX, offsetRY, cutoffType, Esc(modelName));
+            Exec(sql);
+        }
+
+        public int UpdateCarModel(DB_DATA data, string modelName)
+        {
+            if (data == null || string.IsNullOrEmpty(modelName)) return -1;
+
+            StringBuilder sb = new StringBuilder("UPDATE CAR_MODEL SET ");
+            bool first = true;
+            for (int i = 0; i < data.ColCount; i++)
+            {
+                string col = data.ColName[i];
+                if (string.IsNullOrEmpty(col)) continue;
+                if (col == "N_ID" || col == "IS_USE" || col == "CREATE_DATE") continue;
+
+                if (!first) sb.Append(", ");
+                sb.AppendFormat("{0}='{1}'", col, Esc(data.ColValue[i] ?? ""));
+                first = false;
+            }
+            sb.AppendFormat(" WHERE MODEL_NAME='{0}' AND IS_USE='Y'", Esc(modelName));
+            return Exec(sb.ToString());
+        }
+
+        #endregion
     }
 }

@@ -16,8 +16,9 @@ namespace KI_HLADAS
 		{
 			_hltController = GlobalClass.Instance.HLTController;
 
-			string iniPath = System.IO.Path.Combine(
-				AppDomain.CurrentDomain.BaseDirectory, "Config.ini");
+			string dataDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+			if (!System.IO.Directory.Exists(dataDir)) System.IO.Directory.CreateDirectory(dataDir);
+			string iniPath = System.IO.Path.Combine(dataDir, "dev.ini");
 			_config = new HLTConfig(iniPath);
 			_config.Load();
 
@@ -38,9 +39,18 @@ namespace KI_HLADAS
 			LoadValuesFromConfig();
 			UpdateConnectionStatus();
 
-			// 카메라 연결/해제 이벤트 구독 → 즉시 반영
 			if (_hltController != null)
-				_hltController.OnCameraConnectionChanged += OnCameraConnectionChanged;
+			{
+				_hltController.CameraConnectionChanged += OnCameraConnectionChanged;
+				_hltController.ExposureChanged += OnExposureChanged;
+
+				double lastExp = _hltController.LastMeasureExposure;
+				if (lastExp > 0)
+				{
+					trkMeasureExposure.Value = Clamp((int)(lastExp * 10), 0, 500);
+					txtMeasureExposure.Text = lastExp.ToString("F1");
+				}
+			}
 		}
 
 		private void OnCameraConnectionChanged()
@@ -51,6 +61,22 @@ namespace KI_HLADAS
 				return;
 			}
 			UpdateConnectionStatus();
+		}
+
+		private bool _updatingExposure;
+
+		private void OnExposureChanged(double exposureMs)
+		{
+			if (this.IsDisposed) return;
+			if (this.InvokeRequired)
+			{
+				this.BeginInvoke(new Action<double>(OnExposureChanged), exposureMs);
+				return;
+			}
+			_updatingExposure = true;
+			trkMeasureExposure.Value = Clamp((int)(exposureMs * 10), 0, 500);
+			txtMeasureExposure.Text = exposureMs.ToString("F1");
+			_updatingExposure = false;
 		}
 
 		private bool ShowPasswordDialog()
@@ -191,8 +217,8 @@ namespace KI_HLADAS
 			{
 				_hltController.SetAlignmentExposure(val);
 				trkAlignExposure.Value = Math.Min(trkAlignExposure.Maximum, Math.Max(trkAlignExposure.Minimum, (int)(val * 10)));
+				txtAlignExposure.Text = val.ToString("F1");
 			}
-			txtAlignExposure.Text = _hltController.GetAlignmentExposure().ToString("F1");
 		}
 
 		private void trkAlignGamma_Scroll(object sender, EventArgs e)
@@ -260,7 +286,7 @@ namespace KI_HLADAS
 
 		private void trkMeasureExposure_Scroll(object sender, EventArgs e)
 		{
-			if (_hltController == null) return;
+			if (_hltController == null || _updatingExposure) return;
 			double ms = trkMeasureExposure.Value / 10.0;
 			_hltController.SetMeasurementExposure(ms);
 			txtMeasureExposure.Text = ms.ToString("F1");
@@ -273,10 +299,12 @@ namespace KI_HLADAS
 			if (_hltController == null) return;
 			if (double.TryParse(txtMeasureExposure.Text.Trim(), out double val) && val >= 0 && val <= 50.0)
 			{
+				_updatingExposure = true;
 				_hltController.SetMeasurementExposure(val);
 				trkMeasureExposure.Value = Math.Min(trkMeasureExposure.Maximum, Math.Max(trkMeasureExposure.Minimum, (int)(val * 10)));
+				txtMeasureExposure.Text = val.ToString("F1");
+				_updatingExposure = false;
 			}
-			txtMeasureExposure.Text = _hltController.GetMeasurementExposure().ToString("F1");
 		}
 
 		private void trkMeasureGamma_Scroll(object sender, EventArgs e)
@@ -302,12 +330,6 @@ namespace KI_HLADAS
 
 		#region 버튼 이벤트
 
-		private void btnRefresh_Click(object sender, EventArgs e)
-		{
-			UpdateConnectionStatus();
-			ReadCurrentValues();
-		}
-
 		private void btnApply_Click(object sender, EventArgs e)
 		{
 			ApplyAlignmentValues();
@@ -327,7 +349,7 @@ namespace KI_HLADAS
 
 			SaveValuesToConfig();
 			_config.Save();
-			MessageBox.Show("Parameters saved to Config.ini.", "Save",
+			MessageBox.Show("Parameters saved to dev.ini.", "Save",
 				MessageBoxButtons.OK, MessageBoxIcon.Information);
 		}
 
@@ -363,39 +385,6 @@ namespace KI_HLADAS
 			txtMeasureGamma.Text = _config.DevMeasureGamma.ToString();
 		}
 
-		private void ReadCurrentValues()
-		{
-			if (_hltController == null) return;
-
-			if (_hltController.IsAlignmentCameraConnected)
-			{
-				int gain = _hltController.GetAlignmentGain();
-				int bl = _hltController.GetAlignmentBlackLevel();
-				double exp = _hltController.GetAlignmentExposure();
-
-				trkAlignGain.Value = Clamp(gain, 0, 100);
-				txtAlignGain.Text = gain.ToString();
-				trkAlignBlackLevel.Value = Clamp(bl, 0, 255);
-				txtAlignBlackLevel.Text = bl.ToString();
-				trkAlignExposure.Value = Clamp((int)(exp * 10), 0, 500);
-				txtAlignExposure.Text = exp.ToString("F1");
-			}
-
-			if (_hltController.IsMeasurementCameraConnected)
-			{
-				int gain = _hltController.GetMeasurementGain();
-				int bl = _hltController.GetMeasurementBlackLevel();
-				double exp = _hltController.GetMeasurementExposure();
-
-				trkMeasureGain.Value = Clamp(gain, 0, 100);
-				txtMeasureGain.Text = gain.ToString();
-				trkMeasureBlackLevel.Value = Clamp(bl, 0, 255);
-				txtMeasureBlackLevel.Text = bl.ToString();
-				trkMeasureExposure.Value = Clamp((int)(exp * 10), 0, 500);
-				txtMeasureExposure.Text = exp.ToString("F1");
-			}
-		}
-
 		private void ApplyAlignmentValues()
 		{
 			if (_hltController == null || !_hltController.IsAlignmentCameraConnected) return;
@@ -414,20 +403,38 @@ namespace KI_HLADAS
 			_hltController.SetMeasurementGamma(trkMeasureGamma.Value);
 		}
 
-		private void SaveValuesToConfig()
-		{
-			if (_config == null) return;
-			_config.DevAlignGain = trkAlignGain.Value;
-			_config.DevAlignBlackLevel = trkAlignBlackLevel.Value;
-			_config.DevAlignExposure = trkAlignExposure.Value / 10.0;
-			_config.DevAlignGamma = trkAlignGamma.Value;
-			_config.DevMeasureGain = trkMeasureGain.Value;
-			_config.DevMeasureBlackLevel = trkMeasureBlackLevel.Value;
-			_config.DevMeasureExposure = trkMeasureExposure.Value / 10.0;
-			_config.DevMeasureGamma = trkMeasureGamma.Value;
-		}
+        private void SaveValuesToConfig()
+        {
+            if (_config == null) return;
+            int.TryParse(txtAlignGain.Text.Trim(), out int alignGain);
+            int.TryParse(txtAlignBlackLevel.Text.Trim(), out int alignBL);
+            double.TryParse(txtAlignExposure.Text.Trim(), out double alignExp);
+            int.TryParse(txtAlignGamma.Text.Trim(), out int alignGamma);
+            int.TryParse(txtMeasureGain.Text.Trim(), out int measureGain);
+            int.TryParse(txtMeasureBlackLevel.Text.Trim(), out int measureBL);
+            double.TryParse(txtMeasureExposure.Text.Trim(), out double measureExp);
+            int.TryParse(txtMeasureGamma.Text.Trim(), out int measureGamma);
 
-		private void UpdateConnectionStatus()
+            _config.DevAlignGain = alignGain;
+            _config.DevAlignBlackLevel = alignBL;
+            _config.DevAlignExposure = alignExp;
+            _config.DevAlignGamma = alignGamma;
+            _config.DevMeasureGain = measureGain;
+            _config.DevMeasureBlackLevel = measureBL;
+            _config.DevMeasureExposure = measureExp;
+            _config.DevMeasureGamma = measureGamma;
+
+            trkAlignGain.Value = Math.Min(trkAlignGain.Maximum, Math.Max(trkAlignGain.Minimum, alignGain));
+            trkAlignBlackLevel.Value = Math.Min(trkAlignBlackLevel.Maximum, Math.Max(trkAlignBlackLevel.Minimum, alignBL));
+            trkAlignExposure.Value = Math.Min(trkAlignExposure.Maximum, Math.Max(trkAlignExposure.Minimum, (int)(alignExp * 10)));
+            trkAlignGamma.Value = Math.Min(trkAlignGamma.Maximum, Math.Max(trkAlignGamma.Minimum, alignGamma));
+            trkMeasureGain.Value = Math.Min(trkMeasureGain.Maximum, Math.Max(trkMeasureGain.Minimum, measureGain));
+            trkMeasureBlackLevel.Value = Math.Min(trkMeasureBlackLevel.Maximum, Math.Max(trkMeasureBlackLevel.Minimum, measureBL));
+            trkMeasureExposure.Value = Math.Min(trkMeasureExposure.Maximum, Math.Max(trkMeasureExposure.Minimum, (int)(measureExp * 10)));
+            trkMeasureGamma.Value = Math.Min(trkMeasureGamma.Maximum, Math.Max(trkMeasureGamma.Minimum, measureGamma));
+        }
+
+        private void UpdateConnectionStatus()
 		{
 			if (_hltController == null)
 			{
@@ -466,7 +473,10 @@ namespace KI_HLADAS
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
 			if (_hltController != null)
-				_hltController.OnCameraConnectionChanged -= OnCameraConnectionChanged;
+			{
+				_hltController.CameraConnectionChanged -= OnCameraConnectionChanged;
+				_hltController.ExposureChanged -= OnExposureChanged;
+			}
 			base.OnFormClosing(e);
 		}
 

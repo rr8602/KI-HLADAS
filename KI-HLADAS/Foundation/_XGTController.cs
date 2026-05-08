@@ -16,12 +16,12 @@ namespace KI_HLADAS
         private LSFastEnet plc;
         private short[] _buffer = new short[600];
         private short[] lastBuffer = new short[600];
-        const int MAX_QUEUE = 10;
+        private short[] _writeBuffer = new short[600];
+        const int MAX_QUEUE = 100;
 
         private short[] readBuffer = new short[600];
 
-        const int WRITE_BASE = 500;
-        const int WRITE_SIZE = 16;
+        const int WRITE_MAX_INDEX = 600;
         private int[] servoBuffer = new int[12]; // MD260 ~ MD271
         private volatile bool servoDirty = false;
 
@@ -42,6 +42,7 @@ namespace KI_HLADAS
 
 
         public short[] GetBuffer() { return _buffer; }
+        public short[] GetWriteBuffer() { return _writeBuffer; }
 
         public bool Start(String IP)
         {
@@ -77,7 +78,7 @@ namespace KI_HLADAS
                 try
                 {
                     await EnsureConnected();
-                    if (plc == null) continue;
+                    if (plc == null || _cts.Token.IsCancellationRequested) continue;
 
                     if (IsConnected)
                     {
@@ -87,7 +88,7 @@ namespace KI_HLADAS
                         {
                             if (servoDirty)
                             {
-                                var w = plc.Write("MD260", servoBuffer);
+                                var w = plc.Write("MB520", servoBuffer);
                                 if (w.IsSuccess)
                                 {
                                     servoDirty = false;
@@ -100,44 +101,61 @@ namespace KI_HLADAS
                         }
 
 
+                        if (plc == null) continue;
+
                         OperateResult<short[]> read1;
                         lock (_plcLock)
                         {
-                            read1 = plc.ReadInt16("MW2", 12);		//MW2 ~ MW13
+                            if (plc == null) continue;
+                            read1 = plc.ReadInt16("MB0", 14);		//MW0 ~ MW13
+                            if (!read1.IsSuccess)
+                            {
+                                GWA.STM("READ 1 FAIL : " + read1.Message);
+                            }
                         }
 
                         OperateResult<short[]> read2;
                         lock (_plcLock)
                         {
-                            read2 = plc.ReadInt16("MW20", 59);	//MW20 ~ MW78
+                            read2 = plc.ReadInt16("MB40", 60);	//MW20 ~ MW79
                         }
 
+                        if (plc == null) continue;
                         OperateResult<short[]> read3;
                         lock (_plcLock)
                         {
-                            read3 = plc.ReadInt16("MW100", 12);	//MW100 ~ MW111
+                            if (plc == null) continue;
+                            read3 = plc.ReadInt16("MB200", 16);	//MW100 ~ MW115
+                            if (!read3.IsSuccess) GWA.STM("READ 3 FAIL : " + read3.Message);
                         }
+                        if (plc == null) continue;
                         OperateResult<short[]> read4;
                         lock (_plcLock)
                         {
-                            read4 = plc.ReadInt16("MW500", 16); //MW500 ~ MW515
+                            if (plc == null) continue;
+                            read4 = plc.ReadInt16("MB1000", 16); //MW500 ~ MW515
                         }
-                        if (read1.IsSuccess && read2.IsSuccess && read3.IsSuccess && read4.IsSuccess)
+                        if (plc == null) continue;
+                        OperateResult<short[]> read5;
+                        lock (_plcLock)
+                        {
+                            if (plc == null) continue;
+                            read5 = plc.ReadInt16("MB1040", 23); //MW520 ~ MW542
+                        }
+                        ProcessWriteQueue();
+
+                        if (read1.IsSuccess && read2.IsSuccess && read3.IsSuccess && read4.IsSuccess && read5.IsSuccess)
                         {
                             Array.Clear(readBuffer, 0, readBuffer.Length);
 
-                            Array.Copy(read1.Content, 0, readBuffer, 2, read1.Content.Length);
+                            Array.Copy(read1.Content, 0, readBuffer, 0, read1.Content.Length);
                             Array.Copy(read2.Content, 0, readBuffer, 20, read2.Content.Length);
                             Array.Copy(read3.Content, 0, readBuffer, 100, read3.Content.Length);
                             Array.Copy(read4.Content, 0, readBuffer, 500, read4.Content.Length);
-
+                            Array.Copy(read5.Content, 0, readBuffer, 520, read5.Content.Length);
                             Array.Copy(readBuffer, _buffer, readBuffer.Length);
 
-                            ProcessWriteQueue();
                             DetectChanges();
-
-
-
                         }
                         else
                         {
@@ -154,7 +172,7 @@ namespace KI_HLADAS
                     IsConnected = false;
                 }
 
-                await Task.Delay(100, token);
+                await Task.Delay(500, token);
             }
 
         }
@@ -182,18 +200,46 @@ namespace KI_HLADAS
             return _buffer[index];
         }
 
-        private void WriteDirect(int index, short value)
+        public void WriteDirectMD(int index, int value)
         {
             lock (_plcLock)
             {
-                plc.Write($"MW{index}", value);
+
+                byte[] bytes = BitConverter.GetBytes(value);
+                OperateResult result = plc.Write($"MD{index}", bytes);
+                if (result.IsSuccess) { GWA.STM("WRITE SUCCESS " + index.ToString() + " VAL : " + value.ToString()); }
+                else { GWA.STM("WRITE FAIL " + result.Message); }
             }
 
+        }
+
+        public void WriteDirect(int index, short value)
+        {
+            lock (_plcLock)
+            {
+
+                byte[] bytes = BitConverter.GetBytes(value);
+                OperateResult result = plc.Write($"MB{index*2}", bytes);
+                if (result.IsSuccess) { GWA.STM("WRITE SUCCESS " + index.ToString() + " VAL : " + value.ToString());   }
+                else { GWA.STM("WRITE FAIL " + result.Message); }
+            }
+
+        }
+        public void WriteDirectMW(int index, short value)
+        {
+            lock (_plcLock)
+            {
+
+                byte[] bytes = BitConverter.GetBytes(value);
+                OperateResult result = plc.Write("MW500", value);
+                if (result.IsSuccess) { GWA.STM("WRITE SUCCESS " + index.ToString() + " VAL : " + value.ToString()); }
+                else { GWA.STM("WRITE FAIL " + result.Message); }
+            }
 
         }
         public void Write(int index, short value)
         {
-            if (index < 0 || index >= WRITE_SIZE)
+            if (index < 0 || index >= WRITE_MAX_INDEX)
                 return;
 
             if (writeQueue.Count > MAX_QUEUE)
@@ -202,30 +248,62 @@ namespace KI_HLADAS
             writeQueue.Enqueue((index, value));
         }
 
+        public short ReadDirectMW(int mwIndex)
+        {
+            if (plc == null) return 0;
+            lock (_plcLock)
+            {
+                var r = plc.ReadInt16($"MW{mwIndex}", 1);
+                return r.IsSuccess ? r.Content[0] : (short)0;
+            }
+        }
+
+        public short ReadDirectMB(int byteIndex)
+        {
+            if (plc == null) return 0;
+            lock (_plcLock)
+            {
+                var r = plc.ReadInt16($"MB{byteIndex}", 1);
+                return r.IsSuccess ? r.Content[0] : (short)0;
+            }
+        }
+
+        /// <summary>
+        /// _writeBuffer를 PLC에 전송한 후, 지정 비트의 false→true edge를 생성합니다.
+        /// PLC가 rising edge로 이동을 시작하는 신호에 사용합니다.
+        /// </summary>
+        public void FlushAndTrigger(int index, int bitPos)
+        {
+            ProcessWriteQueue();
+
+            short valOff = SetBit(index, bitPos, false);
+            WriteDirect(index, valOff);
+            Thread.Sleep(150);
+            short valOn = SetBit(index, bitPos, true);
+            WriteDirect(index, valOn);
+        }
+
         private void ProcessWriteQueue()
         {
-            OperateResult w;
-
             while (writeQueue.TryDequeue(out var item))
             {
-                if (item.index < 0 || item.index >= WRITE_SIZE)
+                if (item.index < 0 || item.index >= WRITE_MAX_INDEX)
                     continue;
 
                 lock (_plcLock)
                 {
-                    w = plc.Write($"MW{WRITE_BASE + item.index}", item.value);
-                }
-
-                if (!w.IsSuccess)
-                {
-                    writeQueue.Enqueue(item);
-                    IsConnected = false;
-                    break;
+                    if (plc == null) return;
+                    byte[] bytes = BitConverter.GetBytes(item.value);
+                    var w = plc.Write($"MB{item.index * 2}", bytes);
+                    if (!w.IsSuccess)
+                    {
+                        writeQueue.Enqueue(item);
+                        IsConnected = false;
+                        return;
+                    }
                 }
             }
         }
-
-
 
         public void SetServo(int servoIndex, int speed, int position)
         {
@@ -331,45 +409,36 @@ namespace KI_HLADAS
             if (_buffer == null)
             {
                 GWA.STM("Buffer Is Null [GetRawData] : " + index.ToString());
-                return -1;
+                return 0;
             }
 
 
             if (index < 0 || index >= _buffer.Length)
             {
                 GWA.STM("Buffer out of range [GetRawData] : " + index.ToString());
-                return -1;
+                return 0;
             }
 
             return _buffer[index];
         }
 
-        public void SetBit(int index, int bitPos, bool on)
+        public short SetBit(int index, int bitPos, bool on)
         {
-            if (_buffer == null)
-            {
-                GWA.STM("Buffer Is Null [SetBit] : " + index.ToString());
-                return;
-            }
-
-
-            if (index < 0 || index >= _buffer.Length)
-            {
-                GWA.STM("Buffer out of range [SetBit] : " + index.ToString());
-                return;
-            }
-
-            if (bitPos < 0 || bitPos > 15)
-            {
-                GWA.STM("Buffer out of Position [SetBit] : " + bitPos.ToString());
-                return;
-            }
-
+            if (index < 0 || index >= _writeBuffer.Length || bitPos < 0 || bitPos > 15)
+                return 0;
 
             if (on)
-                _buffer[index] |= (short)(1 << bitPos);
+                _writeBuffer[index] |= (short)(1 << bitPos);
             else
-                _buffer[index] &= (short)~(1 << bitPos);
+                _writeBuffer[index] &= (short)~(1 << bitPos);
+            return _writeBuffer[index];
+        }
+
+        public void ClearWriteBit(int index, int bitPos)
+        {
+            if (index < 0 || index >= _writeBuffer.Length || bitPos < 0 || bitPos > 15)
+                return;
+            _writeBuffer[index] &= (short)~(1 << bitPos);
         }
 
         public bool GetBit(int index, int bitPos)
@@ -394,6 +463,13 @@ namespace KI_HLADAS
             }
 
             return (_buffer[index] & (1 << bitPos)) != 0;
+        }
+
+        public bool GetWriteBit(int index, int bitPos)
+        {
+            if (index < 0 || index >= _writeBuffer.Length || bitPos < 0 || bitPos > 15)
+                return false;
+            return (_writeBuffer[index] & (1 << bitPos)) != 0;
         }
         //public bool GetBit(int index, int bitPos, out bool value)
         //{

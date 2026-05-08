@@ -20,40 +20,43 @@ namespace KI_HLADAS.HLT
 
     public class HLTController : IDisposable
     {
-        private IDSCamera _alignmentCamera;
-        private IDSCamera _measurementCamera;
+
+
+        public  IDSCamera _alignmentCamera;
+        public  IDSCamera _measurementCamera;
         private HeadlampAnalyzer _analyzer;
+        public HeadlampAnalyzer Analyzer => _analyzer;
         private HeadlampAligner _aligner;
-        private JudgmentEngine _judgmentEngine;
 
         private HLTDataManager _dataManager;
-        private HLTDatabase _database;
-        public HLTDatabase Database { get { return _database; } }
 
         private CalibrationData _calibration;
-        private ModelParameter _currentModel;
-        private StandardData _currentStandard;
+        public ST_MODEL _currentModel;
 
-        public event Action<byte[], int, int, bool> OnRawCameraFrame;
-        public event Action<byte[], int, int, bool> OnAlignmentRawFrame;
-        public event Action OnAlignmentStopped;
-        public event Action<AnalysisResult, JudgmentResult> OnAnalysisComplete;
-        public event Action<AlignmentResult> OnAlignmentComplete;
-        public event Action<InspectionState> OnStateChanged;
-        public event Action<string> OnError;
-        public event Action OnCameraConnectionChanged;
+        public event Action<byte[], int, int, bool> AlignCameraFrameReceived;
+        public event Action<byte[], int, int, bool> MeasureCameraFrameReceived;
+        public event Action AlignCameraStopped;
+        public event Action<AnalysisResult> MeasureAnalysisCompleted;
+        public event Action<AlignmentResult> AlignAnalysisCompleted;
+        public event Action<AlignmentResult> AlignAnalysisCompletedEx;
+
+        public event Action<InspectionState> InspectionStateChanged;
+        public event Action<string> ErrorOccurred;
+        public event Action CameraConnectionChanged;
+        public event Action<double> ExposureChanged;
 
         private volatile bool _alignmentRunning;
         private volatile bool _measurementRunning;
         private volatile bool _isAnalyzing;
         private bool _disposed;
+
+        // HotPoint 최소 밝기 기준 (이 이하면 노이즈로 판단, 프레임 무시)
+        private const int HOTPOINT_MIN_BRIGHTNESS = 40;
         private InspectionState _currentState;
 
         public bool IsAlignmentRunning { get { return _alignmentRunning; } }
 
         public bool IsMeasurementRunning { get { return _measurementRunning; } }
-
-        public bool IsRunning { get { return _alignmentRunning || _measurementRunning; } }
 
         public InspectionState CurrentState
         {
@@ -76,41 +79,23 @@ namespace KI_HLADAS.HLT
 
         public CutoffAlgorithm CurrentAlgorithm { get; set; }
 
-        public string CurrentModelName
-        {
-            get { return _currentModel != null ? _currentModel.ModelName : "DEFAULT"; }
-        }
-
         public CalibrationData Calibration
         {
             get { return _calibration; }
         }
 
-        public ModelParameter CurrentModelParameter
+        /// <summary>
+        /// 캘리브레이션 데이터 객체 교체 (CalibrationHLT와 동일 객체 공유)
+        /// </summary>
+        public void SetCalibration(CalibrationData cal)
+        {
+            _calibration = cal;
+        }
+
+        public ST_MODEL CurrentModel
         {
             get { return _currentModel; }
-        }
-
-        public StandardData CurrentStandard
-        {
-            get { return _currentStandard; }
-        }
-
-        public List<string> ModelNames
-        {
-            get
-            {
-                if (_dataManager != null)
-                {
-                    return _dataManager.ModelNames;
-                }
-                return new List<string> { "DEFAULT" };
-            }
-        }
-
-        public bool IsInitialized
-        {
-            get { return _dataManager != null; }
+            set { _currentModel = value; _analyzer.ApplyModelParameter(_currentModel); }
         }
 
         public HLTController()
@@ -118,8 +103,7 @@ namespace KI_HLADAS.HLT
             _analyzer = new HeadlampAnalyzer();
             _aligner = new HeadlampAligner();
             _calibration = CalibrationData.CreateDefault();
-            _currentModel = ModelParameter.CreateDefault();
-            _currentStandard = StandardData.CreateDefault();
+            _currentModel = new ST_MODEL();
             CurrentBeamType = BeamType.LowBeam;
             CurrentLampPosition = LampPosition.Left;
             CurrentSide = HeadlampSide.Left;
@@ -132,12 +116,10 @@ namespace KI_HLADAS.HLT
             try
             {
                 _dataManager = new HLTDataManager(dataPath);
-                _dataManager.LoadAll();
-
+                _dataManager.LoadCalibration();
                 _calibration = _dataManager.Calibration;
-                _currentModel = _dataManager.GetModelParameter("DEFAULT");
-                _currentStandard = _dataManager.GetStandardData("DEFAULT");
 
+                _currentModel = new ST_MODEL();
                 _analyzer.ApplyModelParameter(_currentModel);
             }
             catch (Exception ex)
@@ -146,93 +128,85 @@ namespace KI_HLADAS.HLT
             }
         }
 
-        public void SetDatabase(HLTDatabase database)
-        {
-            _database = database;
-        }
-
         public void LoadModel(string modelName)
         {
-            if (_database != null)
-            {
-                try
-                {
-                    _currentStandard = _database.FindStdData(modelName);
-                    if (string.IsNullOrEmpty(_currentStandard.ModelName) || _currentStandard.HighCD4DS == 0)
-                        _currentStandard = StandardData.CreateDefault();
-                }
-                catch
-                {
-                    _currentStandard = StandardData.CreateDefault();
-                }
-            }
-            else if (_dataManager != null)
-            {
-                _currentStandard = _dataManager.GetStandardData(modelName);
-            }
-
-            if (_dataManager != null)
-            {
-                _currentModel = _dataManager.GetModelParameter(modelName);
-                _analyzer.ApplyModelParameter(_currentModel);
-            }
+            _currentModel = GlobalClass.Instance.DBController.GetModel(modelName);
+            _analyzer.ApplyModelParameter(_currentModel);
         }
 
+        /// <summary>
+        /// INI에서 캘리브레이션 재로드. 기존 객체 참조를 유지하면서 값만 갱신.
+        /// </summary>
         public void ReloadCalibration()
         {
             if (_dataManager == null) return;
 
             _dataManager.LoadCalibration();
-            _calibration = _dataManager.Calibration;
+            var loaded = _dataManager.Calibration;
+            if (loaded != null)
+                loaded.CopyTo(_calibration);
         }
+
+        #region 카메라 연결/해제 공통 헬퍼
+
+        private bool ConnectCamera(ref IDSCamera camera, int cameraIndex,
+            Action<byte[], int, int, bool> frameHandler,
+            EventHandler<string> errorHandler, string cameraName)
+        {
+            try
+            {
+                camera = new IDSCamera();
+                camera.RawFrameReceived += frameHandler;
+                camera.ErrorOccurred += errorHandler;
+
+                if (!camera.Open(cameraIndex))
+                {
+                    RaiseError(cameraName + " 카메라 Open 실패");
+                    camera.Dispose();
+                    camera = null;
+                    return false;
+                }
+
+                CameraConnectionChanged?.Invoke();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                RaiseError(cameraName + " 카메라 연결 실패: " + ex.Message);
+                return false;
+            }
+        }
+
+        private void DisconnectCamera(ref IDSCamera camera,
+            Action<byte[], int, int, bool> frameHandler,
+            EventHandler<string> errorHandler)
+        {
+            if (camera != null)
+            {
+                camera.RawFrameReceived -= frameHandler;
+                camera.ErrorOccurred -= errorHandler;
+                camera.Close();
+                camera.Dispose();
+                camera = null;
+                CameraConnectionChanged?.Invoke();
+            }
+        }
+
+        #endregion
 
         public bool ConnectAlignmentCamera(int cameraIndex)
         {
             if (_alignmentCamera != null && _alignmentCamera.IsConnected) return true;
 
-            try
-            {
-                if (_measurementCamera != null && _measurementCamera.IsConnected)
-                {
-                    StopMeasurement();
-                    DisconnectMeasurementCamera();
-                }
-
-                _alignmentCamera = new IDSCamera();
-                _alignmentCamera.RawFrameReceived += AlignmentCamera_RawFrameReceived;
-                _alignmentCamera.ErrorOccurred += AlignmentCamera_ErrorOccurred;
-
-                if (!_alignmentCamera.Open(cameraIndex))
-                {
-                    RaiseError("정대 카메라 Open 실패");
-                    _alignmentCamera.Dispose();
-                    _alignmentCamera = null;
-                    return false;
-                }
-
-                OnCameraConnectionChanged?.Invoke();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                RaiseError("정대 카메라 연결 실패: " + ex.Message);
-                return false;
-            }
+            return ConnectCamera(ref _alignmentCamera, cameraIndex,
+                AlignmentCamera_RawFrameReceived, AlignmentCamera_ErrorOccurred, "정대");
         }
 
         public void DisconnectAlignmentCamera()
         {
             StopAlignment();
-
-            if (_alignmentCamera != null)
-            {
-                _alignmentCamera.RawFrameReceived -= AlignmentCamera_RawFrameReceived;
-                _alignmentCamera.ErrorOccurred -= AlignmentCamera_ErrorOccurred;
-                _alignmentCamera.Close();
-                _alignmentCamera.Dispose();
-                _alignmentCamera = null;
-                OnCameraConnectionChanged?.Invoke();
-            }
+            DisconnectCamera(ref _alignmentCamera,
+                AlignmentCamera_RawFrameReceived, AlignmentCamera_ErrorOccurred);
         }
 
         public bool IsAlignmentCameraConnected
@@ -250,39 +224,27 @@ namespace KI_HLADAS.HLT
             }
         }
 
-        public void SetAlignmentRenderTarget(IntPtr hwnd)
+        public void StartAlignment()
         {
-            if (_alignmentCamera != null)
-                _alignmentCamera.SetRenderTarget(hwnd);
-        }
+            if (_alignmentRunning)
+                StopAlignment();
 
-        public bool StartAlignment()
-        {
-            if (_alignmentRunning) return true;
             if (_alignmentCamera == null || !_alignmentCamera.IsConnected)
-            {
-                RaiseError("정대 카메라가 연결되어 있지 않습니다. 먼저 연결하세요.");
-                return false;
-            }
+                return;
 
             try
             {
                 _alignmentCamera.SetDarkMode();
 
                 if (!_alignmentCamera.StartAcquisition())
-                {
                     RaiseError("정대 카메라 Acquisition 시작 실패");
-                    return false;
-                }
 
                 _alignmentRunning = true;
                 CurrentState = InspectionState.Aligning;
-                return true;
             }
             catch (Exception ex)
             {
                 RaiseError("정대 카메라 시작 실패: " + ex.Message);
-                return false;
             }
         }
 
@@ -300,63 +262,23 @@ namespace KI_HLADAS.HLT
                 CurrentState = InspectionState.Idle;
             }
 
-            if (OnAlignmentStopped != null)
-                OnAlignmentStopped();
-        }
-
-        public string GetAlignmentCameraInfo()
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return "";
-            return string.Format("{0}x{1}", _alignmentCamera.ImageWidth, _alignmentCamera.ImageHeight);
+            if (AlignCameraStopped != null)
+                AlignCameraStopped();
         }
 
         public bool ConnectMeasurementCamera(int cameraIndex)
         {
             if (_measurementCamera != null && _measurementCamera.IsConnected) return true;
 
-            try
-            {
-                if (_alignmentCamera != null && _alignmentCamera.IsConnected)
-                {
-                    StopAlignment();
-                    DisconnectAlignmentCamera();
-                }
-
-                _measurementCamera = new IDSCamera();
-                _measurementCamera.RawFrameReceived += MeasurementCamera_RawFrameReceived;
-                _measurementCamera.ErrorOccurred += MeasurementCamera_ErrorOccurred;
-
-                if (!_measurementCamera.Open(cameraIndex))
-                {
-                    RaiseError("측정 카메라 Open 실패");
-                    _measurementCamera.Dispose();
-                    _measurementCamera = null;
-                    return false;
-                }
-
-                OnCameraConnectionChanged?.Invoke();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                RaiseError("측정 카메라 연결 실패: " + ex.Message);
-                return false;
-            }
+            return ConnectCamera(ref _measurementCamera, cameraIndex,
+                MeasurementCamera_RawFrameReceived, MeasurementCamera_ErrorOccurred, "측정");
         }
 
         public void DisconnectMeasurementCamera()
         {
             StopMeasurement();
-
-            if (_measurementCamera != null)
-            {
-                _measurementCamera.RawFrameReceived -= MeasurementCamera_RawFrameReceived;
-                _measurementCamera.ErrorOccurred -= MeasurementCamera_ErrorOccurred;
-                _measurementCamera.Close();
-                _measurementCamera.Dispose();
-                _measurementCamera = null;
-                OnCameraConnectionChanged?.Invoke();
-            }
+            DisconnectCamera(ref _measurementCamera,
+                MeasurementCamera_RawFrameReceived, MeasurementCamera_ErrorOccurred);
         }
 
         public bool IsMeasurementCameraConnected
@@ -364,143 +286,81 @@ namespace KI_HLADAS.HLT
             get { return _measurementCamera != null && _measurementCamera.IsConnected; }
         }
 
-        public void SetMeasurementRenderTarget(IntPtr hwnd)
+        #region 카메라 파라미터 헬퍼
+
+        /// <summary>카메라 파라미터 읽기 (null/미연결 시 기본값 반환)</summary>
+        private T GetCameraParam<T>(IDSCamera cam, Func<IDSCamera, T> getter, T defaultVal)
         {
-            if (_measurementCamera != null)
-                _measurementCamera.SetRenderTarget(hwnd);
+            if (cam == null || !cam.IsConnected) return defaultVal;
+            return getter(cam);
         }
 
-        public void PauseRender()
+        /// <summary>카메라 파라미터 쓰기 (null/미연결 시 false 반환)</summary>
+        private bool SetCameraParam(IDSCamera cam, Func<IDSCamera, bool> setter)
         {
-            if (_measurementRunning && _measurementCamera != null)
-                _measurementCamera.PauseRender();
-            if (_alignmentRunning && _alignmentCamera != null)
-                _alignmentCamera.PauseRender();
-        }
-
-        public void ResumeRender(IntPtr hwnd)
-        {
-            if (_measurementRunning && _measurementCamera != null)
-                _measurementCamera.ResumeRender(hwnd);
-            if (_alignmentRunning && _alignmentCamera != null)
-                _alignmentCamera.ResumeRender(hwnd);
-        }
-
-        public bool SetMeasurementGain(int gain)
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
-            return _measurementCamera.SetGain(gain);
-        }
-
-        public int GetMeasurementGain()
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return 0;
-            return _measurementCamera.GetGain();
-        }
-
-        public bool SetMeasurementBlackLevel(int offset)
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
-            return _measurementCamera.SetBlacklevelOffset(offset);
-        }
-
-        public int GetMeasurementBlackLevel()
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return 0;
-            return _measurementCamera.GetBlacklevelOffset();
-        }
-
-        public bool SetMeasurementExposure(double exposureMs)
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
-            return _measurementCamera.SetExposureTime(exposureMs);
-        }
-
-        public double GetMeasurementExposure()
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return 0;
-            return _measurementCamera.GetExposureTime();
-        }
-
-        public bool SetMeasurementGamma(int gamma)
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return false;
-            return _measurementCamera.SetGamma(gamma);
-        }
-
-        #region 정대 카메라 파라미터
-
-        public bool SetAlignmentGain(int gain)
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
-            return _alignmentCamera.SetGain(gain);
-        }
-
-        public int GetAlignmentGain()
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
-            return _alignmentCamera.GetGain();
-        }
-
-        public bool SetAlignmentBlackLevel(int offset)
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
-            return _alignmentCamera.SetBlacklevelOffset(offset);
-        }
-
-        public int GetAlignmentBlackLevel()
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
-            return _alignmentCamera.GetBlacklevelOffset();
-        }
-
-        public bool SetAlignmentExposure(double exposureMs)
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
-            return _alignmentCamera.SetExposureTime(exposureMs);
-        }
-
-        public double GetAlignmentExposure()
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return 0;
-            return _alignmentCamera.GetExposureTime();
-        }
-
-        public bool SetAlignmentGamma(int gamma)
-        {
-            if (_alignmentCamera == null || !_alignmentCamera.IsConnected) return false;
-            return _alignmentCamera.SetGamma(gamma);
+            if (cam == null || !cam.IsConnected) return false;
+            return setter(cam);
         }
 
         #endregion
 
-        public bool StartMeasurement()
+        #region 측정 카메라 파라미터
+
+        public bool SetMeasurementGain(int gain) => SetCameraParam(_measurementCamera, c => c.SetGain(gain));
+        public int GetMeasurementGain() => GetCameraParam(_measurementCamera, c => c.GetGain(), 0);
+        public bool SetMeasurementBlackLevel(int offset) => SetCameraParam(_measurementCamera, c => c.SetBlacklevelOffset(offset));
+        public int GetMeasurementBlackLevel() => GetCameraParam(_measurementCamera, c => c.GetBlacklevelOffset(), 0);
+        private double _lastMeasureExposure;
+        public double LastMeasureExposure { get { return _lastMeasureExposure; } }
+
+        public bool SetMeasurementExposure(double exposureMs)
         {
-            if (_measurementRunning) return true;
-            if (_measurementCamera == null || !_measurementCamera.IsConnected)
+            bool ok = SetCameraParam(_measurementCamera, c => c.SetExposureTime(exposureMs));
+            if (ok)
             {
-                RaiseError("측정 카메라가 연결되어 있지 않습니다. 먼저 연결하세요.");
-                return false;
+                _lastMeasureExposure = exposureMs;
+                if (ExposureChanged != null) ExposureChanged(exposureMs);
             }
+            return ok;
+        }
+        public double GetMeasurementExposure() => GetCameraParam(_measurementCamera, c => c.GetExposureTime(), 0);
+        public bool SetMeasurementGamma(int gamma) => SetCameraParam(_measurementCamera, c => c.SetGamma(gamma));
+
+        #endregion
+
+        #region 정대 카메라 파라미터
+
+        public bool SetAlignmentGain(int gain) => SetCameraParam(_alignmentCamera, c => c.SetGain(gain));
+        public int GetAlignmentGain() => GetCameraParam(_alignmentCamera, c => c.GetGain(), 0);
+        public bool SetAlignmentBlackLevel(int offset) => SetCameraParam(_alignmentCamera, c => c.SetBlacklevelOffset(offset));
+        public int GetAlignmentBlackLevel() => GetCameraParam(_alignmentCamera, c => c.GetBlacklevelOffset(), 0);
+        public bool SetAlignmentExposure(double exposureMs) => SetCameraParam(_alignmentCamera, c => c.SetExposureTime(exposureMs));
+        public double GetAlignmentExposure() => GetCameraParam(_alignmentCamera, c => c.GetExposureTime(), 0);
+        public bool SetAlignmentGamma(int gamma) => SetCameraParam(_alignmentCamera, c => c.SetGamma(gamma));
+
+        #endregion
+
+        public void StartMeasurement()
+        {
+            if (_measurementRunning)
+                StopMeasurement();
+
+            if (_measurementCamera == null || !_measurementCamera.IsConnected)
+                return;
 
             try
             {
                 _measurementCamera.SetDarkMode();
 
                 if (!_measurementCamera.StartAcquisition())
-                {
                     RaiseError("측정 카메라 Acquisition 시작 실패");
-                    return false;
-                }
 
                 _measurementRunning = true;
                 CurrentState = InspectionState.Measuring;
-                return true;
             }
             catch (Exception ex)
             {
                 RaiseError("측정 카메라 시작 실패: " + ex.Message);
-                return false;
             }
         }
 
@@ -519,42 +379,36 @@ namespace KI_HLADAS.HLT
             }
         }
 
-        public string GetMeasurementCameraInfo()
-        {
-            if (_measurementCamera == null || !_measurementCamera.IsConnected) return "";
-            return string.Format("{0}x{1}", _measurementCamera.ImageWidth, _measurementCamera.ImageHeight);
-        }
-
         public void Stop()
         {
             DisconnectAlignmentCamera();
             DisconnectMeasurementCamera();
         }
 
-        private volatile bool _alignAnalyzing;
+        private int _alignAnalyzing;
+        private readonly object _alignerLock = new object();
 
+        // 정대 카메라 프레임
         private void AlignmentCamera_RawFrameReceived(byte[] data, int w, int h, bool isMono)
         {
-            if (OnRawCameraFrame != null)
-                OnRawCameraFrame(data, w, h, isMono);
+            AlignCameraFrameReceived?.Invoke(data, w, h, isMono);
 
-            if (OnAlignmentRawFrame != null)
-                OnAlignmentRawFrame(data, w, h, isMono);
-
-            if (_alignAnalyzing) return;
-            _alignAnalyzing = true;
+            if (Interlocked.CompareExchange(ref _alignAnalyzing, 1, 0) != 0) return;
 
             Bitmap analysisImage = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
-                    PerformAlignmentAnalysis(analysisImage);
+                    lock (_alignerLock)
+                    {
+                        PerformAlignmentAnalysis(analysisImage);
+                    }
                 }
                 finally
                 {
                     analysisImage.Dispose();
-                    _alignAnalyzing = false;
+                    Interlocked.Exchange(ref _alignAnalyzing, 0);
                 }
             });
         }
@@ -564,23 +418,31 @@ namespace KI_HLADAS.HLT
             RaiseError("정대 카메라 에러: " + errorMessage);
         }
 
+        private int _measureAnalyzing;
+        private readonly object _analyzerLock = new object();
+
+        // 측정 카메라 프레임
         private void MeasurementCamera_RawFrameReceived(byte[] data, int w, int h, bool isMono)
         {
-            if (OnRawCameraFrame != null)
-                OnRawCameraFrame(data, w, h, isMono);
+            MeasureCameraFrameReceived?.Invoke(data, w, h, isMono);
 
-            if (_isAnalyzing) return;
+            if (Interlocked.CompareExchange(ref _measureAnalyzing, 1, 0) != 0) return;
 
             Bitmap analysisImage = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
-                    PerformMeasurementAnalysis(analysisImage);
+                    lock (_analyzerLock)
+                    {
+                        PerformMeasurementAnalysis(analysisImage);
+                        PerformAlignmentAnalysisEx(analysisImage);
+                    }
                 }
                 finally
                 {
                     analysisImage.Dispose();
+                    Interlocked.Exchange(ref _measureAnalyzing, 0);
                 }
             });
         }
@@ -588,6 +450,34 @@ namespace KI_HLADAS.HLT
         private void MeasurementCamera_ErrorOccurred(object sender, string errorMessage)
         {
             RaiseError("측정 카메라 에러: " + errorMessage);
+        }
+
+        private void PerformAlignmentAnalysisEx(Bitmap image)
+        {
+            if (_disposed || _aligner == null) return;
+
+            try
+            {
+                _aligner.SetImage(image);
+                AlignmentResult alignResult = _aligner.SearchLampCenter();
+
+                if (AlignAnalysisCompletedEx != null)
+                {
+                    AlignAnalysisCompletedEx(alignResult);
+                }
+
+                if (_currentState == InspectionState.Aligning)
+                {
+                    CurrentState = InspectionState.AlignmentComplete;
+                }
+            }
+            catch (ObjectDisposedException) { }
+            catch (NullReferenceException) { }
+            catch (Exception ex)
+            {
+                if (!_disposed)
+                    RaiseError("정대 분석 에러: " + ex.Message);
+            }
         }
 
         private void PerformAlignmentAnalysis(Bitmap image)
@@ -599,9 +489,9 @@ namespace KI_HLADAS.HLT
                 _aligner.SetImage(image);
                 AlignmentResult alignResult = _aligner.SearchLampCenter();
 
-                if (OnAlignmentComplete != null)
+                if (AlignAnalysisCompleted != null)
                 {
-                    OnAlignmentComplete(alignResult);
+                    AlignAnalysisCompleted(alignResult);
                 }
 
                 if (_currentState == InspectionState.Aligning)
@@ -635,57 +525,21 @@ namespace KI_HLADAS.HLT
                 }
                 else
                 {
-                    analysisResult = _analyzer.AnalyzeLowBeam(CurrentLampPosition, CurrentAlgorithm);
+                    analysisResult = _analyzer.AnalyzeLowBeam(CurrentLampPosition);
                 }
 
-                System.Diagnostics.Debug.WriteLine(string.Format(
-                    "[HLT] Analysis: IsValid={0}, HotPoint=({1},{2}), HotPointValue={3}",
-                    analysisResult.IsValid,
-                    analysisResult.HotPoint.X, analysisResult.HotPoint.Y,
-                    analysisResult.HotPointValue));
-
-                if (!analysisResult.IsValid)
+                if (!analysisResult.IsValid || analysisResult.HotPointValue < HOTPOINT_MIN_BRIGHTNESS)
                 {
-                    System.Diagnostics.Debug.WriteLine("[HLT] Analysis INVALID — HotPointValue=0 → 이미지가 너무 어둡거나 밝음");
+                    System.Diagnostics.Debug.WriteLine(string.Format(
+                        "[HLT] Analysis SKIP — HotPointValue={0} (min={1})",
+                        analysisResult.HotPointValue, HOTPOINT_MIN_BRIGHTNESS));
                     return;
                 }
 
-                _judgmentEngine = new JudgmentEngine(_calibration, _currentStandard);
-
-                if (CurrentLampPosition == LampPosition.Left)
+                if (MeasureAnalysisCompleted != null)
                 {
-                    _judgmentEngine.OffsetX = _currentModel.OffsetLeftX;
-                    _judgmentEngine.OffsetY = _currentModel.OffsetLeftY;
+                    MeasureAnalysisCompleted(analysisResult);
                 }
-                else
-                {
-                    _judgmentEngine.OffsetX = _currentModel.OffsetRightX;
-                    _judgmentEngine.OffsetY = _currentModel.OffsetRightY;
-                }
-
-                JudgmentResult judgmentResult;
-
-                if (CurrentBeamType == BeamType.HighBeam)
-                {
-                    judgmentResult = _judgmentEngine.JudgeHighBeam(analysisResult, CurrentSide);
-                }
-                else
-                {
-                    judgmentResult = _judgmentEngine.JudgeLowBeam(analysisResult, CurrentSide);
-                }
-
-                System.Diagnostics.Debug.WriteLine(string.Format(
-                    "[HLT] Judgment: CD={0}, Status={1}, CDZero={2}, HotPointValue={3}",
-                    judgmentResult.Candela, judgmentResult.Status,
-                    _calibration != null ? (CurrentBeamType == BeamType.HighBeam ? _calibration.HighCDZero : _calibration.LowCDZero) : -1,
-                    analysisResult.HotPointValue));
-
-                if (OnAnalysisComplete != null)
-                {
-                    OnAnalysisComplete(analysisResult, judgmentResult);
-                }
-
-                PublishToWorker(analysisResult, judgmentResult);
 
                 if (_currentState == InspectionState.Measuring)
                 {
@@ -697,7 +551,7 @@ namespace KI_HLADAS.HLT
             catch (Exception ex)
             {
                 if (!_disposed)
-                    RaiseError("분석 에러: " + ex.Message);
+                    RaiseError("측정 분석 에러: " + ex.Message);
             }
             finally
             {
@@ -705,100 +559,19 @@ namespace KI_HLADAS.HLT
             }
         }
 
-        private void PublishToWorker(AnalysisResult analysis, JudgmentResult judgment)
-        {
-            try
-            {
-                HLT_MSG msg = new HLT_MSG();
-                msg.Command = "Position";
-                msg.XPos = analysis.MeasurementPoint.X.ToString();
-                msg.YPos = analysis.MeasurementPoint.Y.ToString();
-                msg.Status = judgment.Status == JudgmentStatus.Pass ? "OK" : "NG";
-                msg.BeamType = CurrentBeamType == BeamType.HighBeam ? "High" : "Low";
-                msg.Candela = judgment.Candela.ToString();
-                msg.HAngle = string.Format("{0:F2}", judgment.HorizontalDeviation);
-                msg.VAngle = string.Format("{0:F2}", judgment.VerticalDeviation);
-
-                Broker.HLTBroker.Publish(Topics.HLT.Msg, msg);
-            }
-            catch (Exception)
-            {
-            }
-        }
-
-        private IDSCamera GetActiveCamera()
-        {
-            if (_alignmentRunning && _alignmentCamera != null) return _alignmentCamera;
-            if (_measurementRunning && _measurementCamera != null) return _measurementCamera;
-            return null;
-        }
-
-        public bool SetExposureTime(double exposureTimeMs)
-        {
-            IDSCamera camera = GetActiveCamera();
-            if (camera == null) return false;
-            return camera.SetExposureTime(exposureTimeMs);
-        }
-
-        public bool SetGain(int gain)
-        {
-            IDSCamera camera = GetActiveCamera();
-            if (camera == null) return false;
-            return camera.SetGain(gain);
-        }
-
-        public bool SetDarkMode()
-        {
-            IDSCamera camera = GetActiveCamera();
-            if (camera == null) return false;
-            return camera.SetDarkMode();
-        }
-
-        public bool SetAutoExposure(bool enabled, double maxMs = 0)
-        {
-            IDSCamera camera = GetActiveCamera();
-            if (camera == null) return false;
-            bool result = camera.SetAutoExposureEnabled(enabled);
-            if (result && enabled && maxMs > 0)
-            {
-                camera.SetAutoExposureMax(maxMs);
-            }
-            return result;
-        }
-
-        public bool SetAutoGain(bool enabled, int maxPercent = 0)
-        {
-            IDSCamera camera = GetActiveCamera();
-            if (camera == null) return false;
-            bool result = camera.SetAutoGainEnabled(enabled);
-            if (result && enabled && maxPercent > 0)
-            {
-                camera.SetAutoGainMax(maxPercent);
-            }
-            return result;
-        }
-
-        public void ResetFilters()
-        {
-            if (_analyzer != null)
-            {
-                _analyzer.ResetFilters();
-            }
-        }
-
         private void RaiseError(string message)
         {
-            if (OnError != null)
+            if (ErrorOccurred != null)
             {
-                OnError(message);
+                ErrorOccurred(message);
             }
         }
 
         private void RaiseStateChanged(InspectionState newState)
         {
-            if (OnStateChanged != null)
+            if (InspectionStateChanged != null)
             {
-                OnStateChanged(newState);
+                InspectionStateChanged(newState);
             }
         }
 

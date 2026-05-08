@@ -210,12 +210,106 @@ namespace KI_HLADAS.HLT.Models
                 if (pixelValue <= values[i])
                 {
                     double span = (double)(keys[i] - keys[i - 1]) / (values[i] - values[i - 1]);
+                    int nnn = keys[i - 1] + (int)((pixelValue - values[i - 1]) * span);
                     return keys[i - 1] + (int)((pixelValue - values[i - 1]) * span);
                 }
             }
 
             return pixelValue;
         }
+
+        #region 픽셀 → cm 구간 선형 보간 (C++ dCalcDataL/R/U/D 이식)
+
+        // 각도 키 (0°, 1°, 2° → mm 단위: 10m 기준 1° = 174.5mm)
+        private static readonly double[] ANG_KEY = { 0.0, 174.5, 349.0 };
+
+        /// <summary>
+        /// 구간 선형 보간: 픽셀 → mm → cm
+        /// </summary>
+        private static double CalcDirection(int inputPixel, int[] angleVal, bool leftOrUp)
+        {
+            // 영점과 동일하면 0
+            if (inputPixel == angleVal[0]) return 0;
+
+            System.Diagnostics.Debug.WriteLine(string.Format(
+                "[CalcDir] pixel={0} zero={1} pt1={2} pt2={3} dir={4}",
+                inputPixel, angleVal[0], angleVal[1], angleVal[2], leftOrUp ? "L/U" : "R/D"));
+
+            double[] span = new double[2];
+            for (int i = 0; i < 2; i++)
+            {
+                double keyDiff = ANG_KEY[i + 1] - ANG_KEY[i];
+                double valDiff = Math.Abs((double)(angleVal[i + 1] - angleVal[i]));
+                span[i] = valDiff > 0 ? keyDiff / valDiff : 0;
+            }
+
+            double result;
+            if (leftOrUp)
+            {
+                // Left / Up: inputPixel <= Zero && > L1/U1
+                if (inputPixel <= angleVal[0] && inputPixel > angleVal[1])
+                    result = (angleVal[0] - inputPixel) * span[0] + ANG_KEY[0];
+                else
+                    result = (angleVal[1] - inputPixel) * span[1] + ANG_KEY[1];
+            }
+            else
+            {
+                // Right / Down: inputPixel >= Zero && < R1/D1
+                if (inputPixel >= angleVal[0] && inputPixel < angleVal[1])
+                    result = (inputPixel - angleVal[0]) * span[0] + ANG_KEY[0];
+                else
+                    result = (inputPixel - angleVal[1]) * span[1] + ANG_KEY[1];
+            }
+
+            // mm → cm
+            if (result != 0) result = result / 10.0;
+            return result;
+        }
+
+        /// <summary>
+        /// 픽셀 좌표 → cm (구간 선형 보간, High Beam)
+        /// </summary>
+        public void PixelToCmHigh(int pixelX, int pixelY, out double cmX, out double cmY)
+        {
+            if (pixelX <= HighZeroX)
+                cmX = -CalcDirection(pixelX, new int[] { HighZeroX, HighAngleL1X, HighAngleL2X }, true);
+            else
+                cmX = CalcDirection(pixelX, new int[] { HighZeroX, HighAngleR1X, HighAngleR2X }, false);
+
+            if (pixelY <= HighZeroY)
+                cmY = CalcDirection(pixelY, new int[] { HighZeroY, HighAngleU1Y, HighAngleU2Y }, true);
+            else
+                cmY = -CalcDirection(pixelY, new int[] { HighZeroY, HighAngleD1Y, HighAngleD2Y }, false);
+        }
+
+        /// <summary>
+        /// 픽셀 좌표 → cm (구간 선형 보간, Low Beam)
+        /// </summary>
+        public void PixelToCmLow(int pixelX, int pixelY, out double cmX, out double cmY)
+        {
+            if (pixelX <= LowZeroX)
+                cmX = -CalcDirection(pixelX, new int[] { LowZeroX, LowAngleL1X, LowAngleL2X }, true);
+            else
+                cmX = CalcDirection(pixelX, new int[] { LowZeroX, LowAngleR1X, LowAngleR2X }, false);
+
+            if (pixelY <= LowZeroY)
+                cmY = CalcDirection(pixelY, new int[] { LowZeroY, LowAngleU1Y, LowAngleU2Y }, true);
+            else
+                cmY = -CalcDirection(pixelY, new int[] { LowZeroY, LowAngleD1Y, LowAngleD2Y }, false);
+        }
+
+        /// <summary>
+        /// 픽셀 좌표 → cm (BeamType에 따라 분기)
+        /// </summary>
+        public void PixelToCm(int pixelX, int pixelY, bool isHighBeam, out double cmX, out double cmY)
+        {
+            if (isHighBeam)
+                PixelToCmHigh(pixelX, pixelY, out cmX, out cmY);
+            else
+                PixelToCmLow(pixelX, pixelY, out cmX, out cmY);
+        }
+
+        #endregion
 
         public int PixelToCandelaHigh(int pixelValue)
         {
@@ -417,6 +511,43 @@ namespace KI_HLADAS.HLT.Models
             IniFileHelper.WriteInt("LOW_ANGLE", "DOWN1_Y", LowAngleD1Y, filePath);
             IniFileHelper.WriteInt("LOW_ANGLE", "DOWN2_X", LowAngleD2X, filePath);
             IniFileHelper.WriteInt("LOW_ANGLE", "DOWN2_Y", LowAngleD2Y, filePath);
+        }
+
+        /// <summary>
+        /// 다른 CalibrationData의 값을 이 객체에 복사 (객체 참조 유지용)
+        /// </summary>
+        public void CopyTo(CalibrationData target)
+        {
+            if (target == null) return;
+            target.HighZeroX = HighZeroX; target.HighZeroY = HighZeroY;
+            target.HighAngleL1X = HighAngleL1X; target.HighAngleL1Y = HighAngleL1Y;
+            target.HighAngleL2X = HighAngleL2X; target.HighAngleL2Y = HighAngleL2Y;
+            target.HighAngleR1X = HighAngleR1X; target.HighAngleR1Y = HighAngleR1Y;
+            target.HighAngleR2X = HighAngleR2X; target.HighAngleR2Y = HighAngleR2Y;
+            target.HighAngleU1X = HighAngleU1X; target.HighAngleU1Y = HighAngleU1Y;
+            target.HighAngleU2X = HighAngleU2X; target.HighAngleU2Y = HighAngleU2Y;
+            target.HighAngleD1X = HighAngleD1X; target.HighAngleD1Y = HighAngleD1Y;
+            target.HighAngleD2X = HighAngleD2X; target.HighAngleD2Y = HighAngleD2Y;
+            target.HighCDZero = HighCDZero;
+            if (HighCD != null) { target.HighCD = (int[])HighCD.Clone(); }
+
+            target.LowZeroX = LowZeroX; target.LowZeroY = LowZeroY;
+            target.LowAngleL1X = LowAngleL1X; target.LowAngleL1Y = LowAngleL1Y;
+            target.LowAngleL2X = LowAngleL2X; target.LowAngleL2Y = LowAngleL2Y;
+            target.LowAngleR1X = LowAngleR1X; target.LowAngleR1Y = LowAngleR1Y;
+            target.LowAngleR2X = LowAngleR2X; target.LowAngleR2Y = LowAngleR2Y;
+            target.LowAngleU1X = LowAngleU1X; target.LowAngleU1Y = LowAngleU1Y;
+            target.LowAngleU2X = LowAngleU2X; target.LowAngleU2Y = LowAngleU2Y;
+            target.LowAngleD1X = LowAngleD1X; target.LowAngleD1Y = LowAngleD1Y;
+            target.LowAngleD2X = LowAngleD2X; target.LowAngleD2Y = LowAngleD2Y;
+            target.LowCDZero = LowCDZero;
+            target.LowCD2000 = LowCD2000; target.LowCD5000 = LowCD5000;
+            target.LowCD8000 = LowCD8000; target.LowCD10000 = LowCD10000;
+            target.LowCD15000 = LowCD15000;
+            if (LowCD != null) { target.LowCD = (int[])LowCD.Clone(); }
+
+            if (HighCDKeys != null) { target.HighCDKeys = (int[])HighCDKeys.Clone(); }
+            if (LowCDKeys != null) { target.LowCDKeys = (int[])LowCDKeys.Clone(); }
         }
 
         public void SaveToIni(string filePath)

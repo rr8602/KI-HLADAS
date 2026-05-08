@@ -62,7 +62,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
         private double _lineThAvg = 20.0;
         private LineSegment[] _avgLines = new LineSegment[2];
 
-        private ModelParameter _currentModelParameter;
+        private ST_MODEL _currentModel;
+        private bool _hasModel;
 
         private Point2f _previousMeasurementPoint;
         private int _previousValueFailCount = 0;
@@ -84,18 +85,14 @@ namespace KI_HLADAS.HLT.ImageProcessing
             get { return _currentImage != null ? _currentImage.Height : 0; }
         }
 
-        public void ApplyModelParameter(ModelParameter param)
+        public void ApplyModelParameter(ST_MODEL model)
         {
-            _currentModelParameter = param;
-            SetHotPointFilterParams(param.HotPointFilterCount, param.HotPointThreshold);
-            SetCrossPointFilterParams(param.CutoffLineFilterCount, param.CutoffLineThreshold);
-            SetLineFilterParams(param.CutoffLineFilterCount, param.CutoffLineThreshold);
+            _currentModel = model;
+            _hasModel = true;
+            SetHotPointFilterParams(model.ADM_HP_FILTER_CNT, model.ADM_HP_THRESHOLD);
+            SetCrossPointFilterParams(model.ADM_CL_FILTER_CNT, model.ADM_CL_THRESHOLD);
+            SetLineFilterParams(model.ADM_CL_FILTER_CNT, model.ADM_CL_THRESHOLD);
             ResetFilters();
-        }
-
-        public ModelParameter CurrentModelParameter
-        {
-            get { return _currentModelParameter; }
         }
 
         public void SetHotPointFilterParams(int windowLen, double threshold)
@@ -166,6 +163,49 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
         }
 
+        /*public (OpenCvSharp.Point position, int value) FindHotPoint(int margin = 0)
+        {
+            if (_grayImage == null)
+                return (new OpenCvSharp.Point(0, 0), 0);
+
+            Mat searchArea = _grayImage;
+            int offsetX = 0, offsetY = 0;
+
+            if (margin > 0)
+            {
+                int x = margin;
+                int y = margin;
+                int w = _grayImage.Width - 2 * margin;
+                int h = _grayImage.Height - 2 * margin;
+
+                if (w > 0 && h > 0)
+                {
+                    searchArea = new Mat(_grayImage, new Rect(x, y, w, h));
+                    offsetX = x;
+                    offsetY = y;
+                }
+            }
+
+            // 원본에서 최대 밝기값 취득
+            double originalMaxVal;
+            Cv2.MinMaxLoc(searchArea, out double _, out originalMaxVal, out OpenCvSharp.Point _, out OpenCvSharp.Point _);
+
+            // 블러 처리: 포화 영역에서 중심이 가장 밝아지도록 (위치용)
+            Mat blurred = new Mat();
+            Cv2.GaussianBlur(searchArea, blurred, new OpenCvSharp.Size(31, 31), 0);
+
+            OpenCvSharp.Point maxLoc;
+            Cv2.MinMaxLoc(blurred, out double _, out double _, out OpenCvSharp.Point _, out maxLoc);
+            blurred.Dispose();
+
+            var hotPoint = new OpenCvSharp.Point(maxLoc.X + offsetX, maxLoc.Y + offsetY);
+
+            if (margin > 0 && searchArea != _grayImage)
+                searchArea.Dispose();
+
+            return (hotPoint, (int)originalMaxVal);
+        }*/
+
         public (OpenCvSharp.Point position, int value) FindHotPoint(int margin = 0)
         {
             if (_grayImage == null)
@@ -189,14 +229,32 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 }
             }
 
+            // 🔥 5x5 합 필터
+            Mat sumMat = new Mat();
+
+            // 🔥 normalize = false 추가!
+            Cv2.BoxFilter(
+                searchArea,
+                sumMat,
+                MatType.CV_32F,
+                new OpenCvSharp.Size(5, 5),
+                normalize: false
+            );
+
+            // 최대값 위치 찾기
             double maxVal;
             OpenCvSharp.Point maxLoc;
-            Cv2.MinMaxLoc(searchArea, out double _, out maxVal, out OpenCvSharp.Point _, out maxLoc);
+            Cv2.MinMaxLoc(sumMat, out _, out maxVal, out _, out maxLoc);
 
             var hotPoint = new OpenCvSharp.Point(maxLoc.X + offsetX, maxLoc.Y + offsetY);
 
+            sumMat.Dispose();
+
             if (margin > 0 && searchArea != _grayImage)
                 searchArea.Dispose();
+
+            // 원본 이미지에서 해당 위치의 실제 픽셀값 (0~255)
+            //int originalPixelValue = (int)_grayImage.At<byte>(hotPoint.Y, hotPoint.X);
 
             return (hotPoint, (int)maxVal);
         }
@@ -514,14 +572,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return _avgLines[lineIndex];
         }
 
-        public AnalysisResult Analyze(BeamType beamType = BeamType.LowBeam)
-        {
-            if (beamType == BeamType.LowBeam)
-                return AnalyzeLowBeam(LampPosition.Left, null);
-            else
-                return AnalyzeHighBeam();
-        }
-
         public AnalysisResult AnalyzeLowBeam(LampPosition lampPosition, CutoffAlgorithm? algorithm = null)
         {
             var result = new AnalysisResult();
@@ -534,7 +584,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
 
             CutoffAlgorithm useAlgorithm = algorithm.HasValue ? algorithm.Value :
-                (_currentModelParameter != null ? _currentModelParameter.CutoffAlgorithmType : CutoffAlgorithm.Edge);
+                (_hasModel ? (CutoffAlgorithm)_currentModel.ADM_CUTOFF_TYPE : CutoffAlgorithm.None);
 
             var (hotPoint, hotPointValue) = FindHotPoint();
             result.HotPoint = ApplyHotPointFilter(hotPoint);
@@ -542,6 +592,12 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             var cutoffLines = FindCutoffLines();
             result.CutoffLines = cutoffLines;
+
+            System.Diagnostics.Debug.WriteLine(string.Format(
+                "[CutoffDebug] Algorithm={0}, CutoffLines={1}, HasModel={2}, ADM_CUTOFF_TYPE={3}, CrossPoints={4}, HotPoint=({5},{6})",
+                useAlgorithm, cutoffLines.Count, _hasModel, _currentModel.ADM_CUTOFF_TYPE,
+                result.CrossPoints.Count,
+                result.HotPoint.X, result.HotPoint.Y));
 
             if (cutoffLines.Count >= 2)
             {
@@ -570,10 +626,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             result.UsedAlgorithm = useAlgorithm;
 
-            if (_currentModelParameter != null && _currentModelParameter.UsePreviousValue)
-            {
-                result = HandlePreviousValue(result);
-            }
+            result = HandlePreviousValue(result);
 
             return result;
         }
@@ -593,12 +646,57 @@ namespace KI_HLADAS.HLT.ImageProcessing
             result.HotPoint = ApplyHotPointFilter(hotPoint);
             result.HotPointValue = hotPointValue;
 
-            // High beam: 측정점 = Hot Point
-            result.MeasurementPoint = new Point2f(result.HotPoint.X, result.HotPoint.Y);
+            // High beam: 측정점 = Hot Point (ApplyLock으로 프레임 간 떨림 억제)
+            result.MeasurementPoint = ApplyLock(new Point2f(result.HotPoint.X, result.HotPoint.Y));
             result.IsValid = hotPointValue > 0;
             result.UsedAlgorithm = CutoffAlgorithm.None;
 
             return result;
+        }
+
+        // 공통 Lock 필터 — 미세 떨림 무시, 연속 N프레임 변화만 반영
+        private const float LOCK_THRESHOLD = 15f;
+        private const int LOCK_CONFIRM_FRAMES = 5;
+        private Point2f _lockedPoint = new Point2f(0, 0);
+        private bool _pointLocked = false;
+        private int _lockBreakCount = 0;
+        private Point2f _lockCandidate = new Point2f(0, 0);
+
+        private Point2f ApplyLock(Point2f raw)
+        {
+            if (!_pointLocked)
+            {
+                _lockedPoint = raw;
+                _pointLocked = true;
+                _lockBreakCount = 0;
+                return _lockedPoint;
+            }
+
+            float dx = Math.Abs(raw.X - _lockedPoint.X);
+            float dy = Math.Abs(raw.Y - _lockedPoint.Y);
+
+            if (dx > LOCK_THRESHOLD || dy > LOCK_THRESHOLD)
+            {
+                _lockBreakCount++;
+                _lockCandidate = raw;
+                if (_lockBreakCount >= LOCK_CONFIRM_FRAMES)
+                {
+                    _lockedPoint = _lockCandidate;
+                    _lockBreakCount = 0;
+                }
+            }
+            else
+            {
+                _lockBreakCount = 0;
+            }
+
+            return _lockedPoint;
+        }
+
+        public void ResetLock()
+        {
+            _pointLocked = false;
+            _lockBreakCount = 0;
         }
 
         private AnalysisResult CalculateAlgoNone(AnalysisResult result, LampPosition lampPosition)
@@ -606,31 +704,31 @@ namespace KI_HLADAS.HLT.ImageProcessing
             int offsetX = GetOffsetX(lampPosition);
             int offsetY = GetOffsetY(lampPosition);
 
-            result.MeasurementPoint = new Point2f(
+            Point2f raw = new Point2f(
                 result.HotPoint.X + offsetX,
                 result.HotPoint.Y + offsetY);
 
+            result.MeasurementPoint = ApplyLock(raw);
             result.IsValid = result.HotPointValue > 0;
-            result.Message = "Algorithm: None (Fixed Offset)";
+            result.Message = "Algorithm: None";
 
             return result;
         }
 
         private AnalysisResult CalculateAlgoEdge(AnalysisResult result, LampPosition lampPosition)
         {
-            if (result.CutoffLines.Count >= 2)
+            System.Diagnostics.Debug.WriteLine($"[EDGE] CutoffLines={result.CutoffLines.Count} CrossPoints={result.CrossPoints.Count} Locked={_pointLocked}");
+            if (result.CutoffLines.Count >= 2 && result.CrossPoints.Count > 0)
             {
-                if (result.CrossPoints.Count > 0)
-                {
-                    result.MeasurementPoint = result.CrossPoints[0];
-                    result.IsValid = true;
-                    result.Message = "Algorithm: Edge (Cutoff Line Intersection)";
-                }
-                else
-                {
-                    result.IsValid = false;
-                    result.Message = "Unable to find cutoff line intersection";
-                }
+                result.MeasurementPoint = ApplyLock(result.CrossPoints[0]);
+                result.IsValid = true;
+                result.Message = "Algorithm: Edge";
+            }
+            else if (_pointLocked)
+            {
+                result.MeasurementPoint = _lockedPoint;
+                result.IsValid = true;
+                result.Message = "Algorithm: Edge (Locked)";
             }
             else
             {
@@ -647,9 +745,16 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 var line = result.CutoffLines[0];
                 double y = -(line.A * result.HotPoint.X + line.C) / line.B;
 
-                result.MeasurementPoint = new Point2f(result.HotPoint.X, (float)y);
+                Point2f raw = new Point2f(result.HotPoint.X, (float)y);
+                result.MeasurementPoint = ApplyLock(raw);
                 result.IsValid = true;
                 result.Message = "Algorithm: Fog";
+            }
+            else if (_pointLocked)
+            {
+                result.MeasurementPoint = _lockedPoint;
+                result.IsValid = true;
+                result.Message = "Algorithm: Fog (Locked)";
             }
             else
             {
@@ -679,11 +784,12 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             if (_autoOffsetCalculated)
             {
-                result.MeasurementPoint = new Point2f(
+                Point2f raw = new Point2f(
                     result.HotPoint.X + _autoOffsetX,
                     result.HotPoint.Y + _autoOffsetY);
+                result.MeasurementPoint = ApplyLock(raw);
                 result.IsValid = true;
-                result.Message = "Algorithm: Combined (Auto Offset + Fog)";
+                result.Message = "Algorithm: Combined";
             }
             else
             {
@@ -695,22 +801,16 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private int GetOffsetX(LampPosition lampPosition)
         {
-            if (_currentModelParameter == null)
-                return 0;
-
+            if (!_hasModel) return 0;
             return lampPosition == LampPosition.Left ?
-                _currentModelParameter.OffsetLeftX :
-                _currentModelParameter.OffsetRightX;
+                _currentModel.ADM_OFFSET_LX : _currentModel.ADM_OFFSET_RX;
         }
 
         private int GetOffsetY(LampPosition lampPosition)
         {
-            if (_currentModelParameter == null)
-                return 0;
-
+            if (!_hasModel) return 0;
             return lampPosition == LampPosition.Left ?
-                _currentModelParameter.OffsetLeftY :
-                _currentModelParameter.OffsetRightY;
+                _currentModel.ADM_OFFSET_LY : _currentModel.ADM_OFFSET_RY;
         }
 
         private AnalysisResult HandlePreviousValue(AnalysisResult currentResult)
@@ -733,7 +833,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             {
                 _previousValueFailCount++;
 
-                if (_previousValueFailCount <= (_currentModelParameter != null ? _currentModelParameter.PreviousValueMaxCount : 10))
+                if (_previousValueFailCount <= 10)
                 {
                     currentResult.MeasurementPoint = _previousMeasurementPoint;
                     currentResult.IsValid = true;

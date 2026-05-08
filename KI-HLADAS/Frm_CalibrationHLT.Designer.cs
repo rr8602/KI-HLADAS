@@ -19,9 +19,53 @@ namespace KI_HLADAS
             this.panelInfo = new System.Windows.Forms.Panel();
             this.lblHotPoint = new System.Windows.Forms.Label();
             this.lblPixelValue = new System.Windows.Forms.Label();
+            this.lblCrossline = new System.Windows.Forms.Label();
             this.lblCandelaValue = new System.Windows.Forms.Label();
             this.panelRight = new System.Windows.Forms.Panel();
             this.tabCalibration = new System.Windows.Forms.TabControl();
+            this.tabLow = new System.Windows.Forms.TabPage();
+            this.btnOffsetAdjust = new System.Windows.Forms.Button();
+            this.grpLowCD = new System.Windows.Forms.GroupBox();
+            this.btnLowCDZero = new System.Windows.Forms.Button();
+            this.btnLowCD0 = new System.Windows.Forms.Button();
+            this.lblLowCDVal0 = new System.Windows.Forms.Label();
+            this.btnLowCD1 = new System.Windows.Forms.Button();
+            this.lblLowCDVal1 = new System.Windows.Forms.Label();
+            this.btnLowCD2 = new System.Windows.Forms.Button();
+            this.lblLowCDVal2 = new System.Windows.Forms.Label();
+            this.btnLowCD3 = new System.Windows.Forms.Button();
+            this.lblLowCDVal3 = new System.Windows.Forms.Label();
+            this.btnLowCD4 = new System.Windows.Forms.Button();
+            this.lblLowCDVal4 = new System.Windows.Forms.Label();
+            this.btnLowCD5 = new System.Windows.Forms.Button();
+            this.lblLowCDVal5 = new System.Windows.Forms.Label();
+            this.btnLowCD6 = new System.Windows.Forms.Button();
+            this.lblLowCDVal6 = new System.Windows.Forms.Label();
+            this.btnLowCD7 = new System.Windows.Forms.Button();
+            this.lblLowCDVal7 = new System.Windows.Forms.Label();
+            this.btnLowCD8 = new System.Windows.Forms.Button();
+            this.lblLowCDVal8 = new System.Windows.Forms.Label();
+            this.btnLowCD9 = new System.Windows.Forms.Button();
+            this.lblLowCDVal9 = new System.Windows.Forms.Label();
+            this.grpLowAngle = new System.Windows.Forms.GroupBox();
+            this.btnLowAngleZero = new System.Windows.Forms.Button();
+            this.btnLowAngleU2 = new System.Windows.Forms.Button();
+            this.btnLowAngleU1 = new System.Windows.Forms.Button();
+            this.btnLowAngleL2 = new System.Windows.Forms.Button();
+            this.btnLowAngleL1 = new System.Windows.Forms.Button();
+            this.btnLowAngleR1 = new System.Windows.Forms.Button();
+            this.btnLowAngleR2 = new System.Windows.Forms.Button();
+            this.btnLowAngleD1 = new System.Windows.Forms.Button();
+            this.btnLowAngleD2 = new System.Windows.Forms.Button();
+            this.lblLowZeroVal = new System.Windows.Forms.Label();
+            this.lblLowU2Val = new System.Windows.Forms.Label();
+            this.lblLowU1Val = new System.Windows.Forms.Label();
+            this.lblLowL2Val = new System.Windows.Forms.Label();
+            this.lblLowL1Val = new System.Windows.Forms.Label();
+            this.lblLowR1Val = new System.Windows.Forms.Label();
+            this.lblLowR2Val = new System.Windows.Forms.Label();
+            this.lblLowD1Val = new System.Windows.Forms.Label();
+            this.lblLowD2Val = new System.Windows.Forms.Label();
             this.tabHigh = new System.Windows.Forms.TabPage();
             this.grpHighCD = new System.Windows.Forms.GroupBox();
             this.btnHighCDZero = new System.Windows.Forms.Button();
@@ -64,62 +108,19 @@ namespace KI_HLADAS
             this.lblHighR2Val = new System.Windows.Forms.Label();
             this.lblHighD1Val = new System.Windows.Forms.Label();
             this.lblHighD2Val = new System.Windows.Forms.Label();
-            this.tabLow = new System.Windows.Forms.TabPage();
-            this.grpLowCD = new System.Windows.Forms.GroupBox();
-            this.btnLowCDZero = new System.Windows.Forms.Button();
-            this.btnLowCD0 = new System.Windows.Forms.Button();
-            this.lblLowCDVal0 = new System.Windows.Forms.Label();
-            this.btnLowCD1 = new System.Windows.Forms.Button();
-            this.lblLowCDVal1 = new System.Windows.Forms.Label();
-            this.btnLowCD2 = new System.Windows.Forms.Button();
-            this.lblLowCDVal2 = new System.Windows.Forms.Label();
-            this.btnLowCD3 = new System.Windows.Forms.Button();
-            this.lblLowCDVal3 = new System.Windows.Forms.Label();
-            this.btnLowCD4 = new System.Windows.Forms.Button();
-            this.lblLowCDVal4 = new System.Windows.Forms.Label();
-            this.btnLowCD5 = new System.Windows.Forms.Button();
-            this.lblLowCDVal5 = new System.Windows.Forms.Label();
-            this.btnLowCD6 = new System.Windows.Forms.Button();
-            this.lblLowCDVal6 = new System.Windows.Forms.Label();
-            this.btnLowCD7 = new System.Windows.Forms.Button();
-            this.lblLowCDVal7 = new System.Windows.Forms.Label();
-            this.btnLowCD8 = new System.Windows.Forms.Button();
-            this.lblLowCDVal8 = new System.Windows.Forms.Label();
-            this.btnLowCD9 = new System.Windows.Forms.Button();
-            this.lblLowCDVal9 = new System.Windows.Forms.Label();
-            this.grpLowAngle = new System.Windows.Forms.GroupBox();
-            this.btnLowAngleZero = new System.Windows.Forms.Button();
-            this.btnLowAngleU2 = new System.Windows.Forms.Button();
-            this.btnLowAngleU1 = new System.Windows.Forms.Button();
-            this.btnLowAngleL2 = new System.Windows.Forms.Button();
-            this.btnLowAngleL1 = new System.Windows.Forms.Button();
-            this.btnLowAngleR1 = new System.Windows.Forms.Button();
-            this.btnLowAngleR2 = new System.Windows.Forms.Button();
-            this.btnLowAngleD1 = new System.Windows.Forms.Button();
-            this.btnLowAngleD2 = new System.Windows.Forms.Button();
-            this.lblLowZeroVal = new System.Windows.Forms.Label();
-            this.lblLowU2Val = new System.Windows.Forms.Label();
-            this.lblLowU1Val = new System.Windows.Forms.Label();
-            this.lblLowL2Val = new System.Windows.Forms.Label();
-            this.lblLowL1Val = new System.Windows.Forms.Label();
-            this.lblLowR1Val = new System.Windows.Forms.Label();
-            this.lblLowR2Val = new System.Windows.Forms.Label();
-            this.lblLowD1Val = new System.Windows.Forms.Label();
-            this.lblLowD2Val = new System.Windows.Forms.Label();
             this.panelRightBottom = new System.Windows.Forms.Panel();
             this.btnSave = new System.Windows.Forms.Button();
-            this.btnInitialize = new System.Windows.Forms.Button();
             this.timerUpdate = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.picCameraView)).BeginInit();
             this.panelInfo.SuspendLayout();
             this.panelRight.SuspendLayout();
             this.tabCalibration.SuspendLayout();
-            this.tabHigh.SuspendLayout();
-            this.grpHighCD.SuspendLayout();
-            this.grpHighAngle.SuspendLayout();
             this.tabLow.SuspendLayout();
             this.grpLowCD.SuspendLayout();
             this.grpLowAngle.SuspendLayout();
+            this.tabHigh.SuspendLayout();
+            this.grpHighCD.SuspendLayout();
+            this.grpHighAngle.SuspendLayout();
             this.panelRightBottom.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -139,6 +140,7 @@ namespace KI_HLADAS
             this.panelInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(35)))), ((int)(((byte)(38)))));
             this.panelInfo.Controls.Add(this.lblHotPoint);
             this.panelInfo.Controls.Add(this.lblPixelValue);
+            this.panelInfo.Controls.Add(this.lblCrossline);
             this.panelInfo.Controls.Add(this.lblCandelaValue);
             this.panelInfo.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelInfo.Location = new System.Drawing.Point(0, 795);
@@ -166,6 +168,16 @@ namespace KI_HLADAS
             this.lblPixelValue.TabIndex = 1;
             this.lblPixelValue.Text = "Pixel Value: -";
             // 
+            // lblCrossline
+            // 
+            this.lblCrossline.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.lblCrossline.ForeColor = System.Drawing.Color.DeepPink;
+            this.lblCrossline.Location = new System.Drawing.Point(280, 28);
+            this.lblCrossline.Name = "lblCrossline";
+            this.lblCrossline.Size = new System.Drawing.Size(280, 22);
+            this.lblCrossline.TabIndex = 3;
+            this.lblCrossline.Text = "Crossline: (-, -)";
+            // 
             // lblCandelaValue
             // 
             this.lblCandelaValue.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
@@ -190,8 +202,8 @@ namespace KI_HLADAS
             // 
             // tabCalibration
             // 
-            this.tabCalibration.Controls.Add(this.tabHigh);
             this.tabCalibration.Controls.Add(this.tabLow);
+            this.tabCalibration.Controls.Add(this.tabHigh);
             this.tabCalibration.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabCalibration.Font = new System.Drawing.Font("맑은 고딕", 10F, System.Drawing.FontStyle.Bold);
             this.tabCalibration.Location = new System.Drawing.Point(5, 5);
@@ -199,6 +211,611 @@ namespace KI_HLADAS
             this.tabCalibration.SelectedIndex = 0;
             this.tabCalibration.Size = new System.Drawing.Size(440, 784);
             this.tabCalibration.TabIndex = 0;
+            this.tabCalibration.SelectedIndexChanged += new System.EventHandler(this.tabCalibration_SelectedIndexChanged);
+            // 
+            // tabLow
+            // 
+            this.tabLow.AutoScroll = true;
+            this.tabLow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
+            this.tabLow.Controls.Add(this.btnOffsetAdjust);
+            this.tabLow.Controls.Add(this.grpLowCD);
+            this.tabLow.Controls.Add(this.grpLowAngle);
+            this.tabLow.Location = new System.Drawing.Point(4, 26);
+            this.tabLow.Name = "tabLow";
+            this.tabLow.Padding = new System.Windows.Forms.Padding(3);
+            this.tabLow.Size = new System.Drawing.Size(432, 754);
+            this.tabLow.TabIndex = 1;
+            this.tabLow.Text = "하향등 (Low)";
+            // 
+            // btnOffsetAdjust
+            // 
+            this.btnOffsetAdjust.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnOffsetAdjust.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnOffsetAdjust.FlatAppearance.BorderSize = 0;
+            this.btnOffsetAdjust.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnOffsetAdjust.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.btnOffsetAdjust.ForeColor = System.Drawing.Color.White;
+            this.btnOffsetAdjust.Location = new System.Drawing.Point(21, 655);
+            this.btnOffsetAdjust.Name = "btnOffsetAdjust";
+            this.btnOffsetAdjust.Size = new System.Drawing.Size(390, 40);
+            this.btnOffsetAdjust.TabIndex = 9;
+            this.btnOffsetAdjust.Text = "오프셋 조정";
+            this.btnOffsetAdjust.UseVisualStyleBackColor = false;
+            this.btnOffsetAdjust.Click += new System.EventHandler(this.btnOffsetAdjust_Click);
+            // 
+            // grpLowCD
+            // 
+            this.grpLowCD.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.grpLowCD.Controls.Add(this.btnLowCDZero);
+            this.grpLowCD.Controls.Add(this.btnLowCD0);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal0);
+            this.grpLowCD.Controls.Add(this.btnLowCD1);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal1);
+            this.grpLowCD.Controls.Add(this.btnLowCD2);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal2);
+            this.grpLowCD.Controls.Add(this.btnLowCD3);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal3);
+            this.grpLowCD.Controls.Add(this.btnLowCD4);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal4);
+            this.grpLowCD.Controls.Add(this.btnLowCD5);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal5);
+            this.grpLowCD.Controls.Add(this.btnLowCD6);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal6);
+            this.grpLowCD.Controls.Add(this.btnLowCD7);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal7);
+            this.grpLowCD.Controls.Add(this.btnLowCD8);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal8);
+            this.grpLowCD.Controls.Add(this.btnLowCD9);
+            this.grpLowCD.Controls.Add(this.lblLowCDVal9);
+            this.grpLowCD.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.grpLowCD.ForeColor = System.Drawing.Color.White;
+            this.grpLowCD.Location = new System.Drawing.Point(6, 6);
+            this.grpLowCD.Name = "grpLowCD";
+            this.grpLowCD.Size = new System.Drawing.Size(650, 280);
+            this.grpLowCD.TabIndex = 0;
+            this.grpLowCD.TabStop = false;
+            this.grpLowCD.Text = "광도 교정 (CD)";
+            // 
+            // btnLowCDZero
+            // 
+            this.btnLowCDZero.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(100)))), ((int)(((byte)(30)))));
+            this.btnLowCDZero.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCDZero.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCDZero.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCDZero.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCDZero.ForeColor = System.Drawing.Color.White;
+            this.btnLowCDZero.Location = new System.Drawing.Point(10, 25);
+            this.btnLowCDZero.Name = "btnLowCDZero";
+            this.btnLowCDZero.Size = new System.Drawing.Size(80, 35);
+            this.btnLowCDZero.TabIndex = 0;
+            this.btnLowCDZero.Text = "ZERO";
+            this.btnLowCDZero.UseVisualStyleBackColor = false;
+            // 
+            // btnLowCD0
+            // 
+            this.btnLowCD0.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD0.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD0.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD0.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD0.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD0.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD0.Location = new System.Drawing.Point(10, 72);
+            this.btnLowCD0.Name = "btnLowCD0";
+            this.btnLowCD0.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD0.TabIndex = 1;
+            this.btnLowCD0.Text = "2000";
+            this.btnLowCD0.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal0
+            // 
+            this.lblLowCDVal0.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal0.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal0.Location = new System.Drawing.Point(10, 110);
+            this.lblLowCDVal0.Name = "lblLowCDVal0";
+            this.lblLowCDVal0.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal0.TabIndex = 2;
+            this.lblLowCDVal0.Text = "0";
+            this.lblLowCDVal0.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD1
+            // 
+            this.btnLowCD1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD1.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD1.Location = new System.Drawing.Point(90, 72);
+            this.btnLowCD1.Name = "btnLowCD1";
+            this.btnLowCD1.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD1.TabIndex = 3;
+            this.btnLowCD1.Text = "5000";
+            this.btnLowCD1.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal1
+            // 
+            this.lblLowCDVal1.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal1.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal1.Location = new System.Drawing.Point(90, 110);
+            this.lblLowCDVal1.Name = "lblLowCDVal1";
+            this.lblLowCDVal1.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal1.TabIndex = 4;
+            this.lblLowCDVal1.Text = "0";
+            this.lblLowCDVal1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD2
+            // 
+            this.btnLowCD2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD2.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD2.Location = new System.Drawing.Point(170, 72);
+            this.btnLowCD2.Name = "btnLowCD2";
+            this.btnLowCD2.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD2.TabIndex = 5;
+            this.btnLowCD2.Text = "8000";
+            this.btnLowCD2.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal2
+            // 
+            this.lblLowCDVal2.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal2.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal2.Location = new System.Drawing.Point(170, 110);
+            this.lblLowCDVal2.Name = "lblLowCDVal2";
+            this.lblLowCDVal2.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal2.TabIndex = 6;
+            this.lblLowCDVal2.Text = "0";
+            this.lblLowCDVal2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD3
+            // 
+            this.btnLowCD3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD3.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD3.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD3.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD3.Location = new System.Drawing.Point(250, 72);
+            this.btnLowCD3.Name = "btnLowCD3";
+            this.btnLowCD3.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD3.TabIndex = 7;
+            this.btnLowCD3.Text = "10000";
+            this.btnLowCD3.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal3
+            // 
+            this.lblLowCDVal3.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal3.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal3.Location = new System.Drawing.Point(250, 110);
+            this.lblLowCDVal3.Name = "lblLowCDVal3";
+            this.lblLowCDVal3.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal3.TabIndex = 8;
+            this.lblLowCDVal3.Text = "0";
+            this.lblLowCDVal3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD4
+            // 
+            this.btnLowCD4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD4.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD4.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD4.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD4.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD4.Location = new System.Drawing.Point(330, 72);
+            this.btnLowCD4.Name = "btnLowCD4";
+            this.btnLowCD4.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD4.TabIndex = 9;
+            this.btnLowCD4.Text = "15000";
+            this.btnLowCD4.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal4
+            // 
+            this.lblLowCDVal4.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal4.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal4.Location = new System.Drawing.Point(330, 110);
+            this.lblLowCDVal4.Name = "lblLowCDVal4";
+            this.lblLowCDVal4.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal4.TabIndex = 10;
+            this.lblLowCDVal4.Text = "0";
+            this.lblLowCDVal4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD5
+            // 
+            this.btnLowCD5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD5.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD5.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD5.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD5.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD5.Location = new System.Drawing.Point(10, 167);
+            this.btnLowCD5.Name = "btnLowCD5";
+            this.btnLowCD5.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD5.TabIndex = 11;
+            this.btnLowCD5.Text = "20000";
+            this.btnLowCD5.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal5
+            // 
+            this.lblLowCDVal5.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal5.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal5.Location = new System.Drawing.Point(10, 205);
+            this.lblLowCDVal5.Name = "lblLowCDVal5";
+            this.lblLowCDVal5.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal5.TabIndex = 12;
+            this.lblLowCDVal5.Text = "0";
+            this.lblLowCDVal5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD6
+            // 
+            this.btnLowCD6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD6.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD6.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD6.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD6.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD6.Location = new System.Drawing.Point(90, 167);
+            this.btnLowCD6.Name = "btnLowCD6";
+            this.btnLowCD6.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD6.TabIndex = 13;
+            this.btnLowCD6.Text = "25000";
+            this.btnLowCD6.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal6
+            // 
+            this.lblLowCDVal6.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal6.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal6.Location = new System.Drawing.Point(90, 205);
+            this.lblLowCDVal6.Name = "lblLowCDVal6";
+            this.lblLowCDVal6.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal6.TabIndex = 14;
+            this.lblLowCDVal6.Text = "0";
+            this.lblLowCDVal6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD7
+            // 
+            this.btnLowCD7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD7.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD7.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD7.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD7.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD7.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD7.Location = new System.Drawing.Point(170, 167);
+            this.btnLowCD7.Name = "btnLowCD7";
+            this.btnLowCD7.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD7.TabIndex = 15;
+            this.btnLowCD7.Text = "30000";
+            this.btnLowCD7.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal7
+            // 
+            this.lblLowCDVal7.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal7.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal7.Location = new System.Drawing.Point(170, 205);
+            this.lblLowCDVal7.Name = "lblLowCDVal7";
+            this.lblLowCDVal7.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal7.TabIndex = 16;
+            this.lblLowCDVal7.Text = "0";
+            this.lblLowCDVal7.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD8
+            // 
+            this.btnLowCD8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD8.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD8.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD8.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD8.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD8.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD8.Location = new System.Drawing.Point(250, 167);
+            this.btnLowCD8.Name = "btnLowCD8";
+            this.btnLowCD8.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD8.TabIndex = 17;
+            this.btnLowCD8.Text = "35000";
+            this.btnLowCD8.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal8
+            // 
+            this.lblLowCDVal8.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal8.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal8.Location = new System.Drawing.Point(250, 205);
+            this.lblLowCDVal8.Name = "lblLowCDVal8";
+            this.lblLowCDVal8.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal8.TabIndex = 18;
+            this.lblLowCDVal8.Text = "0";
+            this.lblLowCDVal8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLowCD9
+            // 
+            this.btnLowCD9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowCD9.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowCD9.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowCD9.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowCD9.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowCD9.ForeColor = System.Drawing.Color.White;
+            this.btnLowCD9.Location = new System.Drawing.Point(330, 167);
+            this.btnLowCD9.Name = "btnLowCD9";
+            this.btnLowCD9.Size = new System.Drawing.Size(75, 35);
+            this.btnLowCD9.TabIndex = 19;
+            this.btnLowCD9.Text = "40000";
+            this.btnLowCD9.UseVisualStyleBackColor = false;
+            // 
+            // lblLowCDVal9
+            // 
+            this.lblLowCDVal9.Font = new System.Drawing.Font("맑은 고딕", 8F);
+            this.lblLowCDVal9.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowCDVal9.Location = new System.Drawing.Point(330, 205);
+            this.lblLowCDVal9.Name = "lblLowCDVal9";
+            this.lblLowCDVal9.Size = new System.Drawing.Size(75, 18);
+            this.lblLowCDVal9.TabIndex = 20;
+            this.lblLowCDVal9.Text = "0";
+            this.lblLowCDVal9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // grpLowAngle
+            // 
+            this.grpLowAngle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.grpLowAngle.Controls.Add(this.btnLowAngleZero);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleU2);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleU1);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleL2);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleL1);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleR1);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleR2);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleD1);
+            this.grpLowAngle.Controls.Add(this.btnLowAngleD2);
+            this.grpLowAngle.Controls.Add(this.lblLowZeroVal);
+            this.grpLowAngle.Controls.Add(this.lblLowU2Val);
+            this.grpLowAngle.Controls.Add(this.lblLowU1Val);
+            this.grpLowAngle.Controls.Add(this.lblLowL2Val);
+            this.grpLowAngle.Controls.Add(this.lblLowL1Val);
+            this.grpLowAngle.Controls.Add(this.lblLowR1Val);
+            this.grpLowAngle.Controls.Add(this.lblLowR2Val);
+            this.grpLowAngle.Controls.Add(this.lblLowD1Val);
+            this.grpLowAngle.Controls.Add(this.lblLowD2Val);
+            this.grpLowAngle.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.grpLowAngle.ForeColor = System.Drawing.Color.White;
+            this.grpLowAngle.Location = new System.Drawing.Point(6, 292);
+            this.grpLowAngle.Name = "grpLowAngle";
+            this.grpLowAngle.Size = new System.Drawing.Size(650, 340);
+            this.grpLowAngle.TabIndex = 1;
+            this.grpLowAngle.TabStop = false;
+            this.grpLowAngle.Text = "각도 교정 (Angle)";
+            // 
+            // btnLowAngleZero
+            // 
+            this.btnLowAngleZero.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(100)))), ((int)(((byte)(30)))));
+            this.btnLowAngleZero.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleZero.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleZero.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleZero.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleZero.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleZero.Location = new System.Drawing.Point(165, 130);
+            this.btnLowAngleZero.Name = "btnLowAngleZero";
+            this.btnLowAngleZero.Size = new System.Drawing.Size(80, 40);
+            this.btnLowAngleZero.TabIndex = 0;
+            this.btnLowAngleZero.Text = "ZERO";
+            this.btnLowAngleZero.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleU2
+            // 
+            this.btnLowAngleU2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleU2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleU2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleU2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleU2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleU2.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleU2.Location = new System.Drawing.Point(178, 25);
+            this.btnLowAngleU2.Name = "btnLowAngleU2";
+            this.btnLowAngleU2.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleU2.TabIndex = 1;
+            this.btnLowAngleU2.Text = "U2";
+            this.btnLowAngleU2.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleU1
+            // 
+            this.btnLowAngleU1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleU1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleU1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleU1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleU1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleU1.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleU1.Location = new System.Drawing.Point(178, 72);
+            this.btnLowAngleU1.Name = "btnLowAngleU1";
+            this.btnLowAngleU1.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleU1.TabIndex = 2;
+            this.btnLowAngleU1.Text = "U1";
+            this.btnLowAngleU1.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleL2
+            // 
+            this.btnLowAngleL2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleL2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleL2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleL2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleL2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleL2.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleL2.Location = new System.Drawing.Point(15, 135);
+            this.btnLowAngleL2.Name = "btnLowAngleL2";
+            this.btnLowAngleL2.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleL2.TabIndex = 3;
+            this.btnLowAngleL2.Text = "L2";
+            this.btnLowAngleL2.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleL1
+            // 
+            this.btnLowAngleL1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleL1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleL1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleL1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleL1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleL1.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleL1.Location = new System.Drawing.Point(90, 135);
+            this.btnLowAngleL1.Name = "btnLowAngleL1";
+            this.btnLowAngleL1.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleL1.TabIndex = 4;
+            this.btnLowAngleL1.Text = "L1";
+            this.btnLowAngleL1.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleR1
+            // 
+            this.btnLowAngleR1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleR1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleR1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleR1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleR1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleR1.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleR1.Location = new System.Drawing.Point(265, 135);
+            this.btnLowAngleR1.Name = "btnLowAngleR1";
+            this.btnLowAngleR1.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleR1.TabIndex = 5;
+            this.btnLowAngleR1.Text = "R1";
+            this.btnLowAngleR1.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleR2
+            // 
+            this.btnLowAngleR2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleR2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleR2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleR2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleR2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleR2.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleR2.Location = new System.Drawing.Point(340, 135);
+            this.btnLowAngleR2.Name = "btnLowAngleR2";
+            this.btnLowAngleR2.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleR2.TabIndex = 6;
+            this.btnLowAngleR2.Text = "R2";
+            this.btnLowAngleR2.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleD1
+            // 
+            this.btnLowAngleD1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleD1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleD1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleD1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleD1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleD1.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleD1.Location = new System.Drawing.Point(178, 192);
+            this.btnLowAngleD1.Name = "btnLowAngleD1";
+            this.btnLowAngleD1.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleD1.TabIndex = 7;
+            this.btnLowAngleD1.Text = "D1";
+            this.btnLowAngleD1.UseVisualStyleBackColor = false;
+            // 
+            // btnLowAngleD2
+            // 
+            this.btnLowAngleD2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLowAngleD2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLowAngleD2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
+            this.btnLowAngleD2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLowAngleD2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLowAngleD2.ForeColor = System.Drawing.Color.White;
+            this.btnLowAngleD2.Location = new System.Drawing.Point(178, 240);
+            this.btnLowAngleD2.Name = "btnLowAngleD2";
+            this.btnLowAngleD2.Size = new System.Drawing.Size(55, 35);
+            this.btnLowAngleD2.TabIndex = 8;
+            this.btnLowAngleD2.Text = "D2";
+            this.btnLowAngleD2.UseVisualStyleBackColor = false;
+            // 
+            // lblLowZeroVal
+            // 
+            this.lblLowZeroVal.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowZeroVal.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowZeroVal.Location = new System.Drawing.Point(150, 172);
+            this.lblLowZeroVal.Name = "lblLowZeroVal";
+            this.lblLowZeroVal.Size = new System.Drawing.Size(110, 16);
+            this.lblLowZeroVal.TabIndex = 9;
+            this.lblLowZeroVal.Text = "(0, 0)";
+            this.lblLowZeroVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowU2Val
+            // 
+            this.lblLowU2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowU2Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowU2Val.Location = new System.Drawing.Point(163, 60);
+            this.lblLowU2Val.Name = "lblLowU2Val";
+            this.lblLowU2Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowU2Val.TabIndex = 10;
+            this.lblLowU2Val.Text = "(0, 0)";
+            this.lblLowU2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowU1Val
+            // 
+            this.lblLowU1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowU1Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowU1Val.Location = new System.Drawing.Point(163, 108);
+            this.lblLowU1Val.Name = "lblLowU1Val";
+            this.lblLowU1Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowU1Val.TabIndex = 11;
+            this.lblLowU1Val.Text = "(0, 0)";
+            this.lblLowU1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowL2Val
+            // 
+            this.lblLowL2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowL2Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowL2Val.Location = new System.Drawing.Point(0, 172);
+            this.lblLowL2Val.Name = "lblLowL2Val";
+            this.lblLowL2Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowL2Val.TabIndex = 12;
+            this.lblLowL2Val.Text = "(0, 0)";
+            this.lblLowL2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowL1Val
+            // 
+            this.lblLowL1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowL1Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowL1Val.Location = new System.Drawing.Point(75, 172);
+            this.lblLowL1Val.Name = "lblLowL1Val";
+            this.lblLowL1Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowL1Val.TabIndex = 13;
+            this.lblLowL1Val.Text = "(0, 0)";
+            this.lblLowL1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowR1Val
+            // 
+            this.lblLowR1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowR1Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowR1Val.Location = new System.Drawing.Point(250, 172);
+            this.lblLowR1Val.Name = "lblLowR1Val";
+            this.lblLowR1Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowR1Val.TabIndex = 14;
+            this.lblLowR1Val.Text = "(0, 0)";
+            this.lblLowR1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowR2Val
+            // 
+            this.lblLowR2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowR2Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowR2Val.Location = new System.Drawing.Point(325, 172);
+            this.lblLowR2Val.Name = "lblLowR2Val";
+            this.lblLowR2Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowR2Val.TabIndex = 15;
+            this.lblLowR2Val.Text = "(0, 0)";
+            this.lblLowR2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowD1Val
+            // 
+            this.lblLowD1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowD1Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowD1Val.Location = new System.Drawing.Point(163, 228);
+            this.lblLowD1Val.Name = "lblLowD1Val";
+            this.lblLowD1Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowD1Val.TabIndex = 16;
+            this.lblLowD1Val.Text = "(0, 0)";
+            this.lblLowD1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblLowD2Val
+            // 
+            this.lblLowD2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
+            this.lblLowD2Val.ForeColor = System.Drawing.Color.LightGray;
+            this.lblLowD2Val.Location = new System.Drawing.Point(163, 278);
+            this.lblLowD2Val.Name = "lblLowD2Val";
+            this.lblLowD2Val.Size = new System.Drawing.Size(85, 16);
+            this.lblLowD2Val.TabIndex = 17;
+            this.lblLowD2Val.Text = "(0, 0)";
+            this.lblLowD2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // tabHigh
             // 
@@ -787,598 +1404,10 @@ namespace KI_HLADAS
             this.lblHighD2Val.Text = "(0, 0)";
             this.lblHighD2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // tabLow
-            // 
-            this.tabLow.AutoScroll = true;
-            this.tabLow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
-            this.tabLow.Controls.Add(this.grpLowCD);
-            this.tabLow.Controls.Add(this.grpLowAngle);
-            this.tabLow.Location = new System.Drawing.Point(4, 26);
-            this.tabLow.Name = "tabLow";
-            this.tabLow.Padding = new System.Windows.Forms.Padding(3);
-            this.tabLow.Size = new System.Drawing.Size(432, 754);
-            this.tabLow.TabIndex = 1;
-            this.tabLow.Text = "하향등 (Low)";
-            // 
-            // grpLowCD
-            // 
-            this.grpLowCD.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.grpLowCD.Controls.Add(this.btnLowCDZero);
-            this.grpLowCD.Controls.Add(this.btnLowCD0);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal0);
-            this.grpLowCD.Controls.Add(this.btnLowCD1);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal1);
-            this.grpLowCD.Controls.Add(this.btnLowCD2);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal2);
-            this.grpLowCD.Controls.Add(this.btnLowCD3);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal3);
-            this.grpLowCD.Controls.Add(this.btnLowCD4);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal4);
-            this.grpLowCD.Controls.Add(this.btnLowCD5);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal5);
-            this.grpLowCD.Controls.Add(this.btnLowCD6);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal6);
-            this.grpLowCD.Controls.Add(this.btnLowCD7);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal7);
-            this.grpLowCD.Controls.Add(this.btnLowCD8);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal8);
-            this.grpLowCD.Controls.Add(this.btnLowCD9);
-            this.grpLowCD.Controls.Add(this.lblLowCDVal9);
-            this.grpLowCD.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.grpLowCD.ForeColor = System.Drawing.Color.White;
-            this.grpLowCD.Location = new System.Drawing.Point(6, 6);
-            this.grpLowCD.Name = "grpLowCD";
-            this.grpLowCD.Size = new System.Drawing.Size(650, 280);
-            this.grpLowCD.TabIndex = 0;
-            this.grpLowCD.TabStop = false;
-            this.grpLowCD.Text = "광도 교정 (CD)";
-            // 
-            // btnLowCDZero
-            // 
-            this.btnLowCDZero.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(100)))), ((int)(((byte)(30)))));
-            this.btnLowCDZero.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCDZero.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCDZero.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCDZero.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCDZero.ForeColor = System.Drawing.Color.White;
-            this.btnLowCDZero.Location = new System.Drawing.Point(10, 25);
-            this.btnLowCDZero.Name = "btnLowCDZero";
-            this.btnLowCDZero.Size = new System.Drawing.Size(80, 35);
-            this.btnLowCDZero.TabIndex = 0;
-            this.btnLowCDZero.Text = "ZERO";
-            this.btnLowCDZero.UseVisualStyleBackColor = false;
-            // 
-            // btnLowCD0
-            // 
-            this.btnLowCD0.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD0.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD0.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD0.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD0.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD0.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD0.Location = new System.Drawing.Point(10, 72);
-            this.btnLowCD0.Name = "btnLowCD0";
-            this.btnLowCD0.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD0.TabIndex = 1;
-            this.btnLowCD0.Text = "2000";
-            this.btnLowCD0.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal0
-            // 
-            this.lblLowCDVal0.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal0.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal0.Location = new System.Drawing.Point(10, 110);
-            this.lblLowCDVal0.Name = "lblLowCDVal0";
-            this.lblLowCDVal0.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal0.TabIndex = 2;
-            this.lblLowCDVal0.Text = "0";
-            this.lblLowCDVal0.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD1
-            // 
-            this.btnLowCD1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD1.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD1.Location = new System.Drawing.Point(90, 72);
-            this.btnLowCD1.Name = "btnLowCD1";
-            this.btnLowCD1.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD1.TabIndex = 3;
-            this.btnLowCD1.Text = "5000";
-            this.btnLowCD1.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal1
-            // 
-            this.lblLowCDVal1.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal1.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal1.Location = new System.Drawing.Point(90, 110);
-            this.lblLowCDVal1.Name = "lblLowCDVal1";
-            this.lblLowCDVal1.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal1.TabIndex = 4;
-            this.lblLowCDVal1.Text = "0";
-            this.lblLowCDVal1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD2
-            // 
-            this.btnLowCD2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD2.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD2.Location = new System.Drawing.Point(170, 72);
-            this.btnLowCD2.Name = "btnLowCD2";
-            this.btnLowCD2.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD2.TabIndex = 5;
-            this.btnLowCD2.Text = "8000";
-            this.btnLowCD2.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal2
-            // 
-            this.lblLowCDVal2.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal2.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal2.Location = new System.Drawing.Point(170, 110);
-            this.lblLowCDVal2.Name = "lblLowCDVal2";
-            this.lblLowCDVal2.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal2.TabIndex = 6;
-            this.lblLowCDVal2.Text = "0";
-            this.lblLowCDVal2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD3
-            // 
-            this.btnLowCD3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD3.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD3.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD3.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD3.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD3.Location = new System.Drawing.Point(250, 72);
-            this.btnLowCD3.Name = "btnLowCD3";
-            this.btnLowCD3.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD3.TabIndex = 7;
-            this.btnLowCD3.Text = "10000";
-            this.btnLowCD3.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal3
-            // 
-            this.lblLowCDVal3.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal3.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal3.Location = new System.Drawing.Point(250, 110);
-            this.lblLowCDVal3.Name = "lblLowCDVal3";
-            this.lblLowCDVal3.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal3.TabIndex = 8;
-            this.lblLowCDVal3.Text = "0";
-            this.lblLowCDVal3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD4
-            // 
-            this.btnLowCD4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD4.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD4.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD4.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD4.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD4.Location = new System.Drawing.Point(330, 72);
-            this.btnLowCD4.Name = "btnLowCD4";
-            this.btnLowCD4.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD4.TabIndex = 9;
-            this.btnLowCD4.Text = "15000";
-            this.btnLowCD4.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal4
-            // 
-            this.lblLowCDVal4.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal4.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal4.Location = new System.Drawing.Point(330, 110);
-            this.lblLowCDVal4.Name = "lblLowCDVal4";
-            this.lblLowCDVal4.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal4.TabIndex = 10;
-            this.lblLowCDVal4.Text = "0";
-            this.lblLowCDVal4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD5
-            // 
-            this.btnLowCD5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD5.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD5.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD5.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD5.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD5.Location = new System.Drawing.Point(10, 167);
-            this.btnLowCD5.Name = "btnLowCD5";
-            this.btnLowCD5.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD5.TabIndex = 11;
-            this.btnLowCD5.Text = "20000";
-            this.btnLowCD5.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal5
-            // 
-            this.lblLowCDVal5.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal5.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal5.Location = new System.Drawing.Point(10, 205);
-            this.lblLowCDVal5.Name = "lblLowCDVal5";
-            this.lblLowCDVal5.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal5.TabIndex = 12;
-            this.lblLowCDVal5.Text = "0";
-            this.lblLowCDVal5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD6
-            // 
-            this.btnLowCD6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD6.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD6.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD6.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD6.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD6.Location = new System.Drawing.Point(90, 167);
-            this.btnLowCD6.Name = "btnLowCD6";
-            this.btnLowCD6.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD6.TabIndex = 13;
-            this.btnLowCD6.Text = "25000";
-            this.btnLowCD6.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal6
-            // 
-            this.lblLowCDVal6.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal6.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal6.Location = new System.Drawing.Point(90, 205);
-            this.lblLowCDVal6.Name = "lblLowCDVal6";
-            this.lblLowCDVal6.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal6.TabIndex = 14;
-            this.lblLowCDVal6.Text = "0";
-            this.lblLowCDVal6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD7
-            // 
-            this.btnLowCD7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD7.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD7.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD7.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD7.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD7.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD7.Location = new System.Drawing.Point(170, 167);
-            this.btnLowCD7.Name = "btnLowCD7";
-            this.btnLowCD7.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD7.TabIndex = 15;
-            this.btnLowCD7.Text = "30000";
-            this.btnLowCD7.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal7
-            // 
-            this.lblLowCDVal7.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal7.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal7.Location = new System.Drawing.Point(170, 205);
-            this.lblLowCDVal7.Name = "lblLowCDVal7";
-            this.lblLowCDVal7.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal7.TabIndex = 16;
-            this.lblLowCDVal7.Text = "0";
-            this.lblLowCDVal7.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD8
-            // 
-            this.btnLowCD8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD8.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD8.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD8.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD8.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD8.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD8.Location = new System.Drawing.Point(250, 167);
-            this.btnLowCD8.Name = "btnLowCD8";
-            this.btnLowCD8.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD8.TabIndex = 17;
-            this.btnLowCD8.Text = "35000";
-            this.btnLowCD8.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal8
-            // 
-            this.lblLowCDVal8.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal8.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal8.Location = new System.Drawing.Point(250, 205);
-            this.lblLowCDVal8.Name = "lblLowCDVal8";
-            this.lblLowCDVal8.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal8.TabIndex = 18;
-            this.lblLowCDVal8.Text = "0";
-            this.lblLowCDVal8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnLowCD9
-            // 
-            this.btnLowCD9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowCD9.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowCD9.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowCD9.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowCD9.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowCD9.ForeColor = System.Drawing.Color.White;
-            this.btnLowCD9.Location = new System.Drawing.Point(330, 167);
-            this.btnLowCD9.Name = "btnLowCD9";
-            this.btnLowCD9.Size = new System.Drawing.Size(75, 35);
-            this.btnLowCD9.TabIndex = 19;
-            this.btnLowCD9.Text = "40000";
-            this.btnLowCD9.UseVisualStyleBackColor = false;
-            // 
-            // lblLowCDVal9
-            // 
-            this.lblLowCDVal9.Font = new System.Drawing.Font("맑은 고딕", 8F);
-            this.lblLowCDVal9.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowCDVal9.Location = new System.Drawing.Point(330, 205);
-            this.lblLowCDVal9.Name = "lblLowCDVal9";
-            this.lblLowCDVal9.Size = new System.Drawing.Size(75, 18);
-            this.lblLowCDVal9.TabIndex = 20;
-            this.lblLowCDVal9.Text = "0";
-            this.lblLowCDVal9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // grpLowAngle
-            // 
-            this.grpLowAngle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.grpLowAngle.Controls.Add(this.btnLowAngleZero);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleU2);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleU1);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleL2);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleL1);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleR1);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleR2);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleD1);
-            this.grpLowAngle.Controls.Add(this.btnLowAngleD2);
-            this.grpLowAngle.Controls.Add(this.lblLowZeroVal);
-            this.grpLowAngle.Controls.Add(this.lblLowU2Val);
-            this.grpLowAngle.Controls.Add(this.lblLowU1Val);
-            this.grpLowAngle.Controls.Add(this.lblLowL2Val);
-            this.grpLowAngle.Controls.Add(this.lblLowL1Val);
-            this.grpLowAngle.Controls.Add(this.lblLowR1Val);
-            this.grpLowAngle.Controls.Add(this.lblLowR2Val);
-            this.grpLowAngle.Controls.Add(this.lblLowD1Val);
-            this.grpLowAngle.Controls.Add(this.lblLowD2Val);
-            this.grpLowAngle.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.grpLowAngle.ForeColor = System.Drawing.Color.White;
-            this.grpLowAngle.Location = new System.Drawing.Point(6, 292);
-            this.grpLowAngle.Name = "grpLowAngle";
-            this.grpLowAngle.Size = new System.Drawing.Size(650, 340);
-            this.grpLowAngle.TabIndex = 1;
-            this.grpLowAngle.TabStop = false;
-            this.grpLowAngle.Text = "각도 교정 (Angle)";
-            // 
-            // btnLowAngleZero
-            // 
-            this.btnLowAngleZero.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(100)))), ((int)(((byte)(30)))));
-            this.btnLowAngleZero.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleZero.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleZero.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleZero.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleZero.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleZero.Location = new System.Drawing.Point(165, 130);
-            this.btnLowAngleZero.Name = "btnLowAngleZero";
-            this.btnLowAngleZero.Size = new System.Drawing.Size(80, 40);
-            this.btnLowAngleZero.TabIndex = 0;
-            this.btnLowAngleZero.Text = "ZERO";
-            this.btnLowAngleZero.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleU2
-            // 
-            this.btnLowAngleU2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleU2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleU2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleU2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleU2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleU2.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleU2.Location = new System.Drawing.Point(178, 25);
-            this.btnLowAngleU2.Name = "btnLowAngleU2";
-            this.btnLowAngleU2.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleU2.TabIndex = 1;
-            this.btnLowAngleU2.Text = "U2";
-            this.btnLowAngleU2.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleU1
-            // 
-            this.btnLowAngleU1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleU1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleU1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleU1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleU1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleU1.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleU1.Location = new System.Drawing.Point(178, 72);
-            this.btnLowAngleU1.Name = "btnLowAngleU1";
-            this.btnLowAngleU1.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleU1.TabIndex = 2;
-            this.btnLowAngleU1.Text = "U1";
-            this.btnLowAngleU1.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleL2
-            // 
-            this.btnLowAngleL2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleL2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleL2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleL2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleL2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleL2.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleL2.Location = new System.Drawing.Point(15, 135);
-            this.btnLowAngleL2.Name = "btnLowAngleL2";
-            this.btnLowAngleL2.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleL2.TabIndex = 3;
-            this.btnLowAngleL2.Text = "L2";
-            this.btnLowAngleL2.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleL1
-            // 
-            this.btnLowAngleL1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleL1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleL1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleL1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleL1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleL1.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleL1.Location = new System.Drawing.Point(90, 135);
-            this.btnLowAngleL1.Name = "btnLowAngleL1";
-            this.btnLowAngleL1.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleL1.TabIndex = 4;
-            this.btnLowAngleL1.Text = "L1";
-            this.btnLowAngleL1.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleR1
-            // 
-            this.btnLowAngleR1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleR1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleR1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleR1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleR1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleR1.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleR1.Location = new System.Drawing.Point(265, 135);
-            this.btnLowAngleR1.Name = "btnLowAngleR1";
-            this.btnLowAngleR1.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleR1.TabIndex = 5;
-            this.btnLowAngleR1.Text = "R1";
-            this.btnLowAngleR1.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleR2
-            // 
-            this.btnLowAngleR2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleR2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleR2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleR2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleR2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleR2.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleR2.Location = new System.Drawing.Point(340, 135);
-            this.btnLowAngleR2.Name = "btnLowAngleR2";
-            this.btnLowAngleR2.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleR2.TabIndex = 6;
-            this.btnLowAngleR2.Text = "R2";
-            this.btnLowAngleR2.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleD1
-            // 
-            this.btnLowAngleD1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleD1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleD1.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleD1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleD1.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleD1.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleD1.Location = new System.Drawing.Point(178, 192);
-            this.btnLowAngleD1.Name = "btnLowAngleD1";
-            this.btnLowAngleD1.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleD1.TabIndex = 7;
-            this.btnLowAngleD1.Text = "D1";
-            this.btnLowAngleD1.UseVisualStyleBackColor = false;
-            // 
-            // btnLowAngleD2
-            // 
-            this.btnLowAngleD2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnLowAngleD2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLowAngleD2.FlatAppearance.BorderColor = System.Drawing.Color.Gray;
-            this.btnLowAngleD2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLowAngleD2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnLowAngleD2.ForeColor = System.Drawing.Color.White;
-            this.btnLowAngleD2.Location = new System.Drawing.Point(178, 240);
-            this.btnLowAngleD2.Name = "btnLowAngleD2";
-            this.btnLowAngleD2.Size = new System.Drawing.Size(55, 35);
-            this.btnLowAngleD2.TabIndex = 8;
-            this.btnLowAngleD2.Text = "D2";
-            this.btnLowAngleD2.UseVisualStyleBackColor = false;
-            // 
-            // lblLowZeroVal
-            // 
-            this.lblLowZeroVal.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowZeroVal.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowZeroVal.Location = new System.Drawing.Point(150, 172);
-            this.lblLowZeroVal.Name = "lblLowZeroVal";
-            this.lblLowZeroVal.Size = new System.Drawing.Size(110, 16);
-            this.lblLowZeroVal.TabIndex = 9;
-            this.lblLowZeroVal.Text = "(0, 0)";
-            this.lblLowZeroVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowU2Val
-            // 
-            this.lblLowU2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowU2Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowU2Val.Location = new System.Drawing.Point(163, 60);
-            this.lblLowU2Val.Name = "lblLowU2Val";
-            this.lblLowU2Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowU2Val.TabIndex = 10;
-            this.lblLowU2Val.Text = "(0, 0)";
-            this.lblLowU2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowU1Val
-            // 
-            this.lblLowU1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowU1Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowU1Val.Location = new System.Drawing.Point(163, 108);
-            this.lblLowU1Val.Name = "lblLowU1Val";
-            this.lblLowU1Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowU1Val.TabIndex = 11;
-            this.lblLowU1Val.Text = "(0, 0)";
-            this.lblLowU1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowL2Val
-            // 
-            this.lblLowL2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowL2Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowL2Val.Location = new System.Drawing.Point(0, 172);
-            this.lblLowL2Val.Name = "lblLowL2Val";
-            this.lblLowL2Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowL2Val.TabIndex = 12;
-            this.lblLowL2Val.Text = "(0, 0)";
-            this.lblLowL2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowL1Val
-            // 
-            this.lblLowL1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowL1Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowL1Val.Location = new System.Drawing.Point(75, 172);
-            this.lblLowL1Val.Name = "lblLowL1Val";
-            this.lblLowL1Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowL1Val.TabIndex = 13;
-            this.lblLowL1Val.Text = "(0, 0)";
-            this.lblLowL1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowR1Val
-            // 
-            this.lblLowR1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowR1Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowR1Val.Location = new System.Drawing.Point(250, 172);
-            this.lblLowR1Val.Name = "lblLowR1Val";
-            this.lblLowR1Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowR1Val.TabIndex = 14;
-            this.lblLowR1Val.Text = "(0, 0)";
-            this.lblLowR1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowR2Val
-            // 
-            this.lblLowR2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowR2Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowR2Val.Location = new System.Drawing.Point(325, 172);
-            this.lblLowR2Val.Name = "lblLowR2Val";
-            this.lblLowR2Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowR2Val.TabIndex = 15;
-            this.lblLowR2Val.Text = "(0, 0)";
-            this.lblLowR2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowD1Val
-            // 
-            this.lblLowD1Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowD1Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowD1Val.Location = new System.Drawing.Point(163, 228);
-            this.lblLowD1Val.Name = "lblLowD1Val";
-            this.lblLowD1Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowD1Val.TabIndex = 16;
-            this.lblLowD1Val.Text = "(0, 0)";
-            this.lblLowD1Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblLowD2Val
-            // 
-            this.lblLowD2Val.Font = new System.Drawing.Font("맑은 고딕", 7.5F);
-            this.lblLowD2Val.ForeColor = System.Drawing.Color.LightGray;
-            this.lblLowD2Val.Location = new System.Drawing.Point(163, 278);
-            this.lblLowD2Val.Name = "lblLowD2Val";
-            this.lblLowD2Val.Size = new System.Drawing.Size(85, 16);
-            this.lblLowD2Val.TabIndex = 17;
-            this.lblLowD2Val.Text = "(0, 0)";
-            this.lblLowD2Val.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
             // panelRightBottom
             // 
             this.panelRightBottom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
             this.panelRightBottom.Controls.Add(this.btnSave);
-            this.panelRightBottom.Controls.Add(this.btnInitialize);
             this.panelRightBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelRightBottom.Location = new System.Drawing.Point(5, 789);
             this.panelRightBottom.Name = "panelRightBottom";
@@ -1397,26 +1426,10 @@ namespace KI_HLADAS
             this.btnSave.ForeColor = System.Drawing.Color.White;
             this.btnSave.Location = new System.Drawing.Point(5, 8);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(215, 43);
+            this.btnSave.Size = new System.Drawing.Size(432, 43);
             this.btnSave.TabIndex = 0;
             this.btnSave.Text = "저장 (Save)";
             this.btnSave.UseVisualStyleBackColor = false;
-            // 
-            // btnInitialize
-            // 
-            this.btnInitialize.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
-            this.btnInitialize.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnInitialize.Dock = System.Windows.Forms.DockStyle.Right;
-            this.btnInitialize.FlatAppearance.BorderSize = 0;
-            this.btnInitialize.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnInitialize.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
-            this.btnInitialize.ForeColor = System.Drawing.Color.White;
-            this.btnInitialize.Location = new System.Drawing.Point(220, 8);
-            this.btnInitialize.Name = "btnInitialize";
-            this.btnInitialize.Size = new System.Drawing.Size(215, 43);
-            this.btnInitialize.TabIndex = 1;
-            this.btnInitialize.Text = "초기화 (Init)";
-            this.btnInitialize.UseVisualStyleBackColor = false;
             // 
             // timerUpdate
             // 
@@ -1442,12 +1455,12 @@ namespace KI_HLADAS
             this.panelInfo.ResumeLayout(false);
             this.panelRight.ResumeLayout(false);
             this.tabCalibration.ResumeLayout(false);
-            this.tabHigh.ResumeLayout(false);
-            this.grpHighCD.ResumeLayout(false);
-            this.grpHighAngle.ResumeLayout(false);
             this.tabLow.ResumeLayout(false);
             this.grpLowCD.ResumeLayout(false);
             this.grpLowAngle.ResumeLayout(false);
+            this.tabHigh.ResumeLayout(false);
+            this.grpHighCD.ResumeLayout(false);
+            this.grpHighAngle.ResumeLayout(false);
             this.panelRightBottom.ResumeLayout(false);
             this.ResumeLayout(false);
 
@@ -1460,6 +1473,7 @@ namespace KI_HLADAS
         private System.Windows.Forms.Label lblHotPoint;
         private System.Windows.Forms.Label lblPixelValue;
         private System.Windows.Forms.Label lblCandelaValue;
+        private System.Windows.Forms.Label lblCrossline;
         private System.Windows.Forms.Panel panelRight;
         private System.Windows.Forms.Panel panelRightBottom;
         private System.Windows.Forms.TabControl tabCalibration;
@@ -1492,11 +1506,11 @@ namespace KI_HLADAS
         private System.Windows.Forms.Button btnLowAngleD1;
         private System.Windows.Forms.Button btnLowAngleD2;
         private System.Windows.Forms.Button btnSave;
-        private System.Windows.Forms.Button btnInitialize;
         private System.Windows.Forms.Timer timerUpdate;
         private System.Windows.Forms.Label lblHighCDVal0; private System.Windows.Forms.Label lblHighCDVal1; private System.Windows.Forms.Label lblHighCDVal2; private System.Windows.Forms.Label lblHighCDVal3; private System.Windows.Forms.Label lblHighCDVal4; private System.Windows.Forms.Label lblHighCDVal5; private System.Windows.Forms.Label lblHighCDVal6; private System.Windows.Forms.Label lblHighCDVal7; private System.Windows.Forms.Label lblHighCDVal8; private System.Windows.Forms.Label lblHighCDVal9;
         private System.Windows.Forms.Label lblLowCDVal0; private System.Windows.Forms.Label lblLowCDVal1; private System.Windows.Forms.Label lblLowCDVal2; private System.Windows.Forms.Label lblLowCDVal3; private System.Windows.Forms.Label lblLowCDVal4; private System.Windows.Forms.Label lblLowCDVal5; private System.Windows.Forms.Label lblLowCDVal6; private System.Windows.Forms.Label lblLowCDVal7; private System.Windows.Forms.Label lblLowCDVal8; private System.Windows.Forms.Label lblLowCDVal9;
         private System.Windows.Forms.Label lblHighZeroVal; private System.Windows.Forms.Label lblHighU2Val; private System.Windows.Forms.Label lblHighU1Val; private System.Windows.Forms.Label lblHighL2Val; private System.Windows.Forms.Label lblHighL1Val; private System.Windows.Forms.Label lblHighR1Val; private System.Windows.Forms.Label lblHighR2Val; private System.Windows.Forms.Label lblHighD1Val; private System.Windows.Forms.Label lblHighD2Val;
         private System.Windows.Forms.Label lblLowZeroVal; private System.Windows.Forms.Label lblLowU2Val; private System.Windows.Forms.Label lblLowU1Val; private System.Windows.Forms.Label lblLowL2Val; private System.Windows.Forms.Label lblLowL1Val; private System.Windows.Forms.Label lblLowR1Val; private System.Windows.Forms.Label lblLowR2Val; private System.Windows.Forms.Label lblLowD1Val; private System.Windows.Forms.Label lblLowD2Val;
+        private System.Windows.Forms.Button btnOffsetAdjust;
     }
 }

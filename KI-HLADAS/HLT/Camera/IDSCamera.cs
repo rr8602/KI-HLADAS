@@ -8,7 +8,8 @@ using System.Runtime.InteropServices;
 using uEye;
 using uEye.Defines;
 using uEye.Types;
-
+using OpenCvSharp;
+using System.Runtime.CompilerServices;
 namespace KI_HLADAS.HLT.Camera
 {
     public class IDSCamera : IDisposable
@@ -37,6 +38,17 @@ namespace KI_HLADAS.HLT.Camera
         private const uint IS_SET_AUTO_SHUTTER_MAX = 0x8004;
         private const uint IS_GET_AUTO_SHUTTER_MAX = 0x8005;
 
+
+        private volatile byte[] _latestFrame;
+        private readonly object _frameLock = new object();
+
+        private int _width;
+        private int _height;
+        private bool _isMono;
+
+        private Stopwatch _sw = Stopwatch.StartNew();
+        private long _lastTicks = 0;
+
         [StructLayout(LayoutKind.Sequential)]
         private struct IS_RANGE_S32
         {
@@ -60,6 +72,9 @@ namespace KI_HLADAS.HLT.Camera
         // Legacy exposure control - most direct hardware access
         [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
         private static extern int is_SetExposureTime(int hCam, double exposure, ref double newExposure);
+
+        [DllImport(UEYE_DLL, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int is_ParameterSet(    int hCam,    uint nCommand,    IntPtr pParam,    uint cbSizeOfParam);
 
         // Exposure range query
         private const uint IS_EXPOSURE_CMD_GET_EXPOSURE = 7;
@@ -155,27 +170,44 @@ namespace KI_HLADAS.HLT.Camera
             return cameras;
         }
 
+        public static int FindCameraIndexBySerialNumber(string serialNumber)
+        {
+            uEye.Info.Camera.GetCameraList(out uEye.Types.CameraInformation[] cameraList);
+            if (cameraList == null) return -1;
+
+            for (int i = 0; i < cameraList.Length; i++)
+            {
+                if (cameraList[i].SerialNumber == serialNumber)
+                    return cameraList[i].CameraID;
+            }
+            return -1;
+        }
+
         public bool Open(int cameraIndex = 0)
         {
             try
             {
-                uEye.Info.Camera.GetCameraList(out uEye.Types.CameraInformation[] cameraList);
+                //uEye.Info.Camera.GetCameraList(out uEye.Types.CameraInformation[] cameraList);
 
-                if (cameraList == null || cameraList.Length == 0)
-                {
-                    OnError("카메라를 찾을 수 없습니다.");
-                    return false;
-                }
+                //if (cameraList == null || cameraList.Length == 0)
+               // {
+               //     OnError("카메라를 찾을 수 없습니다.");
+              //      return false;
+              //  }
 
-                if (cameraIndex >= cameraList.Length)
-                {
-                    OnError(string.Format("카메라 인덱스 {0}가 유효하지 않습니다.", cameraIndex));
-                    return false;
-                }
+                //if (cameraIndex >= cameraList.Length)
+                //{
+                //    OnError(string.Format("카메라 인덱스 {0}가 유효하지 않습니다.", cameraIndex));
+                //    return false;
+                //}
 
                 _camera = new uEye.Camera();
-                int initId = (int)cameraList[cameraIndex].CameraID;
+                //int initId = (int)cameraList[cameraIndex].CameraID;
+
+                int initId = cameraIndex;
                 Status status = _camera.Init(initId);
+
+
 
                 if (status != Status.Success)
                 {
@@ -186,9 +218,9 @@ namespace KI_HLADAS.HLT.Camera
                 }
 
                 _camera.Information.GetCameraInfo(out uEye.Types.CameraInfo info);
-                Debug.WriteLine(string.Format(
-                    "[IDSCamera] Camera opened: {0}, CameraID={1}, DeviceID={2}",
-                    cameraList[cameraIndex].Model, info.CameraID, cameraList[cameraIndex].DeviceID));
+                //Debug.WriteLine(string.Format(
+                //    "[IDSCamera] Camera opened: {0}, CameraID={1}, DeviceID={2}",
+                //    cameraList[cameraIndex].Model, info.CameraID, cameraList[cameraIndex].DeviceID));
 
                 _cameraHandle = 0;
                 double probeExposureA = 20.0;
@@ -214,11 +246,11 @@ namespace KI_HLADAS.HLT.Camera
                         break;
                     }
                 }
-
+                _cameraHandle = initId;
                 if (_cameraHandle == 0)
                 {
-                    _cameraHandle = (int)cameraList[cameraIndex].DeviceID;
-                    Debug.WriteLine(string.Format("[IDSCamera] WARNING: No working handle found, fallback to DeviceID={0}", _cameraHandle));
+                    //_cameraHandle = (int)cameraList[cameraIndex].DeviceID;
+                    //Debug.WriteLine(string.Format("[IDSCamera] WARNING: No working handle found, fallback to DeviceID={0}", _cameraHandle));
                 }
 
                 Status pixelStatus = _camera.PixelFormat.Set(uEye.Defines.ColorMode.Mono8);
@@ -284,7 +316,13 @@ namespace KI_HLADAS.HLT.Camera
 
                 Debug.WriteLine(string.Format("[IDSCamera] Image size after subsampling: {0}x{1}", ImageWidth, ImageHeight));
 
+
                 AllocateMemory();
+
+
+
+             
+
 
                 return true;
             }
@@ -330,7 +368,15 @@ namespace KI_HLADAS.HLT.Camera
                 _frameCounter = 0;
                 _errorCounter = 0;
 
+                uint IS_PARAMETERSET_CMD_LOAD_EEPROM = 1;
+                int nn = is_ParameterSet(_cameraHandle, IS_PARAMETERSET_CMD_LOAD_EEPROM, IntPtr.Zero, 0);
+
+                double currentExposure = 0;
+                int nRes = is_Exposure(_cameraHandle, IS_EXPOSURE_CMD_GET_EXPOSURE, ref currentExposure, sizeof(double));
+
                 _camera.EventFrame += Camera_EventFrame;
+
+                double appliedA=0;
 
                 Status status = _camera.Acquisition.Capture();
                 if (status != Status.Success)
@@ -791,7 +837,6 @@ namespace KI_HLADAS.HLT.Camera
                 Debug.WriteLine(string.Format("[IDSCamera] FreeMemory error: {0}", ex.Message));
             }
         }
-
         public void SetRenderTarget(IntPtr hwnd)
         {
             _renderHwnd = hwnd;
@@ -810,8 +855,22 @@ namespace KI_HLADAS.HLT.Camera
             _renderHwnd = hwnd;
         }
 
+    
+   
+
         private void Camera_EventFrame(object sender, EventArgs e)
         {
+
+            long currentTicks = _sw.ElapsedTicks;
+
+            if (_lastTicks != 0)
+            {
+                double ms = (currentTicks - _lastTicks) * 1000.0 / Stopwatch.Frequency;
+                Debug.WriteLine($"Frame interval: {ms:F2} ms");
+            }
+
+            _lastTicks = currentTicks;
+
             if (!_isRunning || _camera == null) return;
 
             if (_frameProcessing) return;
@@ -855,9 +914,19 @@ namespace KI_HLADAS.HLT.Camera
                             if (_framePool[idx] == null || _framePool[idx].Length != bufferSize)
                                 _framePool[idx] = new byte[bufferSize];
 
-                            Marshal.Copy(pSource, _framePool[idx], 0, bufferSize);
+                            byte[] buffer = new byte[bufferSize];
+                            Marshal.Copy(pSource, buffer, 0, bufferSize);
+                            //Marshal.Copy(pSource, _framePool[idx], 0, bufferSize);
 
-                            RawFrameReceived(_framePool[idx], ImageWidth, ImageHeight, IsMonoMode);
+                            lock (_frameLock)
+                            {
+                                _latestFrame = buffer;
+                                _width = ImageWidth;
+                                _height = ImageHeight;
+                                _isMono = IsMonoMode;
+                            }
+
+                            RawFrameReceived(buffer, ImageWidth, ImageHeight, IsMonoMode);
                         }
                     }
                     finally

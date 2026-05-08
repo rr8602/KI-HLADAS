@@ -32,11 +32,33 @@ namespace KI_HLADAS
 
         // ===== Grid =====
         public float GridBaseSize { get; set; } = 500f;
+
+        /// <summary>true = DMS 각도 표시, false = cm 표시</summary>
+        public bool ShowDegree { get; set; } = false;
+        private const double CM_PER_DEGREE = 17.45;
         private const int MajorGridMultiplier = 5;
 
 
-        private float originYOffset = -100f;
+        private float originYOffset = 0f;
         private float targetZoom = 1f;
+
+        // 합격 범위 (mm → 내부단위: mm / 10 * 10 = mm 그대로)
+        private float _limitLeft = 100f;
+        private float _limitRight = 100f;
+        private float _limitUp = 100f;
+        private float _limitDown = 100f;
+
+        /// <summary>
+        /// 합격 범위 설정 (mm 단위)
+        /// </summary>
+        public void SetPassRange(int leftMM, int rightMM, int upMM, int downMM)
+        {
+            _limitLeft = leftMM;
+            _limitRight = rightMM;
+            _limitUp = upMM;
+            _limitDown = downMM;
+            Invalidate();
+        }
 
         public CrossControl()
         {
@@ -54,6 +76,9 @@ namespace KI_HLADAS
         // =====================================================
         public void SetCrossPosition(float x, float y)
         {
+
+            x = x * 10;
+            y = y * 10;
             crossWorld = new PointF(x, y);
             UpdateZoomTarget();
             Invalidate();
@@ -135,12 +160,10 @@ namespace KI_HLADAS
 
         private bool IsCrossInsideCenterSquare()
         {
-            float half = 200f;
-
-            return crossWorld.X >= -half &&
-                   crossWorld.X <= half &&
-                   crossWorld.Y >= -half &&
-                   crossWorld.Y <= half;
+            return crossWorld.X >= -_limitLeft &&
+                   crossWorld.X <= _limitRight &&
+                   crossWorld.Y >= -_limitDown &&
+                   crossWorld.Y <= _limitUp;
         }
 
         private bool IsCenterCrossOK()
@@ -253,12 +276,12 @@ namespace KI_HLADAS
         // =====================================================
         private void DrawSquare(Graphics g)
         {
-            float half = 100f; // 400 크기
-
             bool inside = IsCrossInsideCenterSquare();
 
-            var topLeft = WorldToScreen(new PointF(-half, half));
-            float size = 200f * zoom;
+            var topLeft = WorldToScreen(new PointF(-_limitLeft, _limitUp));
+            float width = (_limitLeft + _limitRight) * zoom;
+            float height = (_limitUp + _limitDown) * zoom;
+            float size = width; // DrawGoodText 호환
 
             // ⭐ 배경색 변경
             using (Brush brush = new SolidBrush(
@@ -267,25 +290,22 @@ namespace KI_HLADAS
                 g.FillRectangle(brush,
                     topLeft.X,
                     topLeft.Y,
-                    size,
-                    size);
+                    width,
+                    height);
             }
 
             g.DrawRectangle(Pens.Black,
                 topLeft.X,
                 topLeft.Y,
-                size,
-                size);
+                width,
+                height);
             if (IsCenterCrossOK() && inside) DrawGoodText(g);
         }
         private void DrawGoodText(Graphics g)
         {
-            float half = 200f / 2f;
-
-            // ⭐ 사각형 아래 중앙 (월드 좌표)
             PointF textWorldPos = new PointF(
                 0,
-                -half - 30f   // 사각형 아래쪽으로 30 단위
+                -_limitDown - 30f
             );
 
             PointF screenPos = WorldToScreen(textWorldPos);
@@ -319,8 +339,8 @@ namespace KI_HLADAS
             bool inside = IsCrossInsideCenterSquare();
             Color crossColor = inside ? Color.LimeGreen : Color.Red;
 
-            float size = 80f;     // 월드 단위
-            float slope = 0.3f;   // ⭐ 기울기 (조절 가능)
+            float size = 80f;
+            float slope = 0.3f;
 
             var center = WorldToScreen(crossWorld);
 
@@ -352,7 +372,7 @@ namespace KI_HLADAS
         }
         private void DrawDirectionArrow(Graphics g)
         {
-            float threshold = 5f;  // 거의 중앙일 때는 표시 안함
+            float threshold = 5f;
 
             if (Math.Abs(crossWorld.X) < threshold)
                 return;
@@ -462,11 +482,37 @@ namespace KI_HLADAS
             g.DrawString($"Zoom: {zoom:F2}",
                 Font, Brushes.White, 10, 10);
 
-            g.DrawString($"Cross: {crossWorld.X:F2}, {crossWorld.Y:F2}",
-                Font, Brushes.White, Width - 300, 10);
+            string crossLabel = ShowDegree
+                ? string.Format("Cross: {0}, {1}", FormatTickLabel(crossWorld.X), FormatTickLabel(crossWorld.Y))
+                : string.Format("Cross: {0:F1}cm, {1:F1}cm", crossWorld.X, crossWorld.Y);
+            g.DrawString(crossLabel, Font, Brushes.White, Width - 300, 10);
 
             g.DrawString($"Mouse: {mouseWorld.X:F2}, {mouseWorld.Y:F2}",
                 Font, Brushes.White, 10, Height - 40);
+        }
+
+        /// <summary>월드 좌표값을 현재 단위로 변환한 라벨 문자열</summary>
+        private string FormatTickLabel(float worldValue)
+        {
+            
+            if (!ShowDegree)
+            {
+                worldValue = worldValue / 10;
+                return worldValue.ToString("0");
+            }
+
+
+            double deg = worldValue / CM_PER_DEGREE;
+            
+            bool neg = deg < 0;
+            double abs = Math.Abs(deg);
+            int d = (int)abs;
+            int m = (int)((abs - d) * 60.0);
+            if (m == 60) { d++; m = 0; }
+            //d = d / 10;
+
+            //return "100";
+            return string.Format("{0}{1}°{2}'", neg ? "-" : "", d, m);
         }
 
         private void DrawAxisTicks(Graphics g)
@@ -492,7 +538,7 @@ namespace KI_HLADAS
 
                     g.DrawLine(tickPen, p.X, p.Y - 5, p.X, p.Y + 5);
 
-                    string label = x.ToString("0");
+                    string label = FormatTickLabel(x);
 
                     g.DrawString(label, font, brush,
                         p.X - 10, p.Y + 8);
@@ -522,7 +568,7 @@ namespace KI_HLADAS
 
                     g.DrawLine(tickPen, p.X - 5, p.Y, p.X + 5, p.Y);
 
-                    string label = y.ToString("0");
+                    string label = FormatTickLabel(y);
 
                     g.DrawString(label, font, brush,
                         p.X + 6, p.Y - 6);

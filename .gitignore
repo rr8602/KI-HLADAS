@@ -369,4 +369,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/Execute/KI-HLADAS.exe
+
+# 문서/다이어그램 파일
+*.md
+*.pptx
+*.drawio

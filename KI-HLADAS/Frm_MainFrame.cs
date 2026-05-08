@@ -1,3 +1,6 @@
+using KI_HLADAS.HLT;
+using KI_HLADAS.HLT.Camera;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -28,12 +31,15 @@ namespace KI_HLADAS
         Frm_Notice _NoticeDlg = null;
         Frm_Worker workerDlg = null;
         Frm_Notice noticeDlg = null;
-        Frm_HLTView _hltViewDlg = null;
+        Frm_HLTViewAlign _hltAlignDlg = null;
+        Frm_HLTViewMeasure _hltMeasureDlg = null;
         Frm_CameraViewer _cameraViewerDlg = null;
 
         Frm_WorkerAdas adasDlg = null;
 
         Frm_Result _resultDlg = null;
+
+        Navigator _navigator;
 
         int _nLaterTime = 0;
         private Timer StartTimer;
@@ -45,12 +51,43 @@ namespace KI_HLADAS
 
         private void Frm_MainFrame_Load(object sender, EventArgs e)
         {
+            int alignIdx = IDSCamera.FindCameraIndexBySerialNumber(_GV.ALIGN_CAMERA_SN);
+            int measureIdx = IDSCamera.FindCameraIndexBySerialNumber(_GV.MEASURE_CAMERA_SN);
+            //alignIdx = 2;
+            //measureIdx = 1;
+
             Hwnd.mainHwnd = this.Handle;
+
+            ThemeManager.Apply(this);
+
+            // DB는 _GV.DBController에서 통합 관리
 
             StartTimer = new Timer();
             StartTimer.Interval = 500;
             StartTimer.Tick += StartTimer_Tick;
             StartTimer.Start();
+
+            if (!_GV.HLTController.IsMeasurementCameraConnected && measureIdx >= 0)
+            {
+                _GV.HLTController.ConnectMeasurementCamera(measureIdx);
+
+                if (_GV.HLTController.IsMeasurementCameraConnected)
+                    _GV.WriteLog("측정 카메라 연결");
+            }
+
+            if (!_GV.HLTController.IsAlignmentCameraConnected && alignIdx >= 0)
+            {
+                _GV.HLTController.ConnectAlignmentCamera(alignIdx);
+
+                if (_GV.HLTController.IsAlignmentCameraConnected)
+                    _GV.WriteLog("정대 카메라 연결");
+            }
+
+            // 두 카메라 모두 시작 (프로그램 종료까지 유지)
+            if (!_GV.HLTController.IsAlignmentRunning)
+                _GV.HLTController.StartAlignment();
+            if (!_GV.HLTController.IsMeasurementRunning)
+                _GV.HLTController.StartMeasurement();
         }
 
         private void StartTimer_Tick(object sender, EventArgs e)
@@ -79,7 +116,6 @@ namespace KI_HLADAS
 
                 if (_testMainDlg != null) _testMainDlg.Show();
 
-                Broker.testBroker.Subscribe(Topics.Test.StartHLT, OnStartHLT);
                 Broker.testBroker.Subscribe(Topics.Test.BenchMsg, OnBenchMsgForViewSwitch);
             }
             if (_nLaterTime > 5)
@@ -90,8 +126,10 @@ namespace KI_HLADAS
 
         private void Frm_MainFrame_FormClosing(object sender, FormClosingEventArgs e)
         {
-            Broker.testBroker.Unsubscribe(Topics.Test.StartHLT, OnStartHLT);
             Broker.testBroker.Unsubscribe(Topics.Test.BenchMsg, OnBenchMsgForViewSwitch);
+
+            _GV.PLCRead.SetAutoHLTStart(false);
+            _GV.PLCRead.SetAutoADAStart(false);
 
             _GV.ReleaseAll();
 
@@ -103,7 +141,8 @@ namespace KI_HLADAS
             if (workerDlg != null) { workerDlg.Close(); workerDlg.Dispose(); workerDlg = null; }
             if (adasDlg != null) { adasDlg.Close(); adasDlg.Dispose(); adasDlg = null; }
             if (noticeDlg != null) { noticeDlg.Close(); noticeDlg.Dispose(); noticeDlg = null; }
-            if (_hltViewDlg != null) { _hltViewDlg.Close(); _hltViewDlg.Dispose(); _hltViewDlg = null; }
+            if (_hltAlignDlg != null) { _hltAlignDlg.Close(); _hltAlignDlg.Dispose(); _hltAlignDlg = null; }
+            if (_hltMeasureDlg != null) { _hltMeasureDlg.Close(); _hltMeasureDlg.Dispose(); _hltMeasureDlg = null; }
             if (_cameraViewerDlg != null) { _cameraViewerDlg.Close(); _cameraViewerDlg.Dispose(); _cameraViewerDlg = null; }
             if (_resultDlg != null) { _resultDlg.Close(); _resultDlg.Dispose(); _resultDlg = null; }
         }
@@ -163,15 +202,26 @@ namespace KI_HLADAS
             noticeDlg.Location = new Point(1920, 0);
             noticeDlg.Width = Constants.WorkerViewWidth;
             noticeDlg.Height = Constants.WorkerViewHeight;
+            //noticeDlg.Show();
             noticeDlg.Hide();
 
-            _hltViewDlg = new Frm_HLTView();
-            _hltViewDlg.TopLevel = false;
-            this.Controls.Add(_hltViewDlg);
-            _hltViewDlg.StartPosition = FormStartPosition.Manual;
-            _hltViewDlg.Location = new Point(130, 20);
-            _hltViewDlg.Width = Constants.SubViewWidth;
-            _hltViewDlg.Height = Constants.SubViewHeight;
+            _hltAlignDlg = new Frm_HLTViewAlign();
+            _hltAlignDlg.TopLevel = false;
+            this.Controls.Add(_hltAlignDlg);
+            _hltAlignDlg.StartPosition = FormStartPosition.Manual;
+            _hltAlignDlg.Location = new Point(130, 20);
+            _hltAlignDlg.Width = Constants.SubViewWidth;
+            _hltAlignDlg.Height = Constants.SubViewHeight;
+
+            _hltMeasureDlg = new Frm_HLTViewMeasure();
+            _hltMeasureDlg.TopLevel = false;
+            this.Controls.Add(_hltMeasureDlg);
+            _hltMeasureDlg.StartPosition = FormStartPosition.Manual;
+            _hltMeasureDlg.Location = new Point(130, 20);
+            _hltMeasureDlg.Width = Constants.SubViewWidth;
+            _hltMeasureDlg.Height = Constants.SubViewHeight;
+            //_hltMeasureDlg.Show();
+            //_hltMeasureDlg.Hide();
 
             _cameraViewerDlg = new Frm_CameraViewer();
             _cameraViewerDlg.TopLevel = false;
@@ -188,6 +238,14 @@ namespace KI_HLADAS
             _resultDlg.Location = new Point(130, 20);
             _resultDlg.Width = Constants.SubViewWidth;
             _resultDlg.Height = Constants.SubViewHeight;
+
+            _navigator = new Navigator(HideAllSubViews);
+            _navigator.AddRoute(BTN_MAIN, _testMainDlg, false);           // MAIN은 항상 접근 가능
+            _navigator.AddRoute(BTN_CONFIG, _configDlg, true);             // 검사 중 잠금
+            _navigator.AddRoute(BTN_IO, _PLCIODlg, true);                  // 검사 중 잠금
+            _navigator.AddRoute(BTN_CALIBRATION, _calibrationDlg, true);   // 검사 중 잠금
+            _navigator.AddRoute(BTN_HLT, _cameraViewerDlg, true);          // 검사 중 잠금
+            _navigator.AddRoute(BTN_RESULT, _resultDlg, true);              // 검사 중 잠금
         }
 
         #region Broker: 검사 시작/완료 → 화면 전환
@@ -200,16 +258,9 @@ namespace KI_HLADAS
                 return;
             }
 
+            _navigator.ClearAll();
             HideAllSubViews();
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(false);
-
-            if (_cameraViewerDlg != null) _cameraViewerDlg.ReleaseCamera();
-            if (_hltViewDlg != null) _hltViewDlg.Show();
+            if (_hltAlignDlg != null) _hltAlignDlg.Show();
         }
 
         private void OnBenchMsgForViewSwitch(object data)
@@ -221,10 +272,68 @@ namespace KI_HLADAS
             }
 
             string step = data as string;
-            if (step == "STEP_END_CYCLE" || step == "STEP_WAIT")
+            if (step == null) return;
+
+            switch (step)
             {
-                // 검사 완료 → MAIN 화면으로 자동 복귀하지 않음 (결과 화면 유지)
-                // 결과 화면에서 MAIN 클릭 시 OnBackToMain → HLTView 유지
+                case "STEP_HLT_HOME_MOVE":
+                case "STEP_HLT_HOME_MOVE_CHECK":
+                case "STEP_HLT_MOVE":
+                case "STEP_HLT_MOVE_CHECK":
+                case "STEP_HLT_MOVE_ALIGN":
+                case "STEP_HLT_MOVE_ALIGN_CHECK":
+                    if (_hltAlignDlg != null && !_hltAlignDlg.Visible)
+                    {
+                        _hltAlignDlg.Show();
+                        _hltAlignDlg.BringToFront();
+                        if (_hltMeasureDlg != null) _hltMeasureDlg.Hide();
+                    }
+                    break;
+
+                case "STEP_HLT_MEASURE":
+                case "STEP_HLT_MEASURE_CHECK":
+                    if (_hltMeasureDlg != null && !_hltMeasureDlg.Visible)
+                    {
+                        _hltMeasureDlg.Show();
+                        _hltMeasureDlg.BringToFront();
+                        if (_hltAlignDlg != null) _hltAlignDlg.Hide();
+                    }
+                    break;
+
+                case "STEP_ADAS_START_CYCLE":
+                case "STEP_ADAS_MOVE_CHECK":
+                case "STEP_ADAS_THREAD_RUN":
+                case "STEP_ADAS_WAIT_END_EOL":
+                case "STEP_ADAS_HOME_MOVE":
+                case "STEP_ADAS_HOME_MOVE_CHECK":
+                    HideAllSubViews();
+                    if (_testMainDlg != null)
+                    {
+                        _testMainDlg.Show();
+                        _testMainDlg.BringToFront();
+                    }
+                    break;
+
+                case "STEP_SAVE_DATA":
+                    HideAllSubViews();
+                    if (_hltMeasureDlg != null)
+                    {
+                        _hltMeasureDlg.Show();
+                        _hltMeasureDlg.BringToFront();
+                    }
+                    break;
+
+                case "STEP_END_CYCLE":
+                case "STEP_WAIT":
+                case "STEP_EMERGENCY_STOP":
+                    _navigator.Unlock();
+                    HideAllSubViews();
+                    if (_testMainDlg != null)
+                    {
+                        _testMainDlg.Show();
+                        _testMainDlg.BringToFront();
+                    }
+                    break;
             }
         }
 
@@ -236,87 +345,45 @@ namespace KI_HLADAS
             if (_configDlg != null) _configDlg.Hide();
             if (_PLCIODlg != null) _PLCIODlg.Hide();
             if (_calibrationDlg != null) _calibrationDlg.Hide();
-            if (_hltViewDlg != null) _hltViewDlg.Hide();
+            if (_hltAlignDlg != null) _hltAlignDlg.Hide();
+            if (_hltMeasureDlg != null) _hltMeasureDlg.Hide();
             if (_cameraViewerDlg != null) _cameraViewerDlg.Hide();
             if (_resultDlg != null) _resultDlg.Hide();
         }
 
         private void BTN_MAIN_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(true);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(false);
-
-            HideAllSubViews();
-            if (_testMainDlg != null) _testMainDlg.Show();
+            _navigator.Navigate(BTN_MAIN);
+            _GV._vStart = false;
         }
 
         private void BTN_CONFIG_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(true);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(false);
-
-            HideAllSubViews();
-            if (_configDlg != null) _configDlg.Show();
+            _navigator.Navigate(BTN_CONFIG);
+            _GV._vStart = false;
         }
 
         private void BTN_IO_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(true);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(false);
-
-            HideAllSubViews();
-            if (_PLCIODlg != null) _PLCIODlg.Show();
+            _navigator.Navigate(BTN_IO);
+            _GV._vStart = false;
         }
 
         private void BTN_CALIBRATION_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(true);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(false);
-
-            HideAllSubViews();
-            if (_calibrationDlg != null) _calibrationDlg.Show();
+            _navigator.Navigate(BTN_CALIBRATION);
+            _GV._vStart = false;
         }
 
         private void BTN_HLT_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(true);
-            BTN_RESULT.SetCheck(false);
-
-            HideAllSubViews();
-            if (_cameraViewerDlg != null) _cameraViewerDlg.Show();
+            _navigator.Navigate(BTN_HLT);
         }
 
         private void BTN_RESULT_Click(object sender, EventArgs e)
         {
-            BTN_MAIN.SetCheck(false);
-            BTN_CONFIG.SetCheck(false);
-            BTN_IO.SetCheck(false);
-            BTN_CALIBRATION.SetCheck(false);
-            BTN_HLT.SetCheck(false);
-            BTN_RESULT.SetCheck(true);
-
-            HideAllSubViews();
-            if (_resultDlg != null) _resultDlg.Show();
+            _navigator.Navigate(BTN_RESULT);
+            _GV._vStart = false;
         }
 
         private void BTN_ECU_Click(object sender, EventArgs e)
@@ -331,7 +398,32 @@ namespace KI_HLADAS
 
         private void BTN_NOTICE_SHOW_Click(object sender, EventArgs e)
         {
-            Broker.NoticeShow("NOTICE TOP", "NOTICE BODY", "NOTICE Bottom", false);
+            DB_RESULT result = new DB_RESULT();
+            result.TEST_NO = "T0001";
+            result.VIN = "VIN-0001";
+            result.MODEL = "KINT";
+            result.BEAM_TYPE = "LOW";
+            result.TYPE = "하향";
+            result.TOTALPAN = "OK";
+            result.HEIGHT_L = "453";
+            result.HEIGHT_R = "111";
+            result.TEST_DATE = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            result.L_CD = "47800";
+            result.L_CD_PAN = "OK";
+            result.L_UD = "하19.4";
+            result.L_UD_PAN = "OK";
+            result.L_LR = "좌30.7";
+            result.L_LR_PAN = "OK";
+            result.R_CD = "48200";
+            result.R_CD_PAN = "OK";
+            result.R_UD = "하19.4";
+            result.R_UD_PAN = "OK";
+            result.R_LR = "좌30.7";
+            result.R_LR_PAN = "OK";
+
+            _GV._clientSocket.SendResult(result);
+            GWA.STM("[테스트] 더미 결과 전송 완료");
+            Console.WriteLine("[테스트] 더미 결과 전송 완료");
         }
 
         private void BTN_NOTICE_HIDE_Click(object sender, EventArgs e)

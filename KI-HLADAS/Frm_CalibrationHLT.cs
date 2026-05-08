@@ -5,29 +5,33 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+
 using KI_HLADAS.HLT;
 using KI_HLADAS.HLT.Camera;
 using KI_HLADAS.HLT.Helpers;
 using KI_HLADAS.HLT.ImageProcessing;
 using KI_HLADAS.HLT.Models;
 
+/*
+ * 캘리브레이션은 측정 카메라만 사용함 - HLTMessagePublisher의 OnAlignmentCompleteEx 이벤트가 상/하향등 모두에서 호출 가능함.
+ */
 namespace KI_HLADAS
 {
     public partial class Frm_CalibrationHLT : Form
     {
         #region 필드
+        GlobalClass _GV = GlobalClass.Instance;
 
-        [DllImport("user32.dll")]
-        private static extern int SendMessage(IntPtr hWnd, int msg, bool wParam, int lParam);
-        private const int WM_SETREDRAW = 0x000B;
-
-        private HLTController _hltController;
+        //private HLTController _hltController;
         private CalibrationData _calibration;
         private bool _initialized = false;
         private bool _eventsWired = false;
+        private ST_MODEL _model;
 
         private Point _currentHotPoint;
+        private Point _currentMeasurePoint;
         private int _currentPixelValue;
+        private int _currentCandela;
         private bool _hasAnalysisData = false;
         private readonly object _measureLock = new object();
 
@@ -37,12 +41,15 @@ namespace KI_HLADAS
         private DateTime _lastDisplayTime = DateTime.MinValue;
         private const int MIN_FRAME_INTERVAL_MS = 50;
 
+        private bool _wasRunning = false;
+
         private int[] _highCDState;
         private int[] _lowCDState;
         private Button[] btnHighCD;
         private Button[] btnLowCD;
         private string _calibrationIniPath;
-        private float _brightnessGain = 5.0f;
+        private float _brightnessGain = 1.0f;
+        private volatile bool _isHighBeamTab = false;
 
         private static readonly Color COLOR_UNUSED = Color.FromArgb(80, 80, 85);
         private static readonly Color COLOR_LOADED = Color.FromArgb(100, 140, 180);
@@ -83,8 +90,7 @@ namespace KI_HLADAS
         {
             try
             {
-                _hltController = GlobalClass.Instance.HLTController;
-                if (_hltController == null)
+                if (_GV.HLTController == null)
                 {
                     UpdateStatusLabels("Hot Point: (컨트롤러 없음)", Color.Red, "Pixel Value: -", "Candela: - cd");
                     return;
@@ -92,13 +98,18 @@ namespace KI_HLADAS
 
                 if (!_eventsWired)
                 {
-                    _hltController.OnRawCameraFrame += OnRawCameraFrame;
-                    _hltController.OnAnalysisComplete += OnAnalysisComplete;
+                    _GV.HLTController.MeasureCameraFrameReceived += OnMeasureCameraFrame;
+                    _GV.HLTController.AlignCameraFrameReceived += OnAlignCameraFrame;
+                    _GV.HLTController.MeasureAnalysisCompleted += OnAnalysisComplete;
+                    _GV.HLTController.AlignAnalysisCompleted += OnAlignmentComplete;
+                    _GV.HLTController.CameraConnectionChanged += OnCameraConnectionChanged;
+                    Broker.HLTBroker.Subscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+
                     _eventsWired = true;
                 }
 
                 string appDir = AppDomain.CurrentDomain.BaseDirectory;
-                string dataDir = Path.Combine(appDir, "Data", "HLT");
+                string dataDir = Path.Combine(appDir, "Data");
                 if (!Directory.Exists(dataDir)) Directory.CreateDirectory(dataDir);
                 _calibrationIniPath = Path.Combine(dataDir, "Calibration.ini");
 
@@ -107,6 +118,15 @@ namespace KI_HLADAS
                 RefreshAllDisplayValues();
                 _initialized = true;
 
+                ResetAnalysisData();
+
+                // 초기 탭에 맞는 Exposure 설정
+                if (_isHighBeamTab)
+                    _GV.HLTController.SetMeasurementExposure(3.8);
+                else
+                    _GV.HLTController.SetMeasurementExposure(17);
+
+                _GV.HLTController.LoadModel("KINT");
                 UpdateStatusLabels("Hot Point: (측정 대기)", Color.Gray, "Pixel Value: -", "Candela: - cd");
             }
             catch (Exception ex)
@@ -116,26 +136,71 @@ namespace KI_HLADAS
             }
         }
 
-        private void UpdateStatusLabels(string hotText, Color hotColor, string pixelText, string cdText)
+        private void OnHLTPositionMessage(object data)
+        {
+            HLT_MSG msg = (HLT_MSG)data;
+            double dCMX = 0, dCMY = 0;
+
+            // cm 값 저장 후 현재 단위로 표시 (CrossControl 포함)
+            double.TryParse(msg.HAngle, out dCMX);
+            double.TryParse(msg.VAngle, out dCMY);
+
+            int nHotX = 0, nHotY = 0;
+            int.TryParse(msg.PointBeforeOffsetX, out nHotX);
+            int.TryParse(msg.PointBeforeOffsetY, out nHotY);
+
+            _currentHotPoint = new Point(nHotX, nHotY);
+
+            int CrossX = 0, CrossY = 0;
+            int.TryParse(msg.PointAfterOffsetX, out CrossX);
+            int.TryParse(msg.PointAfterOffsetY, out CrossY);
+
+            _currentMeasurePoint = new Point(CrossX, CrossY);
+            _currentPixelValue = Convert.ToInt32(msg.HotValue);
+            _currentCandela = Convert.ToInt32(msg.Candela);
+            _hasAnalysisData = true;
+        }
+
+        private void UpdateStatusLabels(string hotText, Color hotColor, string pixelText, string cdText, string clText = "Crossline: (-, -)")
         {
             if (lblHotPoint.InvokeRequired)
             {
-                try { this.BeginInvoke(new Action(() => UpdateStatusLabels(hotText, hotColor, pixelText, cdText))); }
+                try { this.BeginInvoke(new Action(() => UpdateStatusLabels(hotText, hotColor, pixelText, cdText, clText))); }
                 catch { }
                 return;
             }
-            lblHotPoint.Text = hotText;
-            lblHotPoint.ForeColor = hotColor;
-            lblPixelValue.Text = pixelText;
-            lblCandelaValue.Text = cdText;
+            if (!string.IsNullOrEmpty(hotText)) lblHotPoint.Text = hotText;
+            if (hotColor != Color.Gray || !string.IsNullOrEmpty(hotText)) lblHotPoint.ForeColor = hotColor;
+            if (!string.IsNullOrEmpty(pixelText)) lblPixelValue.Text = pixelText;
+            if (!string.IsNullOrEmpty(cdText)) lblCandelaValue.Text = cdText;
+            if (lblCrossline != null) lblCrossline.Text = clText;
+        }
+
+        public void OnAlignmentComplete(AlignmentResult result)
+        {
+            //_GV._lastAlignment = result;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (_hltController != null && _eventsWired)
+            // 분석 데이터 초기화 + Worker에 리셋 신호
+            lock (_measureLock)
             {
-                _hltController.OnRawCameraFrame -= OnRawCameraFrame;
-                _hltController.OnAnalysisComplete -= OnAnalysisComplete;
+                _hasAnalysisData = false;
+                _currentHotPoint = new Point(0, 0);
+                _currentMeasurePoint = new Point(0, 0);
+                _currentPixelValue = 0;
+            }
+
+            Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+
+            if (_GV.HLTController != null && _eventsWired)
+            {
+                _GV.HLTController.MeasureCameraFrameReceived -= OnMeasureCameraFrame;
+                _GV.HLTController.AlignCameraFrameReceived -= OnAlignCameraFrame;
+                _GV.HLTController.MeasureAnalysisCompleted -= OnAnalysisComplete;
+                _GV.HLTController.AlignAnalysisCompleted -= OnAlignmentComplete;
+                _GV.HLTController.CameraConnectionChanged -= OnCameraConnectionChanged;
                 _eventsWired = false;
             }
 
@@ -151,27 +216,71 @@ namespace KI_HLADAS
 
         #region 실시간 카메라 연동
 
-        private void OnRawCameraFrame(byte[] data, int w, int h, bool isMono)
+        // 상향등 : 직접 HotPoint 검출
+        private void OnAlignCameraFrame(byte[] data, int w, int h, bool isMono)
         {
+            //if (data != null && data.Length >= w * h)
+            //{
+            //    int maxVal = 0;
+            //    int maxIdx = 0;
+            //    int total = w * h;
+            //    int step = isMono ? 1 : 3;
+            //    for (int i = 0; i < total; i++)
+            //    {
+            //        byte v = data[i * step];
+            //        if (v > maxVal) { maxVal = v; maxIdx = i; }
+            //    }
+            //    lock (_measureLock)
+            //    {
+            //        _currentHotPoint = new Point(maxIdx % w, maxIdx / w);
+            //        _currentPixelValue = maxVal;
+            //        _hasAnalysisData = true;
+            //    }
+            //}
+            //DisplayFrame(data, w, h, isMono);
+        }
+
+        /// <summary>
+        /// 하향등 : 측정 분석 결과 수신
+        /// </summary>
+        private void OnAnalysisComplete(AnalysisResult analysis)
+        {
+            //lock (_measureLock)
+            //{
+            //    _currentHotPoint = new Point(analysis.HotPoint.X, analysis.HotPoint.Y);
+            //    _currentMeasurePoint = new Point((int)analysis.MeasurementPoint.X, (int)analysis.MeasurementPoint.Y);
+            //    _currentPixelValue = analysis.HotPointValue;
+            //    _hasAnalysisData = true;
+            //}
+
+            //ST_MODEL _model = _GV.HLTController.CurrentModel;
+            //Console.WriteLine(_model.GetType());
+            //lock (_measureLock)
+            //{
+            //    //_currentHotPoint = new Point(analysis.HotPoint.X, analysis.HotPoint.Y);%
+            //    if (_GV._lastAlignment != null)
+            //        _currentHotPoint = new Point((int)_GV._lastAlignment.Centroid.X, (int)_GV._lastAlignment.Centroid.Y);
+
+            //    _currentMeasurePoint = new Point((int)_currentHotPoint.X + _model.ADM_OFFSET_LX, (int)_currentHotPoint.Y + _model.ADM_OFFSET_LY);
+            //    _currentPixelValue = analysis.HotPointValue;
+            //    _hasAnalysisData = true;
+            //}
+        }
+
+        private void OnMeasureCameraFrame(byte[] data, int w, int h, bool isMono)
+        {
+            DisplayFrame(data, w, h, isMono);
+        }
+
+        private void DisplayFrame(byte[] data, int w, int h, bool isMono)
+        {
+            if (!ControlHelper.IsReallyVisible(this)) return;
             DateTime now = DateTime.UtcNow;
             if ((now - _lastDisplayTime).TotalMilliseconds < MIN_FRAME_INTERVAL_MS)
                 return;
 
-            // raw 데이터로부터 24bpp Bitmap 생성 (캘리브레이션 화면은 매 프레임 필요)
             Bitmap cloned;
-            try
-            {
-                cloned = IDSCamera.CreateBitmapFromRaw(data, w, h, isMono);
-                if (isMono)
-                {
-                    // 8bpp → 24bpp 변환 (밝기 보정에 필요)
-                    Bitmap rgb = new Bitmap(w, h, PixelFormat.Format24bppRgb);
-                    using (Graphics g = Graphics.FromImage(rgb))
-                        g.DrawImage(cloned, 0, 0, w, h);
-                    cloned.Dispose();
-                    cloned = rgb;
-                }
-            }
+            try { cloned = CameraDisplayHelper.ConvertRawToBitmap(data, w, h, isMono); }
             catch { return; }
 
             lock (_frameLock)
@@ -197,26 +306,30 @@ namespace KI_HLADAS
             lock (_frameLock)
             {
                 if (_lastFrame == null) return;
-                // _lastFrame 소유권 이전 (clone 불필요 — 이미 독립 24bpp 복사본)
                 frame = _lastFrame;
                 _lastFrame = null;
             }
 
             try
             {
-                Bitmap enhanced = ApplyBrightnessEnhancement(frame);
+                Bitmap enhanced = CameraDisplayHelper.ApplyBrightness(frame, _brightnessGain);
                 frame.Dispose();
 
-                DrawCalibrationOverlay(enhanced);
+                Point hp, mp;
+                bool hasData;
+                lock (_measureLock)
+                {
+                    hp = _currentHotPoint;
+                    mp = _currentMeasurePoint;
+                    hasData = _hasAnalysisData
+                        && _GV.HLTController != null
+                        && _GV.HLTController.IsMeasurementRunning;
+                }
 
-                // WM_SETREDRAW로 배경 지우기 완전 차단
-                SendMessage(picCameraView.Handle, WM_SETREDRAW, false, 0);
-                Image oldImage = picCameraView.Image;
-                picCameraView.Image = enhanced;
-                if (oldImage != null && oldImage != enhanced)
-                    oldImage.Dispose();
-                SendMessage(picCameraView.Handle, WM_SETREDRAW, true, 0);
-                picCameraView.Refresh();
+                bool isHighTab = (tabCalibration.SelectedIndex == 1);
+                CameraDisplayHelper.DrawOverlay(enhanced, isHighTab, hp, mp, hasData);
+
+                CameraDisplayHelper.SwapImage(picCameraView, enhanced);
             }
             catch
             {
@@ -228,19 +341,22 @@ namespace KI_HLADAS
 
         private void UpdateMeasurementLabels()
         {
-            Point hp;
+            Point hp, mp;
             int pv;
             bool hasData;
             lock (_measureLock)
             {
                 hp = _currentHotPoint;
+                mp = _currentMeasurePoint;
                 pv = _currentPixelValue;
-                hasData = _hasAnalysisData;
+                hasData = _hasAnalysisData
+                    && _GV.HLTController != null
+                    && (_GV.HLTController.IsMeasurementRunning || _GV.HLTController.IsAlignmentRunning);
             }
 
             if (!hasData)
             {
-                if (_hltController != null && _hltController.IsMeasurementRunning)
+                if (_GV.HLTController != null && (_GV.HLTController.IsMeasurementRunning || _GV.HLTController.IsAlignmentRunning))
                 {
                     lblHotPoint.Text = "Hot Point: (분석 중...)";
                     lblHotPoint.ForeColor = Color.Yellow;
@@ -252,155 +368,94 @@ namespace KI_HLADAS
                 }
                 lblPixelValue.Text = "Pixel Value: -";
                 lblCandelaValue.Text = "Candela: - cd";
+                UpdateStatusLabels("", Color.Gray, "", "", "Crossline: (-, -)");
                 return;
             }
 
             lblHotPoint.ForeColor = Color.Cyan;
             lblHotPoint.Text = string.Format("Hot Point: ({0}, {1})", hp.X, hp.Y);
+            lblCandelaValue.Text = string.Format("Candela: {0} cd", _currentCandela);
             lblPixelValue.Text = string.Format("Pixel Value: {0}", pv);
-
-            if (_calibration != null)
-            {
-                bool isHigh = (tabCalibration.SelectedIndex == 0);
-                int cd = _calibration.PixelToCandela(pv, isHigh);
-                lblCandelaValue.Text = string.Format("Candela: {0} cd", cd);
-            }
+            UpdateStatusLabels("", Color.Gray, "", "", string.Format("Crossline: ({0}, {1})", mp.X, mp.Y));
         }
 
-        private Bitmap ApplyBrightnessEnhancement(Bitmap src)
+
+        /// <summary>
+        /// 카메라 연결/해제 시 분석 데이터 초기화 (핫포인트/크로스라인 숨김)
+        /// </summary>
+        private void OnCameraConnectionChanged()
         {
-            int w = src.Width;
-            int h = src.Height;
+            if (_GV.HLTController == null) { ResetAnalysisData(); return; }
 
-            try
-            {
-                // src는 이미 24bpp (OnCameraImage에서 변환 완료)
-                Bitmap dst = new Bitmap(w, h, PixelFormat.Format24bppRgb);
-                using (Graphics g = Graphics.FromImage(dst))
-                {
-                    float gain = _brightnessGain;
-                    ColorMatrix cm = new ColorMatrix(new float[][]
-                    {
-                        new float[] { gain, 0, 0, 0, 0 },
-                        new float[] { 0, gain, 0, 0, 0 },
-                        new float[] { 0, 0, gain, 0, 0 },
-                        new float[] { 0, 0, 0, 1, 0 },
-                        new float[] { 0, 0, 0, 0, 1 }
-                    });
-
-                    using (ImageAttributes ia = new ImageAttributes())
-                    {
-                        ia.SetColorMatrix(cm, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-                        g.DrawImage(src, new Rectangle(0, 0, w, h),
-                            0, 0, w, h, GraphicsUnit.Pixel, ia);
-                    }
-                }
-                return dst;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine("[CalibrationHLT] 밝기 보정 실패: " + ex.Message);
-                return (Bitmap)src.Clone();
-            }
+            bool anyRunning = _GV.HLTController.IsMeasurementRunning || _GV.HLTController.IsAlignmentRunning;
+            if (!anyRunning) ResetAnalysisData();
         }
 
-        private void DrawCalibrationOverlay(Bitmap frame)
-        {
-            if (_calibration == null) return;
-
-            bool isHighTab = (tabCalibration.SelectedIndex == 0);
-
-            using (Graphics g = Graphics.FromImage(frame))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-
-                // ZERO point
-                int zx = isHighTab ? _calibration.HighZeroX : _calibration.LowZeroX;
-                int zy = isHighTab ? _calibration.HighZeroY : _calibration.LowZeroY;
-                if (zx > 0 && zy > 0)
-                {
-                    using (Pen p = new Pen(Color.Yellow, 2))
-                    {
-                        g.DrawLine(p, zx - 30, zy, zx + 30, zy);
-                        g.DrawLine(p, zx, zy - 30, zx, zy + 30);
-                    }
-                    using (Pen p = new Pen(Color.Yellow, 1))
-                        g.DrawEllipse(p, zx - 12, zy - 12, 24, 24);
-                    using (Font f = new Font("Arial", 8, FontStyle.Bold))
-                    using (SolidBrush b = new SolidBrush(Color.Yellow))
-                        g.DrawString("ZERO", f, b, zx + 15, zy - 25);
-                }
-
-                // Angle points
-                if (isHighTab)
-                {
-                    DrawAnglePoint(g, _calibration.HighAngleL1X, _calibration.HighAngleL1Y, "L1");
-                    DrawAnglePoint(g, _calibration.HighAngleL2X, _calibration.HighAngleL2Y, "L2");
-                    DrawAnglePoint(g, _calibration.HighAngleR1X, _calibration.HighAngleR1Y, "R1");
-                    DrawAnglePoint(g, _calibration.HighAngleR2X, _calibration.HighAngleR2Y, "R2");
-                    DrawAnglePoint(g, _calibration.HighAngleU1X, _calibration.HighAngleU1Y, "U1");
-                    DrawAnglePoint(g, _calibration.HighAngleU2X, _calibration.HighAngleU2Y, "U2");
-                    DrawAnglePoint(g, _calibration.HighAngleD1X, _calibration.HighAngleD1Y, "D1");
-                    DrawAnglePoint(g, _calibration.HighAngleD2X, _calibration.HighAngleD2Y, "D2");
-                }
-                else
-                {
-                    DrawAnglePoint(g, _calibration.LowAngleL1X, _calibration.LowAngleL1Y, "L1");
-                    DrawAnglePoint(g, _calibration.LowAngleL2X, _calibration.LowAngleL2Y, "L2");
-                    DrawAnglePoint(g, _calibration.LowAngleR1X, _calibration.LowAngleR1Y, "R1");
-                    DrawAnglePoint(g, _calibration.LowAngleR2X, _calibration.LowAngleR2Y, "R2");
-                    DrawAnglePoint(g, _calibration.LowAngleU1X, _calibration.LowAngleU1Y, "U1");
-                    DrawAnglePoint(g, _calibration.LowAngleU2X, _calibration.LowAngleU2Y, "U2");
-                    DrawAnglePoint(g, _calibration.LowAngleD1X, _calibration.LowAngleD1Y, "D1");
-                    DrawAnglePoint(g, _calibration.LowAngleD2X, _calibration.LowAngleD2Y, "D2");
-                }
-
-                // Hot Point
-                Point hp;
-                lock (_measureLock) { hp = _currentHotPoint; }
-                if (hp.X > 0 && hp.Y > 0)
-                {
-                    using (Pen p = new Pen(Color.Red, 2))
-                    {
-                        g.DrawLine(p, hp.X - 15, hp.Y, hp.X + 15, hp.Y);
-                        g.DrawLine(p, hp.X, hp.Y - 15, hp.X, hp.Y + 15);
-                    }
-                    using (Pen p = new Pen(Color.Red, 1))
-                        g.DrawEllipse(p, hp.X - 8, hp.Y - 8, 16, 16);
-                }
-            }
-        }
-
-        private void DrawAnglePoint(Graphics g, int x, int y, string label)
-        {
-            if (x <= 0 && y <= 0) return;
-            using (Pen p = new Pen(Color.Cyan, 1))
-            {
-                g.DrawLine(p, x - 8, y, x + 8, y);
-                g.DrawLine(p, x, y - 8, x, y + 8);
-            }
-            using (Font f = new Font("Arial", 7, FontStyle.Bold))
-            using (SolidBrush b = new SolidBrush(Color.Cyan))
-                g.DrawString(label, f, b, x + 5, y - 12);
-        }
-
-        private void OnAnalysisComplete(AnalysisResult analysis, JudgmentResult judgment)
+        private void ResetAnalysisData()
         {
             lock (_measureLock)
             {
-                _currentHotPoint = new Point(analysis.HotPoint.X, analysis.HotPoint.Y);
-                _currentPixelValue = analysis.HotPointValue;
-                _hasAnalysisData = true;
+                _hasAnalysisData = false;
+                _currentHotPoint = new Point(0, 0);
+                _currentMeasurePoint = new Point(0, 0);
+                _currentPixelValue = 0;
             }
+            UpdateStatusLabels("Hot Point: (측정 대기)", Color.Gray, "Pixel Value: -", "Candela: - cd", "Crossline: (-, -)");
+
+            // 마지막 프레임의 오버레이 제거 — 카메라 화면 클리어
+            try
+            {
+                if (picCameraView != null && !picCameraView.IsDisposed)
+                {
+                    if (picCameraView.InvokeRequired)
+                        picCameraView.BeginInvoke(new Action(() =>
+                        {
+                            Bitmap old = picCameraView.Image as Bitmap;
+                            picCameraView.Image = null;
+                            if (old != null) old.Dispose();
+                        }));
+                    else
+                    {
+                        Bitmap old = picCameraView.Image as Bitmap;
+                        picCameraView.Image = null;
+                        if (old != null) old.Dispose();
+                    }
+                }
+            }
+            catch { }
         }
 
         #endregion
+
+        private void tabCalibration_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_GV.HLTController == null) return;
+
+            _isHighBeamTab = (tabCalibration.SelectedIndex == 1);
+            ResetAnalysisData();
+
+            if (_isHighBeamTab)
+            {
+                _GV.HLTController.CurrentBeamType = BeamType.HighBeam;
+                _GV.HLTController.SetMeasurementExposure(3.8);
+            }
+            else
+            {
+                _GV.HLTController.CurrentBeamType = BeamType.LowBeam;
+                _GV.HLTController.SetMeasurementExposure(17);
+            }
+        }
 
         #region 캘리브레이션 데이터 로드/저장
 
         private void LoadCalibrationData()
         {
             _calibration = CalibrationData.LoadFromIni(_calibrationIniPath);
+
+            // HLTController와 동일 객체 공유 → HLTMessagePublisher의 PixelToCm이 즉시 반영
+            if (_GV.HLTController != null)
+                _GV.HLTController.SetCalibration(_calibration);
+
             for (int i = 0; i < 10; i++)
             {
                 _highCDState[i] = _calibration.HighCD[i] > 0 ? 1 : 0;
@@ -412,23 +467,10 @@ namespace KI_HLADAS
         {
             if (_calibration == null) return;
             _calibration.SaveToIni(_calibrationIniPath);
-            if (_hltController != null) _hltController.ReloadCalibration();
+            // ReloadCalibration 대신 현재 객체를 직접 설정 (객체 참조 유지)
+            if (_GV.HLTController != null) _GV.HLTController.SetCalibration(_calibration);
             MessageBox.Show("캘리브레이션 데이터가 저장되었습니다.", "저장 완료",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void InitializeCalibrationData()
-        {
-            DialogResult dr = MessageBox.Show(
-                "캘리브레이션 데이터를 기본값으로 초기화하시겠습니까?\n현재 값이 모두 덮어씌워집니다.",
-                "초기화 확인", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (dr != DialogResult.Yes) return;
-
-            if (File.Exists(_calibrationIniPath)) File.Delete(_calibrationIniPath);
-            IniFileHelper.CreateDefaultCalibrationFile(_calibrationIniPath);
-            LoadCalibrationData();
-            RefreshAllDisplayValues();
-            if (_hltController != null) _hltController.ReloadCalibration();
         }
 
         #endregion
@@ -438,9 +480,9 @@ namespace KI_HLADAS
         private void WireButtonEvents()
         {
             btnSave.Click += (s, e) => SaveCalibrationData();
-            btnInitialize.Click += (s, e) => InitializeCalibrationData();
 
             btnHighCDZero.Click += (s, e) => SetHighCDZero();
+
             for (int i = 0; i < 10; i++) { int idx = i; btnHighCD[idx].Click += (s, e) => CycleHighCD(idx); }
 
             btnHighAngleZero.Click += (s, e) => SetHighAngleZero();
@@ -483,9 +525,10 @@ namespace KI_HLADAS
         {
             switch (_highCDState[index])
             {
-                case 0: case 1:
+                case 0:
+                case 1:
                     int pv; lock (_measureLock) { pv = _currentPixelValue; }
-                    _calibration.HighCD[index] = pv; _highCDState[index] = 2;
+                    _calibration.HighCD[index] = Math.Max(0, pv - _calibration.HighCDZero); _highCDState[index] = 2;
                     btnHighCD[index].BackColor = COLOR_MODIFIED; break;
                 case 2:
                     _calibration.HighCD[index] = 0; _highCDState[index] = 0;
@@ -510,9 +553,10 @@ namespace KI_HLADAS
         {
             switch (_lowCDState[index])
             {
-                case 0: case 1:
+                case 0:
+                case 1:
                     int pv; lock (_measureLock) { pv = _currentPixelValue; }
-                    _calibration.LowCD[index] = pv; _lowCDState[index] = 2;
+                    _calibration.LowCD[index] = Math.Max(0, pv - _calibration.LowCDZero); _lowCDState[index] = 2;
                     btnLowCD[index].BackColor = COLOR_MODIFIED; break;
                 case 2:
                     _calibration.LowCD[index] = 0; _lowCDState[index] = 0;
@@ -527,20 +571,17 @@ namespace KI_HLADAS
 
         private void SetHighAngleZero()
         {
-            Point hp; lock (_measureLock) { hp = _currentHotPoint; }
-            if (hp.X <= 0 && hp.Y <= 0)
-            { MessageBox.Show("현재 Hot Point가 검출되지 않았습니다.\n측정 카메라를 실행한 상태에서 시도하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            Point mp;
+            lock (_measureLock) { mp = _currentMeasurePoint; }
 
-            _calibration.HighZeroX = hp.X; _calibration.HighZeroY = hp.Y;
-            int gap = 36;
-            _calibration.HighAngleL1X = hp.X - gap;     _calibration.HighAngleL1Y = hp.Y;
-            _calibration.HighAngleL2X = hp.X - gap * 2; _calibration.HighAngleL2Y = hp.Y;
-            _calibration.HighAngleR1X = hp.X + gap;     _calibration.HighAngleR1Y = hp.Y;
-            _calibration.HighAngleR2X = hp.X + gap * 2; _calibration.HighAngleR2Y = hp.Y;
-            _calibration.HighAngleU1X = hp.X;           _calibration.HighAngleU1Y = hp.Y - gap;
-            _calibration.HighAngleU2X = hp.X;           _calibration.HighAngleU2Y = hp.Y - gap * 2;
-            _calibration.HighAngleD1X = hp.X;           _calibration.HighAngleD1Y = hp.Y + gap;
-            _calibration.HighAngleD2X = hp.X;           _calibration.HighAngleD2Y = hp.Y + gap * 2;
+            if (mp.X <= 0 && mp.Y <= 0)
+            { MessageBox.Show("현재 측정 포인트가 검출되지 않았습니다.\n측정 카메라를 실행한 상태에서 시도하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+
+            // 오프셋 계산 (기존 포인트들도 동일하게 이동)
+            // int dx = mp.X - _calibration.HighZeroX;
+            // int dy = mp.Y - _calibration.HighZeroY;
+
+            _calibration.HighZeroX = mp.X; _calibration.HighZeroY = mp.Y;
 
             btnHighAngleZero.BackColor = COLOR_MODIFIED;
             RefreshHighAngleDisplay();
@@ -548,20 +589,20 @@ namespace KI_HLADAS
 
         private void SetHighAngle(string dir)
         {
-            Point hp; lock (_measureLock) { hp = _currentHotPoint; }
-            if (hp.X <= 0 && hp.Y <= 0)
-            { MessageBox.Show("현재 Hot Point가 검출되지 않았습니다.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            Point mp; lock (_measureLock) { mp = _currentMeasurePoint; }
+            if (mp.X <= 0 && mp.Y <= 0)
+            { MessageBox.Show("현재 측정 포인트가 검출되지 않았습니다.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
 
             switch (dir)
             {
-                case "L1": _calibration.HighAngleL1X = hp.X; _calibration.HighAngleL1Y = hp.Y; btnHighAngleL1.BackColor = COLOR_MODIFIED; break;
-                case "L2": _calibration.HighAngleL2X = hp.X; _calibration.HighAngleL2Y = hp.Y; btnHighAngleL2.BackColor = COLOR_MODIFIED; break;
-                case "R1": _calibration.HighAngleR1X = hp.X; _calibration.HighAngleR1Y = hp.Y; btnHighAngleR1.BackColor = COLOR_MODIFIED; break;
-                case "R2": _calibration.HighAngleR2X = hp.X; _calibration.HighAngleR2Y = hp.Y; btnHighAngleR2.BackColor = COLOR_MODIFIED; break;
-                case "U1": _calibration.HighAngleU1X = hp.X; _calibration.HighAngleU1Y = hp.Y; btnHighAngleU1.BackColor = COLOR_MODIFIED; break;
-                case "U2": _calibration.HighAngleU2X = hp.X; _calibration.HighAngleU2Y = hp.Y; btnHighAngleU2.BackColor = COLOR_MODIFIED; break;
-                case "D1": _calibration.HighAngleD1X = hp.X; _calibration.HighAngleD1Y = hp.Y; btnHighAngleD1.BackColor = COLOR_MODIFIED; break;
-                case "D2": _calibration.HighAngleD2X = hp.X; _calibration.HighAngleD2Y = hp.Y; btnHighAngleD2.BackColor = COLOR_MODIFIED; break;
+                case "L1": _calibration.HighAngleL1X = mp.X; _calibration.HighAngleL1Y = mp.Y; btnHighAngleL1.BackColor = COLOR_MODIFIED; break;
+                case "L2": _calibration.HighAngleL2X = mp.X; _calibration.HighAngleL2Y = mp.Y; btnHighAngleL2.BackColor = COLOR_MODIFIED; break;
+                case "R1": _calibration.HighAngleR1X = mp.X; _calibration.HighAngleR1Y = mp.Y; btnHighAngleR1.BackColor = COLOR_MODIFIED; break;
+                case "R2": _calibration.HighAngleR2X = mp.X; _calibration.HighAngleR2Y = mp.Y; btnHighAngleR2.BackColor = COLOR_MODIFIED; break;
+                case "U1": _calibration.HighAngleU1X = mp.X; _calibration.HighAngleU1Y = mp.Y; btnHighAngleU1.BackColor = COLOR_MODIFIED; break;
+                case "U2": _calibration.HighAngleU2X = mp.X; _calibration.HighAngleU2Y = mp.Y; btnHighAngleU2.BackColor = COLOR_MODIFIED; break;
+                case "D1": _calibration.HighAngleD1X = mp.X; _calibration.HighAngleD1Y = mp.Y; btnHighAngleD1.BackColor = COLOR_MODIFIED; break;
+                case "D2": _calibration.HighAngleD2X = mp.X; _calibration.HighAngleD2Y = mp.Y; btnHighAngleD2.BackColor = COLOR_MODIFIED; break;
             }
             RefreshHighAngleDisplay();
         }
@@ -572,20 +613,13 @@ namespace KI_HLADAS
 
         private void SetLowAngleZero()
         {
-            Point hp; lock (_measureLock) { hp = _currentHotPoint; }
-            if (hp.X <= 0 && hp.Y <= 0)
-            { MessageBox.Show("현재 Hot Point가 검출되지 않았습니다.\n측정 카메라를 실행한 상태에서 시도하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            Point mp = new Point();
+            lock (_measureLock) { mp = _currentMeasurePoint; }
 
-            _calibration.LowZeroX = hp.X; _calibration.LowZeroY = hp.Y;
-            int gap = 40;
-            _calibration.LowAngleL1X = hp.X - gap;     _calibration.LowAngleL1Y = hp.Y;
-            _calibration.LowAngleL2X = hp.X - gap * 2; _calibration.LowAngleL2Y = hp.Y;
-            _calibration.LowAngleR1X = hp.X + gap;     _calibration.LowAngleR1Y = hp.Y;
-            _calibration.LowAngleR2X = hp.X + gap * 2; _calibration.LowAngleR2Y = hp.Y;
-            _calibration.LowAngleU1X = hp.X;           _calibration.LowAngleU1Y = hp.Y - gap;
-            _calibration.LowAngleU2X = hp.X;           _calibration.LowAngleU2Y = hp.Y - gap * 2;
-            _calibration.LowAngleD1X = hp.X;           _calibration.LowAngleD1Y = hp.Y + gap;
-            _calibration.LowAngleD2X = hp.X;           _calibration.LowAngleD2Y = hp.Y + gap * 2;
+            if (mp.X <= 0 && mp.Y <= 0)
+            { MessageBox.Show("현재 측정 포인트가 검출되지 않았습니다.\n측정 카메라를 실행한 상태에서 시도하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+
+            _calibration.LowZeroX = mp.X; _calibration.LowZeroY = mp.Y;
 
             btnLowAngleZero.BackColor = COLOR_MODIFIED;
             RefreshLowAngleDisplay();
@@ -593,20 +627,26 @@ namespace KI_HLADAS
 
         private void SetLowAngle(string dir)
         {
-            Point hp; lock (_measureLock) { hp = _currentHotPoint; }
-            if (hp.X <= 0 && hp.Y <= 0)
-            { MessageBox.Show("현재 Hot Point가 검출되지 않았습니다.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+
+            Point mp = new Point();
+            lock (_measureLock)
+            {
+                mp = _currentMeasurePoint;
+            }
+
+            if (mp.X <= 0 && mp.Y <= 0)
+            { MessageBox.Show("현재 측정 포인트가 검출되지 않았습니다.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
 
             switch (dir)
             {
-                case "L1": _calibration.LowAngleL1X = hp.X; _calibration.LowAngleL1Y = hp.Y; btnLowAngleL1.BackColor = COLOR_MODIFIED; break;
-                case "L2": _calibration.LowAngleL2X = hp.X; _calibration.LowAngleL2Y = hp.Y; btnLowAngleL2.BackColor = COLOR_MODIFIED; break;
-                case "R1": _calibration.LowAngleR1X = hp.X; _calibration.LowAngleR1Y = hp.Y; btnLowAngleR1.BackColor = COLOR_MODIFIED; break;
-                case "R2": _calibration.LowAngleR2X = hp.X; _calibration.LowAngleR2Y = hp.Y; btnLowAngleR2.BackColor = COLOR_MODIFIED; break;
-                case "U1": _calibration.LowAngleU1X = hp.X; _calibration.LowAngleU1Y = hp.Y; btnLowAngleU1.BackColor = COLOR_MODIFIED; break;
-                case "U2": _calibration.LowAngleU2X = hp.X; _calibration.LowAngleU2Y = hp.Y; btnLowAngleU2.BackColor = COLOR_MODIFIED; break;
-                case "D1": _calibration.LowAngleD1X = hp.X; _calibration.LowAngleD1Y = hp.Y; btnLowAngleD1.BackColor = COLOR_MODIFIED; break;
-                case "D2": _calibration.LowAngleD2X = hp.X; _calibration.LowAngleD2Y = hp.Y; btnLowAngleD2.BackColor = COLOR_MODIFIED; break;
+                case "L1": _calibration.LowAngleL1X = mp.X; _calibration.LowAngleL1Y = mp.Y; btnLowAngleL1.BackColor = COLOR_MODIFIED; break;
+                case "L2": _calibration.LowAngleL2X = mp.X; _calibration.LowAngleL2Y = mp.Y; btnLowAngleL2.BackColor = COLOR_MODIFIED; break;
+                case "R1": _calibration.LowAngleR1X = mp.X; _calibration.LowAngleR1Y = mp.Y; btnLowAngleR1.BackColor = COLOR_MODIFIED; break;
+                case "R2": _calibration.LowAngleR2X = mp.X; _calibration.LowAngleR2Y = mp.Y; btnLowAngleR2.BackColor = COLOR_MODIFIED; break;
+                case "U1": _calibration.LowAngleU1X = mp.X; _calibration.LowAngleU1Y = mp.Y; btnLowAngleU1.BackColor = COLOR_MODIFIED; break;
+                case "U2": _calibration.LowAngleU2X = mp.X; _calibration.LowAngleU2Y = mp.Y; btnLowAngleU2.BackColor = COLOR_MODIFIED; break;
+                case "D1": _calibration.LowAngleD1X = mp.X; _calibration.LowAngleD1Y = mp.Y; btnLowAngleD1.BackColor = COLOR_MODIFIED; break;
+                case "D2": _calibration.LowAngleD2X = mp.X; _calibration.LowAngleD2Y = mp.Y; btnLowAngleD2.BackColor = COLOR_MODIFIED; break;
             }
             RefreshLowAngleDisplay();
         }
@@ -692,5 +732,19 @@ namespace KI_HLADAS
         }
 
         #endregion
+
+        private Frm_OffsetAdjust _offsetDlg;
+
+        private void btnOffsetAdjust_Click(object sender, EventArgs e)
+        {
+
+            if (_offsetDlg != null && !_offsetDlg.IsDisposed)
+            {
+                _offsetDlg.BringToFront();
+                return;
+            }
+            _offsetDlg = new Frm_OffsetAdjust();
+            _offsetDlg.Show();
+        }
     }
 }

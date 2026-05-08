@@ -83,9 +83,9 @@ namespace KI_HLADAS
             DB_DATA dbData = null;
             _GV.DBController.GetColumnNameData("CAR_MODEL", out dbData);
 
-            dbData.Set("MODEL_HANDLE_POS", comModelHandlePos.SelectedItem.ToString());
-            dbData.Set("MODEL_ALIGN_METHOD", comModelAlignMethod.SelectedItem.ToString());
-            dbData.Set("MODEL_MEASURE_TYPE", comModelMeasureType.SelectedItem.ToString());
+            dbData.Set("MODEL_HANDLE_POS", comModelHandlePos.SelectedIndex.ToString());
+            //dbData.Set("MODEL_ALIGN_METHOD", comModelAlignMethod.SelectedItem.ToString());
+            dbData.Set("MODEL_MEASURE_TYPE", comModelHandlePos.SelectedIndex.ToString());
 
             dbData.Set("MODEL_HIGH_HOR_DISTANCE", editModelHighHorDistance.Text);
             dbData.Set("MODEL_HIGH_VER_DISTANCE", editModelHighVerDistance.Text);
@@ -94,13 +94,13 @@ namespace KI_HLADAS
             dbData.Set("MODEL_LOW_VER_DISTANCE", editModelLowVerDistance.Text);
             dbData.Set("MODEL_LOW_DEP_DISTANCE", editModelLowDepDistance.Text);
 
+            dbData.Set("AEBS_HOR_DISTANCE", editADASHorDistance.Text);
+            dbData.Set("AEBS_VER_DISTANCE", editADASVerDistance.Text);
+            dbData.Set("AEBS_NEAR_DISTANCE", editADASDepDistance.Text);
+            dbData.Set("AEBS_FAR_DISTANCE", editADASFarDistance.Text);
 
-
-
-            dbData.Set("ADAS_HOR_DISTANCE", editADASHorDistance.Text);
-            dbData.Set("ADAS_VER_DISTANCE", editADASVerDistance.Text);
-            dbData.Set("ADAS_DEP_DISTANCE", editADASDepDistance.Text);
-
+            dbData.Set("LDWS_HOR_DISTANCE", editLDWSHorDistance.Text);
+            dbData.Set("LDWS_DEP_DISTANCE", editLDWSDepDistance.Text);
 
 
             dbData.Set("STD_LOW_CD_HIGH", editSTDLowCDHigh.Text);
@@ -130,6 +130,8 @@ namespace KI_HLADAS
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (listBox1.SelectedItem == null) return;
+
             String ModelName = listBox1.SelectedItem.ToString();
             SetModelData(ModelName);
         }
@@ -142,9 +144,9 @@ namespace KI_HLADAS
             DB_DATA data = dbData[0];
 
             GWA.STM(data.Get("MODEL_HANDLE_POS"));
-            comModelHandlePos.SelectedItem = data.Get("MODEL_HANDLE_POS");
-            comModelAlignMethod.SelectedItem = data.Get("MODEL_ALIGN_METHOD");
-            comModelMeasureType.SelectedItem = data.Get("MODEL_MEASURE_TYPE");
+            comModelHandlePos.SelectedIndex = data.GetInt("MODEL_HANDLE_POS");
+            //comModelAlignMethod.SelectedItem = data.Get("MODEL_ALIGN_METHOD");
+            comModelMeasureType.SelectedIndex = data.GetInt("MODEL_MEASURE_TYPE");
 
             editModelHighHorDistance.Text = data.Get("MODEL_HIGH_HOR_DISTANCE");
             editModelHighVerDistance.Text = data.Get("MODEL_HIGH_VER_DISTANCE");
@@ -154,14 +156,13 @@ namespace KI_HLADAS
             editModelLowVerDistance.Text = data.Get("MODEL_LOW_VER_DISTANCE");
             editModelLowDepDistance.Text = data.Get("MODEL_LOW_DEP_DISTANCE");
 
+            editADASHorDistance.Text = data.Get("AEBS_HOR_DISTANCE");
+            editADASVerDistance.Text = data.Get("AEBS_VER_DISTANCE");
+            editADASDepDistance.Text = data.Get("AEBS_NEAR_DISTANCE");
+            editADASFarDistance.Text = data.Get("AEBS_FAR_DISTANCE");
 
-            editADASHorDistance.Text = data.Get("ADAS_HOR_DISTANCE");
-            editADASVerDistance.Text = data.Get("ADAS_VER_DISTANCE");
-            editADASDepDistance.Text = data.Get("ADAS_DEP_DISTANCE");
-
-
-
-
+            editLDWSHorDistance.Text = data.Get("LDWS_HOR_DISTANCE");
+            editLDWSDepDistance.Text = data.Get("LDWS_DEP_DISTANCE");
 
             editSTDLowCDHigh.Text = data.Get("STD_LOW_CD_HIGH");
             editSTDLowCDLow.Text = data.Get("STD_LOW_CD_LOW");
@@ -174,7 +175,6 @@ namespace KI_HLADAS
             editSTDLowRightLampLeftLimit.Text = data.Get("STD_LOW_RIGHT_LAMP_LEFT_LIMIT");
             editSTDLowRightLampRightLimit.Text = data.Get("STD_LOW_RIGHT_LAMP_RIGHT_LIMIT");
 
-
             editSTDHighCDHigh.Text = data.Get("STD_HIGH_CD_HIGH");
             editSTDHighCDLow.Text = data.Get("STD_HIGH_CD_LOW");
             editSTDHighLeftLampHighLimit.Text = data.Get("STD_HIGH_LEFT_LAMP_HIGH_LIMIT");
@@ -185,8 +185,6 @@ namespace KI_HLADAS
             editSTDHighRightLampLowLimit.Text = data.Get("STD_HIGH_RIGHT_LAMP_LOW_LIMIT");
             editSTDHighRightLampLeftLimit.Text = data.Get("STD_HIGH_RIGHT_LAMP_LEFT_LIMIT");
             editSTDHighRightLampRightLimit.Text = data.Get("STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT");
-
-
         }
 
         private void BTN_DETAIL_Click(object sender, EventArgs e)
@@ -199,8 +197,20 @@ namespace KI_HLADAS
 
         private void BTN_MODIFY_Click(object sender, EventArgs e)
         {
-            String keyModelName = listBox1.SelectedItem.ToString();
 
+            DialogResult result = MessageBox.Show(
+                "변경 하시겠습니까?",
+                "확인",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
+            String keyModelName = listBox1.SelectedItem.ToString();
+            //keyModelName = "KINT";
             String ModelName = editModelName.Text;
             if (String.IsNullOrWhiteSpace(ModelName))
             {
@@ -234,61 +244,10 @@ namespace KI_HLADAS
             }
             else
             {
-
                 DB_DATA viewData = GetModelData();
-                DB_DATA newData = dbData[0];
-                newData.Set("N_ID", null);
-                newData.Set("MODEL_NAME", ModelName);
+                viewData.Set("MODEL_NAME", ModelName);
 
-
-
-                newData.Set("MODEL_HANDLE_POS", viewData.Get("MODEL_HANDLE_POS"));
-                newData.Set("MODEL_ALIGN_METHOD", viewData.Get("MODEL_ALIGN_METHOD"));
-                newData.Set("MODEL_MEASURE_TYPE", viewData.Get("MODEL_MEASURE_TYPE"));
-
-                newData.Set("MODEL_HIGH_HOR_DISTANCE", viewData.Get("MODEL_HIGH_HOR_DISTANCE"));
-                newData.Set("MODEL_HIGH_VER_DISTANCE", viewData.Get("MODEL_HIGH_VER_DISTANCE"));
-                newData.Set("MODEL_HIGH_DEP_DISTANCE", viewData.Get("MODEL_HIGH_DEP_DISTANCE"));
-                newData.Set("MODEL_LOW_HOR_DISTANCE", viewData.Get("MODEL_LOW_HOR_DISTANCE"));
-                newData.Set("MODEL_LOW_VER_DISTANCE", viewData.Get("MODEL_LOW_VER_DISTANCE"));
-                newData.Set("MODEL_LOW_DEP_DISTANCE", viewData.Get("MODEL_LOW_DEP_DISTANCE"));
-
-                newData.Set("ADAS_HOR_DISTANCE", viewData.Get("ADAS_HOR_DISTANCE"));
-                newData.Set("ADAS_VER_DISTANCE", viewData.Get("ADAS_VER_DISTANCE"));
-                newData.Set("ADAS_DEP_DISTANCE", viewData.Get("ADAS_DEP_DISTANCE"));
-
-
-                newData.Set("STD_LOW_CD_HIGH", viewData.Get("STD_LOW_CD_HIGH"));
-                newData.Set("STD_LOW_CD_LOW", viewData.Get("STD_LOW_CD_LOW"));
-                newData.Set("STD_LOW_LEFT_LAMP_HIGH_LIMIT", viewData.Get("STD_LOW_LEFT_LAMP_HIGH_LIMIT"));
-                newData.Set("STD_LOW_LEFT_LAMP_LOW_LIMIT", viewData.Get("STD_LOW_LEFT_LAMP_LOW_LIMIT"));
-                newData.Set("STD_LOW_LEFT_LAMP_LEFT_LIMIT", viewData.Get("STD_LOW_LEFT_LAMP_LEFT_LIMIT"));
-                newData.Set("STD_LOW_LEFT_LAMP_RIGHT_LIMIT", viewData.Get("STD_LOW_LEFT_LAMP_RIGHT_LIMIT"));
-                newData.Set("STD_LOW_RIGHT_LAMP_HIGH_LIMIT", viewData.Get("STD_LOW_RIGHT_LAMP_HIGH_LIMIT"));
-                newData.Set("STD_LOW_RIGHT_LAMP_LOW_LIMIT", viewData.Get("STD_LOW_RIGHT_LAMP_LOW_LIMIT"));
-                newData.Set("STD_LOW_RIGHT_LAMP_LEFT_LIMIT", viewData.Get("STD_LOW_RIGHT_LAMP_LEFT_LIMIT"));
-                newData.Set("STD_LOW_RIGHT_LAMP_RIGHT_LIMIT", viewData.Get("STD_LOW_RIGHT_LAMP_RIGHT_LIMIT"));
-
-                newData.Set("STD_HIGH_CD_HIGH", viewData.Get("STD_HIGH_CD_HIGH"));
-                newData.Set("STD_HIGH_CD_LOW", viewData.Get("STD_HIGH_CD_LOW"));
-                newData.Set("STD_HIGH_LEFT_LAMP_HIGH_LIMIT", viewData.Get("STD_HIGH_LEFT_LAMP_HIGH_LIMIT"));
-                newData.Set("STD_HIGH_LEFT_LAMP_LOW_LIMIT", viewData.Get("STD_HIGH_LEFT_LAMP_LOW_LIMIT"));
-                newData.Set("STD_HIGH_LEFT_LAMP_LEFT_LIMIT", viewData.Get("STD_HIGH_LEFT_LAMP_LEFT_LIMIT"));
-                newData.Set("STD_HIGH_LEFT_LAMP_RIGHT_LIMIT", viewData.Get("STD_HIGH_LEFT_LAMP_RIGHT_LIMIT"));
-                newData.Set("STD_HIGH_RIGHT_LAMP_HIGH_LIMIT", viewData.Get("STD_HIGH_RIGHT_LAMP_HIGH_LIMIT"));
-                newData.Set("STD_HIGH_RIGHT_LAMP_LOW_LIMIT", viewData.Get("STD_HIGH_RIGHT_LAMP_LOW_LIMIT"));
-                newData.Set("STD_HIGH_RIGHT_LAMP_LEFT_LIMIT", viewData.Get("STD_HIGH_RIGHT_LAMP_LEFT_LIMIT"));
-                newData.Set("STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT", viewData.Get("STD_HIGH_RIGHT_LAMP_RIGHT_LIMIT"));
-
-
-
-
-
-                newData.Set("CREATE_DATE", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-                newData.Set("IS_USE", "Y");
-
-                int nRc = _GV.DBController.InsertCarModel(newData, keyModelName);
-
+                int nRc = _GV.DBController.UpdateCarModel(viewData, keyModelName);
 
                 if (nRc == 0)
                 {
@@ -300,12 +259,23 @@ namespace KI_HLADAS
                 }
 
                 SetModelList();
-
             }
         }
 
         private void BTN_DELETE_Click(object sender, EventArgs e)
         {
+
+            DialogResult result = MessageBox.Show(
+                "삭제 하시겠습니까?",
+                "확인",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
             String keyModelName = listBox1.SelectedItem.ToString();
             _GV.DBController.DeleteCarModel(keyModelName);
             SetModelList();
@@ -332,6 +302,25 @@ namespace KI_HLADAS
 
         }
 
+        private void BTN_CAM_SAVE_Click_1(object sender, EventArgs e)
+        {
 
+            DialogResult result = MessageBox.Show(
+                "추가 하시겠습니까?",
+                "확인",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+            
+
+
+            String ModelName = editModelName.Text;
+            SaveModelData(ModelName);
+
+        }
     }
 }

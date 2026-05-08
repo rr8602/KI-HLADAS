@@ -34,6 +34,32 @@ namespace KI_HLADAS
             return null;
         }
 
+        public int GetInt(string name)
+        {
+            for (int i = 0; i < ColName.Length; i++)
+            {
+                if (ColName[i] == name)
+                {
+                    int result;
+                    return int.TryParse(ColValue[i], out result) ? result : 0;
+                }
+            }
+            return 0;
+        }
+
+        public double GetDouble(string name)
+        {
+            for (int i = 0; i < ColName.Length; i++)
+            {
+                if (ColName[i] == name)
+                {
+                    double result;
+                    return double.TryParse(ColValue[i], out result) ? result : 0;
+                }
+            }
+            return 0;
+        }
+
         public void Set(string name, string value)
         {
             for (int i = 0; i < ColName.Length; i++)
@@ -242,9 +268,6 @@ namespace KI_HLADAS
             int colCount = sqlite3_column_count(stmt);
             var colNames = GetColumnNames(stmt);
 
-
-
-
             while (sqlite3_step(stmt) == SQLITE_ROW)
             {
                 DB_DATA dbData = new DB_DATA(colCount);
@@ -344,6 +367,152 @@ namespace KI_HLADAS
             Close();
             return dbRows;
         }
+        protected List<DB_DATA> LoadDataWithParam(string sql, params string[] paramValues)
+        {
+            if (String.IsNullOrWhiteSpace(DBFileName) == true)
+            {
+                GWA.STM("DB 파일을 확인하세요");
+                return null;
+            }
+
+            Open(DBFileName);
+
+            List<DB_DATA> dbRows = new List<DB_DATA>();
+
+            if (_db == IntPtr.Zero)
+            {
+                GWA.STM("_db == IntPtr.Zero");
+                return dbRows;
+            }
+
+            int rc = sqlite3_prepare_v2(_db, sql, -1, out var stmt, IntPtr.Zero);
+            if (rc != 0)
+                return dbRows;
+
+            // bind params
+            if (paramValues != null)
+            {
+                for (int i = 0; i < paramValues.Length; i++)
+                {
+                    if (paramValues[i] == null)
+                    {
+                        sqlite3_bind_null(stmt, i + 1);
+                    }
+                    else
+                    {
+                        byte[] utf8 = Encoding.UTF8.GetBytes(paramValues[i]);
+                        IntPtr ptr = Marshal.AllocHGlobal(utf8.Length);
+                        Marshal.Copy(utf8, 0, ptr, utf8.Length);
+                        sqlite3_bind_text(stmt, i + 1, ptr, utf8.Length, new IntPtr(-1));
+                    }
+                }
+            }
+
+            int colCount = sqlite3_column_count(stmt);
+            var colNames = GetColumnNames(stmt);
+
+            while (sqlite3_step(stmt) == SQLITE_ROW)
+            {
+                DB_DATA dbData = new DB_DATA(colCount);
+
+                for (int i = 0; i < colCount; i++)
+                {
+                    dbData.ColName[i] = colNames[i];
+
+                    int type = sqlite3_column_type(stmt, i);
+
+                    switch (type)
+                    {
+                        case SQLITE_NULL:
+                            dbData.ColValue[i] = null;
+                            break;
+
+                        case SQLITE_BLOB:
+                            break;
+
+                        case SQLITE_TEXT:
+                            {
+                                IntPtr ptr = sqlite3_column_text(stmt, i);
+                                dbData.ColValue[i] = ptr == IntPtr.Zero
+                                    ? null
+                                    : PtrToStringUTF8(ptr);
+                                break;
+                            }
+
+                        case SQLITE_INTEGER:
+                        case SQLITE_FLOAT:
+                        default:
+                            {
+                                IntPtr ptr = sqlite3_column_text(stmt, i);
+                                dbData.ColValue[i] = ptr == IntPtr.Zero
+                                    ? null
+                                    : PtrToStringUTF8(ptr);
+                                break;
+                            }
+                    }
+                }
+
+                dbRows.Add(dbData);
+            }
+
+            sqlite3_finalize(stmt);
+            Close();
+            return dbRows;
+        }
+
+        protected int ExecWithParam(string sql, params string[] paramValues)
+        {
+            if (String.IsNullOrWhiteSpace(DBFileName) == true)
+            {
+                GWA.STM("DB 파일을 확인하세요");
+                return -1;
+            }
+
+            Open(DBFileName);
+
+            if (_db == IntPtr.Zero) return -2;
+
+            IntPtr stmt = IntPtr.Zero;
+
+            try
+            {
+                int rc = sqlite3_prepare_v2(_db, sql, -1, out stmt, IntPtr.Zero);
+                if (rc != 0) return rc;
+
+                // bind params
+                if (paramValues != null)
+                {
+                    for (int i = 0; i < paramValues.Length; i++)
+                    {
+                        if (paramValues[i] == null)
+                        {
+                            sqlite3_bind_null(stmt, i + 1);
+                        }
+                        else
+                        {
+                            byte[] utf8 = Encoding.UTF8.GetBytes(paramValues[i]);
+                            IntPtr ptr = Marshal.AllocHGlobal(utf8.Length);
+                            Marshal.Copy(utf8, 0, ptr, utf8.Length);
+                            sqlite3_bind_text(stmt, i + 1, ptr, utf8.Length, new IntPtr(-1));
+                        }
+                    }
+                }
+
+                rc = sqlite3_step(stmt);
+                if (rc != SQLITE_DONE)
+                    return rc;
+
+                return 0;
+            }
+            finally
+            {
+                if (stmt != IntPtr.Zero)
+                    sqlite3_finalize(stmt);
+
+                Close();
+            }
+        }
+
         protected string EscapeSql(string value)
         {
             return value.Replace("'", "''");

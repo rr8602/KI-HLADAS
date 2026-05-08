@@ -1,8 +1,6 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using KI_HLADAS.HLT.Models;
-
 namespace KI_HLADAS
 {
     /// <summary>
@@ -14,24 +12,11 @@ namespace KI_HLADAS
         private static readonly Color COLOR_OK = Color.FromArgb(50, 205, 50);
         private static readonly Color COLOR_NG = Color.FromArgb(249, 6, 6);
 
-        public event Action OnBackToMain;
-
         public Frm_HLTResult()
         {
             InitializeComponent();
             if (!DesignMode)
                 LayoutResultTable();
-        }
-
-        public void HideMainButton()
-        {
-            btnMain.Visible = false;
-        }
-
-        private void btnMain_Click(object sender, EventArgs e)
-        {
-            if (OnBackToMain != null)
-                OnBackToMain();
         }
 
         #region 동적 레이아웃 (부모 크기에 맞게 테이블 확장)
@@ -44,7 +29,7 @@ namespace KI_HLADAS
 
         private void LayoutResultTable()
         {
-            if (lblHighHeader == null || btnMain == null) return;
+            if (lblHighHeader == null) return;
 
             int w = this.ClientSize.Width;
             int h = this.ClientSize.Height;
@@ -125,12 +110,6 @@ namespace KI_HLADAS
             lblTotalResult.SetBounds(xItem, y, tableW, totalH);
             y += totalH + gap;
 
-            // ===== MAIN 버튼 (오른쪽 상단) =====
-            int btnW = 120;
-            int btnH = 40;
-            btnMain.SetBounds(w - pad - btnW, pad, btnW, btnH);
-            btnMain.BringToFront();
-
             // ===== 오류 목록 (남은 공간 모두 사용) =====
             int infoBottom = h - pad;
             int actualInfoH = Math.Max(60, infoBottom - y);
@@ -141,39 +120,36 @@ namespace KI_HLADAS
 
         #region 결과 표시
 
-        public void ShowReport(HLTInspectionResult highResult, HLTInspectionResult lowResult)
+        public void ShowReport(DB_RESULT? highResult, DB_RESULT? lowResult)
         {
             lstInfo.Items.Clear();
 
-            if (highResult != null)
-                highResult.CalcTotalPan();
-            if (lowResult != null)
-                lowResult.CalcTotalPan();
-
-            if (highResult != null)
+            if (highResult.HasValue)
             {
-                SetValueLabel(lblHighLCD, highResult.L_CD, highResult.L_CD_PAN);
-                SetValueLabel(lblHighLUD, highResult.L_UD, highResult.L_UD_PAN);
-                SetValueLabel(lblHighLLR, highResult.L_LR, highResult.L_LR_PAN);
-                SetValueLabel(lblHighRCD, highResult.R_CD, highResult.R_CD_PAN);
-                SetValueLabel(lblHighRUD, highResult.R_UD, highResult.R_UD_PAN);
-                SetValueLabel(lblHighRLR, highResult.R_LR, highResult.R_LR_PAN);
-                AddErrorMessages("HIGH", highResult);
+                var h = highResult.Value;
+                SetValueLabel(lblHighLCD, h.L_CD, h.L_CD_PAN);
+                SetValueLabel(lblHighLUD, h.L_UD, h.L_UD_PAN);
+                SetValueLabel(lblHighLLR, h.L_LR, h.L_LR_PAN);
+                SetValueLabel(lblHighRCD, h.R_CD, h.R_CD_PAN);
+                SetValueLabel(lblHighRUD, h.R_UD, h.R_UD_PAN);
+                SetValueLabel(lblHighRLR, h.R_LR, h.R_LR_PAN);
+                AddErrorMessages("HIGH", h);
             }
 
-            if (lowResult != null)
+            if (lowResult.HasValue)
             {
-                SetValueLabel(lblLowLCD, lowResult.L_CD, lowResult.L_CD_PAN);
-                SetValueLabel(lblLowLUD, lowResult.L_UD, lowResult.L_UD_PAN);
-                SetValueLabel(lblLowLLR, lowResult.L_LR, lowResult.L_LR_PAN);
-                SetValueLabel(lblLowRCD, lowResult.R_CD, lowResult.R_CD_PAN);
-                SetValueLabel(lblLowRUD, lowResult.R_UD, lowResult.R_UD_PAN);
-                SetValueLabel(lblLowRLR, lowResult.R_LR, lowResult.R_LR_PAN);
-                AddErrorMessages("LOW", lowResult);
+                var l = lowResult.Value;
+                SetValueLabel(lblLowLCD, l.L_CD, l.L_CD_PAN);
+                SetValueLabel(lblLowLUD, l.L_UD, l.L_UD_PAN);
+                SetValueLabel(lblLowLLR, l.L_LR, l.L_LR_PAN);
+                SetValueLabel(lblLowRCD, l.R_CD, l.R_CD_PAN);
+                SetValueLabel(lblLowRUD, l.R_UD, l.R_UD_PAN);
+                SetValueLabel(lblLowRLR, l.R_LR, l.R_LR_PAN);
+                AddErrorMessages("LOW", l);
             }
 
-            string highPan = highResult != null ? highResult.TOTALPAN : "";
-            string lowPan = lowResult != null ? lowResult.TOTALPAN : "";
+            string highPan = highResult.HasValue ? highResult.Value.TOTALPAN : "";
+            string lowPan = lowResult.HasValue ? lowResult.Value.TOTALPAN : "";
             bool allOk = (highPan == "OK" && lowPan == "OK");
             bool anyNg = (highPan == "NG" || lowPan == "NG");
 
@@ -206,7 +182,7 @@ namespace KI_HLADAS
                 lbl.ForeColor = Color.White;
         }
 
-        private void AddErrorMessages(string beam, HLTInspectionResult r)
+        private void AddErrorMessages(string beam, DB_RESULT r)
         {
             if (r.L_CD_PAN == "NG")
                 lstInfo.Items.Add(string.Format("({0}/좌측) 광도(CD) 부족", beam));

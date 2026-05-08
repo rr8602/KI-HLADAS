@@ -227,8 +227,11 @@
             this.comADMAlgCutOff.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.comADMAlgCutOff.FormattingEnabled = true;
             this.comADMAlgCutOff.Items.AddRange(new object[] {
-            "좌",
-            "우"});
+            "None",
+            "Edge",
+            "Fog",
+            "Combined"});
+            this.comADMAlgCutOff.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comADMAlgCutOff.Location = new System.Drawing.Point(150, 77);
             this.comADMAlgCutOff.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.comADMAlgCutOff.Name = "comADMAlgCutOff";

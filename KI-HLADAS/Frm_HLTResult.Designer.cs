@@ -45,7 +45,6 @@ namespace KI_HLADAS
             this.lblLowRLR = new System.Windows.Forms.Label();
             this.lblTotalResult = new System.Windows.Forms.Label();
             this.lstInfo = new System.Windows.Forms.ListBox();
-            this.btnMain = new System.Windows.Forms.Button();
             this.SuspendLayout();
             //
             // lblHighHeader  (y=20)
@@ -329,18 +328,7 @@ namespace KI_HLADAS
             this.lstInfo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lstInfo.Name = "lstInfo";
             //
-            // btnMain
             //
-            this.btnMain.SetBounds(860, 20, 120, 40);
-            this.btnMain.Text = "MAIN";
-            this.btnMain.Font = new System.Drawing.Font("맑은 고딕", 12F, System.Drawing.FontStyle.Bold);
-            this.btnMain.ForeColor = System.Drawing.Color.White;
-            this.btnMain.BackColor = System.Drawing.Color.FromArgb(0, 122, 204);
-            this.btnMain.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMain.FlatAppearance.BorderSize = 0;
-            this.btnMain.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnMain.Name = "btnMain";
-            this.btnMain.Click += new System.EventHandler(this.btnMain_Click);
             //
             // Frm_HLTResult
             //
@@ -379,7 +367,7 @@ namespace KI_HLADAS
             this.Controls.Add(this.lblLowRLR);
             this.Controls.Add(this.lblTotalResult);
             this.Controls.Add(this.lstInfo);
-            this.Controls.Add(this.btnMain);
+            //
             this.Name = "Frm_HLTResult";
             this.Text = "HLT Result";
             this.Resize += new System.EventHandler(this.Frm_HLTResult_Resize);
@@ -416,6 +404,6 @@ namespace KI_HLADAS
         private System.Windows.Forms.Label lblLowRLR;
         private System.Windows.Forms.Label lblTotalResult;
         private System.Windows.Forms.ListBox lstInfo;
-        private System.Windows.Forms.Button btnMain;
+        //
     }
 }

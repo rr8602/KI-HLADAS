@@ -101,6 +101,12 @@ namespace KI_HLADAS.HLT.ImageProcessing
         /// 이진화 이미지 (디버그용)
         /// </summary>
         public Mat BinaryImage { get; set; }
+
+        public void GetSize(out int width, out int height)
+        {
+            width = BinaryImage != null ? BinaryImage.Width : 0;
+            height = BinaryImage != null ? BinaryImage.Height : 0;
+        }
     }
 
     /// <summary>
@@ -110,8 +116,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
     {
         private Mat _currentImage;
         private Mat _binaryImage;
-        private Mat _processImage;
         private bool _disposed;
+        private readonly object _imageLock = new object();
 
         private LampCenterInfo _centerInfo = new LampCenterInfo();
 
@@ -142,24 +148,30 @@ namespace KI_HLADAS.HLT.ImageProcessing
         public void SetImage(Mat image)
         {
             if (_disposed) return;
-            if (_currentImage != null)
-                _currentImage.Dispose();
-            _currentImage = image.Clone();
+            lock (_imageLock)
+            {
+                if (_currentImage != null)
+                    _currentImage.Dispose();
+                _currentImage = image.Clone();
+            }
         }
 
         public void SetImage(System.Drawing.Bitmap bitmap)
         {
             if (_disposed) return;
-            if (_currentImage != null)
-                _currentImage.Dispose();
-            _currentImage = KI_HLADAS.HLT.Helpers.BitmapMatConverter.ToMat(bitmap);
-
-            if (_currentImage.Channels() > 1)
+            lock (_imageLock)
             {
-                Mat gray = new Mat();
-                Cv2.CvtColor(_currentImage, gray, ColorConversionCodes.BGR2GRAY);
-                _currentImage.Dispose();
-                _currentImage = gray;
+                if (_currentImage != null)
+                    _currentImage.Dispose();
+                _currentImage = KI_HLADAS.HLT.Helpers.BitmapMatConverter.ToMat(bitmap);
+
+                if (_currentImage.Channels() > 1)
+                {
+                    Mat gray = new Mat();
+                    Cv2.CvtColor(_currentImage, gray, ColorConversionCodes.BGR2GRAY);
+                    _currentImage.Dispose();
+                    _currentImage = gray;
+                }
             }
         }
 
@@ -211,104 +223,107 @@ namespace KI_HLADAS.HLT.ImageProcessing
         {
             var result = new AlignmentResult();
 
-            if (_currentImage == null)
+            lock (_imageLock)
             {
-                result.IsValid = false;
-                result.Message = "이미지가 설정되지 않았습니다.";
-                return result;
-            }
-
-            try
-            {
-                if (margin > 0)
-                    ApplyMargin(margin);
-
-                if (boundaryX > 0 || boundaryY > 0)
-                    ApplyBoundary(boundaryX, boundaryY);
-
-                // 상위 1.3% 밝기 기준, 90%로 조정하여 이진화
-                int pixelValue = GetPercentPixel(1.3);
-                pixelValue = (int)(pixelValue * 0.90);
-                if (pixelValue <= 0) pixelValue = 1;
-                MakeBinary(pixelValue);
-
-                // 모폴로지: Open→Close→Open→Close
-                if (_processImage != null)
-                    _processImage.Dispose();
-                _processImage = new Mat();
-
-                Mat smallKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(5, 5));
-                Mat openKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(33, 33));
-                Mat closeKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(55, 55));
-
-                Mat temp = new Mat();
-                Cv2.MorphologyEx(_binaryImage, temp, MorphTypes.Open, smallKernel);
-                Cv2.MorphologyEx(temp, _processImage, MorphTypes.Close, closeKernel);
-                Cv2.MorphologyEx(_processImage, _processImage, MorphTypes.Open, openKernel);
-                Cv2.MorphologyEx(_processImage, _processImage, MorphTypes.Close, closeKernel);
-                temp.Dispose();
-
-                Mat labels = new Mat();
-                Mat stats = new Mat();
-                Mat centroids = new Mat();
-
-                int numLabels = Cv2.ConnectedComponentsWithStats(_processImage, labels, stats, centroids);
-
-                int count = 0;
-                for (int i = 1; i < numLabels && count < LampCenterInfo.MAX_LAMP_NUM; i++)
+                if (_currentImage == null)
                 {
-                    int left = stats.At<int>(i, (int)ConnectedComponentsTypes.Left);
-                    int top = stats.At<int>(i, (int)ConnectedComponentsTypes.Top);
-                    int width = stats.At<int>(i, (int)ConnectedComponentsTypes.Width);
-                    int height = stats.At<int>(i, (int)ConnectedComponentsTypes.Height);
-                    int area = stats.At<int>(i, (int)ConnectedComponentsTypes.Area);
-
-                    if (left == 0 || top == 0 ||
-                        left + width >= _currentImage.Width ||
-                        top + height >= _currentImage.Height)
-                        continue;
-
-                    _centerInfo.BoundingRect[count] = new Rect(left, top, width, height);
-                    _centerInfo.Area[count] = area;
-                    _centerInfo.Center[count] = new Point2f(
-                        (float)centroids.At<double>(i, 0),
-                        (float)centroids.At<double>(i, 1));
-                    count++;
+                    result.IsValid = false;
+                    result.Message = "이미지가 설정되지 않았습니다.";
+                    return result;
                 }
-                _centerInfo.Count = count;
 
-                CalculateSizeOrder();
+                try
+                {
+                    if (margin > 0)
+                        ApplyMargin(margin);
 
-                Mat labels2 = new Mat();
-                Mat stats2 = new Mat();
-                Mat centroids2 = new Mat();
+                    if (boundaryX > 0 || boundaryY > 0)
+                        ApplyBoundary(boundaryX, boundaryY);
 
-                int numLabels2 = Cv2.ConnectedComponentsWithStats(_binaryImage, labels2, stats2, centroids2);
+                    // 상위 1.3% 밝기 기준, 90%로 조정하여 이진화
+                    int pixelValue = GetPercentPixel(1.3);
+                    pixelValue = (int)(pixelValue * 0.90);
+                    if (pixelValue <= 0) pixelValue = 1;
+                    MakeBinary(pixelValue);
 
-                CalculateBoundaryAndCentroid(stats2, centroids2, numLabels2);
+                    // 모폴로지: Open→Close→Open→Close (지역 변수로 스레드 안전)
+                    Mat processImage = new Mat();
 
-                labels.Dispose();
-                stats.Dispose();
-                centroids.Dispose();
-                labels2.Dispose();
-                stats2.Dispose();
-                centroids2.Dispose();
+                    Mat smallKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(5, 5));
+                    Mat openKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(33, 33));
+                    Mat closeKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(55, 55));
 
-                CalculateAvgLampPositions();
+                    Mat temp = new Mat();
+                    Cv2.MorphologyEx(_binaryImage, temp, MorphTypes.Open, smallKernel);
+                    Cv2.MorphologyEx(temp, processImage, MorphTypes.Close, closeKernel);
+                    Cv2.MorphologyEx(processImage, processImage, MorphTypes.Open, openKernel);
+                    Cv2.MorphologyEx(processImage, processImage, MorphTypes.Close, closeKernel);
+                    temp.Dispose();
 
-                result.LampCount = _centerInfo.Count;
-                result.BoundaryCenter = GetBoundaryCenter(true);
-                result.Centroid = GetLampCentroid(true);
-                result.LeftLampCenter = GetLampCenterLeft(true);
-                result.RightLampCenter = GetLampCenterRight(true);
-                result.IsValid = _centerInfo.Count > 0;
-                result.Message = _centerInfo.Count > 0 ? string.Format("{0}개 램프 검출", _centerInfo.Count) : "램프를 찾을 수 없습니다.";
-                result.BinaryImage = _binaryImage != null ? _binaryImage.Clone() : null;
-            }
-            catch (Exception ex)
-            {
-                result.IsValid = false;
-                result.Message = string.Format("정대 오류: {0}", ex.Message);
+                    Mat labels = new Mat();
+                    Mat stats = new Mat();
+                    Mat centroids = new Mat();
+
+                    int numLabels = Cv2.ConnectedComponentsWithStats(processImage, labels, stats, centroids);
+
+                    int count = 0;
+                    for (int i = 1; i < numLabels && count < LampCenterInfo.MAX_LAMP_NUM; i++)
+                    {
+                        int left = stats.At<int>(i, (int)ConnectedComponentsTypes.Left);
+                        int top = stats.At<int>(i, (int)ConnectedComponentsTypes.Top);
+                        int width = stats.At<int>(i, (int)ConnectedComponentsTypes.Width);
+                        int height = stats.At<int>(i, (int)ConnectedComponentsTypes.Height);
+                        int area = stats.At<int>(i, (int)ConnectedComponentsTypes.Area);
+
+                        if (left == 0 || top == 0 ||
+                            left + width >= _currentImage.Width ||
+                            top + height >= _currentImage.Height)
+                            continue;
+
+                        _centerInfo.BoundingRect[count] = new Rect(left, top, width, height);
+                        _centerInfo.Area[count] = area;
+                        _centerInfo.Center[count] = new Point2f(
+                            (float)centroids.At<double>(i, 0),
+                            (float)centroids.At<double>(i, 1));
+                        count++;
+                    }
+                    _centerInfo.Count = count;
+
+                    CalculateSizeOrder();
+
+                    Mat labels2 = new Mat();
+                    Mat stats2 = new Mat();
+                    Mat centroids2 = new Mat();
+
+                    int numLabels2 = Cv2.ConnectedComponentsWithStats(_binaryImage, labels2, stats2, centroids2);
+
+                    CalculateBoundaryAndCentroid(stats2, centroids2, numLabels2);
+
+                    labels.Dispose();
+                    stats.Dispose();
+                    centroids.Dispose();
+                    labels2.Dispose();
+                    stats2.Dispose();
+                    centroids2.Dispose();
+                    processImage.Dispose();
+
+                    CalculateAvgLampPositions();
+
+                    result.LampCount = _centerInfo.Count;
+                    result.BoundaryCenter = GetBoundaryCenter(true);
+                    result.Centroid = GetLampCentroid(true);
+                    result.LeftLampCenter = GetLampCenterLeft(true);
+                    result.RightLampCenter = GetLampCenterRight(true);
+                    result.IsValid = _centerInfo.Count > 0;
+                    result.Message = _centerInfo.Count > 0 ? string.Format("{0}개 램프 검출", _centerInfo.Count) : "램프를 찾을 수 없습니다.";
+                    result.BinaryImage = _binaryImage != null ? _binaryImage.Clone() : null;
+                }
+                catch (Exception ex)
+                {
+                    result.IsValid = false;
+                    result.Message = string.Format("정대 오류: {0}", ex.Message);
+                }
+
             }
 
             return result;
@@ -590,11 +605,6 @@ namespace KI_HLADAS.HLT.ImageProcessing
             {
                 _binaryImage.Dispose();
                 _binaryImage = null;
-            }
-            if (_processImage != null)
-            {
-                _processImage.Dispose();
-                _processImage = null;
             }
 
             GC.SuppressFinalize(this);

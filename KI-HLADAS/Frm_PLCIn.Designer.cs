@@ -88,6 +88,7 @@
             this.textBox28 = new System.Windows.Forms.TextBox();
             this.textBox29 = new System.Windows.Forms.TextBox();
             this.textBox30 = new System.Windows.Forms.TextBox();
+            this.BTN_TEST = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // label1
@@ -660,11 +661,22 @@
             this.textBox30.Size = new System.Drawing.Size(98, 25);
             this.textBox30.TabIndex = 4;
             // 
+            // BTN_TEST
+            // 
+            this.BTN_TEST.Location = new System.Drawing.Point(1416, 715);
+            this.BTN_TEST.Name = "BTN_TEST";
+            this.BTN_TEST.Size = new System.Drawing.Size(99, 25);
+            this.BTN_TEST.TabIndex = 5;
+            this.BTN_TEST.Text = "TEST";
+            this.BTN_TEST.UseVisualStyleBackColor = true;
+            this.BTN_TEST.Click += new System.EventHandler(this.BTN_TEST_Click);
+            // 
             // Frm_PLCIn
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1699, 936);
+            this.Controls.Add(this.BTN_TEST);
             this.Controls.Add(this.textBox30);
             this.Controls.Add(this.textBox25);
             this.Controls.Add(this.textBox20);
@@ -798,5 +810,6 @@
         private System.Windows.Forms.TextBox textBox28;
         private System.Windows.Forms.TextBox textBox29;
         private System.Windows.Forms.TextBox textBox30;
+        private System.Windows.Forms.Button BTN_TEST;
     }
 }

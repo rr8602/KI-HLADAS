@@ -26,6 +26,7 @@ namespace KI_HLADAS
         private void Frm_PLCIn_Load(object sender, EventArgs e)
         {
             SetLable();
+            RefreshData();
         }
 
         private void SetLable()
@@ -35,7 +36,7 @@ namespace KI_HLADAS
 
             table.Margin = new Padding(0);
             table.Padding = new Padding(0);
-            table.RowCount = 20;
+            table.RowCount = 22;
             table.ColumnCount = 9 + 8;
             //table.Dock = DockStyle.Fill;
             table.Anchor = AnchorStyles.Top | AnchorStyles.Left;
@@ -128,10 +129,12 @@ namespace KI_HLADAS
             if (row == 13) strAddress = "MW100";
             if (row == 14) strAddress = "MW102";
             if (row == 15) strAddress = "MW104";
-            if (row == 16) strAddress = "MW105";
-            if (row == 17) strAddress = "MW106";
-            if (row == 18) strAddress = "MW108";
-            if (row == 19) strAddress = "MW110";
+            if (row == 16) strAddress = "MW106";
+            if (row == 17) strAddress = "MW108";
+            if (row == 18) strAddress = "MW110";
+            if (row == 19) strAddress = "MW112";
+            if (row == 20) strAddress = "MW114";
+            if (row == 21) strAddress = "MW115";
 
 
             if (col == 0)
@@ -203,15 +206,15 @@ namespace KI_HLADAS
             if (row == 2 && col == 3) return "HLT 상/하 SERVO ALARM";
             if (row == 2 && col == 4) return "HLT 전/후 SERVO ALARM";
             if (row == 2 && col == 5) return "ADAS 좌/우 SERVO ALARM";
-            if (row == 2 && col == 6) return "ADAS 상/하 SERVO ALARM";
-            if (row == 2 && col == 7) return "ADAS 전/후 SERVO ALARM";
-            if (row == 2 && col == 8) return "HLT 좌/우 SERVO REDEY";
-            if (row == 2 && col == 9) return "HLT 상/하 SERVO REDEY";
-            if (row == 2 && col == 10) return "HLT 전/후 SERVO REDEY";
-            if (row == 2 && col == 11) return "ADAS 좌/우 SERVO REDEY";
-            if (row == 2 && col == 12) return "ADAS 상/하 SERVO REDEY";
-            if (row == 2 && col == 13) return "ADAS 전/후 SERVO REDEY";
-            if (row == 2 && col == 14) return "";
+            if (row == 2 && col == 6) return "ADAS 전/후 SERVO ALARM";
+            if (row == 2 && col == 7) return "ADAS 상/하 SERVO ALARM";
+            if (row == 2 && col == 8) return "HLT 좌/우 SERVO READY";
+            if (row == 2 && col == 9) return "HLT 상/하 SERVO READY";
+            if (row == 2 && col == 10) return "HLT 전/후 SERVO READY";
+            if (row == 2 && col == 11) return "ADAS 좌/우 SERVO READY";
+            if (row == 2 && col == 12) return "ADAS 전/후 SERVO READY";
+            if (row == 2 && col == 13) return "ADAS 상/하 SERVO READY";
+            if (row == 2 && col == 14) return "예비";
             if (row == 2 && col == 15) return "공기압 부족";
 
 
@@ -248,27 +251,27 @@ namespace KI_HLADAS
             if (row == 4 && col == 11) return "";
             if (row == 4 && col == 12) return "";
             if (row == 4 && col == 13) return "";
-            if (row == 4 && col == 14) return "";
-            if (row == 4 && col == 15) return "";
+            if (row == 4 && col == 14) return "후륜우 EQ 잠김 L/S";
+            if (row == 4 && col == 15) return "후륜우 EQ 풀림 L/S";
 
 
             //MW07
-            if (row == 5 && col == 0) return "전륜_전-좌 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 1) return "전륜_전-우 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 2) return "전륜_후-좌 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 3) return "전륜_후-우 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 4) return "후륜-좌 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 5) return "후륜-우 센터링 실린더 원위치 L/S";
-            if (row == 5 && col == 6) return "전륜_전 이퀄라이저 실린더 잠김 L/S";
-            if (row == 5 && col == 7) return "전륜_전 이퀄라이저 실린더 풀림 L/S";
-            if (row == 5 && col == 8) return "전륜_후 이퀄라이저 실린더 잠김 L/S";
-            if (row == 5 && col == 9) return "전륜_후 이퀄라이저 실린더 풀림 L/S";
-            if (row == 5 && col == 10) return "후륜 이퀄라이저 실린더 잠김 L/S";
-            if (row == 5 && col == 11) return "후륜 이퀄라이저 실린더 풀림 L/S";
-            if (row == 5 && col == 12) return "";
-            if (row == 5 && col == 13) return "";
-            if (row == 5 && col == 14) return "";
-            if (row == 5 && col == 15) return "";
+            if (row == 5 && col == 0) return "전륜_전-좌 센터링 원위치 L/S";
+            if (row == 5 && col == 1) return "전륜_전-우 센터링 원위치 L/S";
+            if (row == 5 && col == 2) return "전륜_후-좌 센터링 원위치 L/S";
+            if (row == 5 && col == 3) return "전륜_후-우 센터링 원위치 L/S";
+            if (row == 5 && col == 4) return "후륜-좌 센터링 원위치 L/S";
+            if (row == 5 && col == 5) return "후륜-우 센터링 원위치 L/S";
+            if (row == 5 && col == 6) return "전륜_전좌 EQ 잠김 L/S";
+            if (row == 5 && col == 7) return "전륜_전좌 EQ 풀림 L/S";
+            if (row == 5 && col == 8) return "전륜_후좌 EQ 잠김 L/S";
+            if (row == 5 && col == 9) return "전륜_후좌 EQ 풀림 L/S";
+            if (row == 5 && col == 10) return "후륜좌 EQ 잠김 L/S";
+            if (row == 5 && col == 11) return "후륜좌 EQ 풀림 L/S";
+            if (row == 5 && col == 12) return "전륜_전우 EQ 잠김 L/S";
+            if (row == 5 && col == 13) return "전륜_전우 EQ 풀림 L/S";
+            if (row == 5 && col == 14) return "전륜_후우 EQ 잠김 L/S";
+            if (row == 5 && col == 15) return "전륜_후우 EQ 풀림 L/S";
 
 
             //MW08
@@ -277,33 +280,33 @@ namespace KI_HLADAS
             if (row == 6 && col == 2) return "자동 모드 LP";
             if (row == 6 && col == 3) return "";
             if (row == 6 && col == 4) return "공기압 부족 LP";
-            if (row == 6 && col == 5) return "";
+            if (row == 6 && col == 5) return "비상정지 LP";
             if (row == 6 && col == 6) return "HLT 수동 모드 LP";
-            if (row == 6 && col == 7) return "HLT 홈포지션 LP";
-            if (row == 6 && col == 8) return "HLT 좌측 최대 LP";
-            if (row == 6 && col == 9) return "HLT 우측 최대 LP";
-            if (row == 6 && col == 10) return "HLT 상승 최대 LP";
-            if (row == 6 && col == 11) return "HLT 하강 최대 LP";
-            if (row == 6 && col == 12) return "HLT 전진 최대 LP";
-            if (row == 6 && col == 13) return "HLT 후진 최대 LP";
-            if (row == 6 && col == 14) return "HLT 좌/우 서보 알람 LP";
-            if (row == 6 && col == 15) return "HLT 상/하 서보 알람 LP";
+            if (row == 6 && col == 7) return "HLT 좌측 최대 LP";
+            if (row == 6 && col == 8) return "HLT 상승 최대 LP";
+            if (row == 6 && col == 9) return "HLT 전진 최대 LP";
+            if (row == 6 && col == 10) return "HLT 좌/우 서보 알람 LP";
+            if (row == 6 && col == 11) return "HLT 전/후 서보 알람 LP";
+            if (row == 6 && col == 12) return "HLT 홈포지션 LP";
+            if (row == 6 && col == 13) return "HLT 우측 최대 LP";
+            if (row == 6 && col == 14) return "HLT 하강 최대 LP";
+            if (row == 6 && col == 15) return "HLT 후진 최대 LP";
 
 
             //MW09
-            if (row == 7 && col == 0) return "HLT 전/후 서보 알람 LP";
+            if (row == 7 && col == 0) return "HLT 상/하 서보 알람 LP";
             if (row == 7 && col == 1) return "";
             if (row == 7 && col == 2) return "ADAS 수동 모드 LP";
-            if (row == 7 && col == 3) return "ADAS 홈포지션 LP";
-            if (row == 7 && col == 4) return "ADAS 좌측 최대 LP";
-            if (row == 7 && col == 5) return "ADAS 우측 최대 LP";
-            if (row == 7 && col == 6) return "ADAS 전진 최대 LP";
-            if (row == 7 && col == 7) return "ADAS 후진 최대 LP";
-            if (row == 7 && col == 8) return "ADAS 상승 최대 LP";
-            if (row == 7 && col == 9) return "ADAS 하강 최대 LP";
-            if (row == 7 && col == 10) return "ADAS 좌/우 서보 알람 LP";
-            if (row == 7 && col == 11) return "ADAS 전/후 서보 알람 LP";
-            if (row == 7 && col == 12) return "ADAS 상/하 서보 알람 LP";
+            if (row == 7 && col == 3) return "ADAS 좌측 최대 LP";
+            if (row == 7 && col == 4) return "ADAS 전진 최대 LP";
+            if (row == 7 && col == 5) return "ADAS 상승 최대 LP";
+            if (row == 7 && col == 6) return "ADAS 좌/우 서보 알람 LP";
+            if (row == 7 && col == 7) return "ADAS 상/하 서보 알람 LP";
+            if (row == 7 && col == 8) return "ADAS 홈포지션 LP";
+            if (row == 7 && col == 9) return "ADAS 우측 최대 LP";
+            if (row == 7 && col == 10) return "ADAS 후진 최대 LP";
+            if (row == 7 && col == 11) return "ADAS 하강 최대 LP";
+            if (row == 7 && col == 12) return "ADAS 전/후 서보 알람 LP";
             if (row == 7 && col == 13) return "";
             if (row == 7 && col == 14) return "전륜_전 센터링 바 원위치 LP";
             if (row == 7 && col == 15) return "전륜_전 센터링 바 확장 LP";
@@ -348,43 +351,43 @@ namespace KI_HLADAS
 
 
             //MW12
-            if (row == 10 && col == 0) return "HLT 좌/우 서보모터 브레이크 OFF";
-            if (row == 10 && col == 1) return "HLT 상/하 서보모터 브레이크 OFF";
-            if (row == 10 && col == 2) return "HLT 전/후 서보모터 브레이크 OFF";
-            if (row == 10 && col == 3) return "ADAS 좌/우 서보모터 브레이크 OFF";
-            if (row == 10 && col == 4) return "ADAS 전/후 서보모터 브레이크 OFF";
-            if (row == 10 && col == 5) return "ADAS 상/하 서보모터 브레이크 OFF";
+            if (row == 10 && col == 0) return "HLT 좌/우 브레이크 OFF";
+            if (row == 10 && col == 1) return "HLT 상/하 브레이크 OFF";
+            if (row == 10 && col == 2) return "HLT 전/후 브레이크 OFF";
+            if (row == 10 && col == 3) return "ADAS 좌/우 브레이크 OFF";
+            if (row == 10 && col == 4) return "ADAS 전/후 브레이크 OFF";
+            if (row == 10 && col == 5) return "ADAS 상/하 브레이크 OFF";
             if (row == 10 && col == 6) return "";
             if (row == 10 && col == 7) return "";
             if (row == 10 && col == 8) return "";
             if (row == 10 && col == 9) return "";
             if (row == 10 && col == 10) return "";
             if (row == 10 && col == 11) return "";
-            if (row == 10 && col == 12) return "전륜_전-좌 센터링 실린더 원위치 SOL";
-            if (row == 10 && col == 13) return "전륜_전-좌 센터링 실린더 확장 SOL";
-            if (row == 10 && col == 14) return "전륜_전-우 센터링 실린더 원위치 SOL";
-            if (row == 10 && col == 15) return "전륜_전-우 센터링 실린더 확장 SOL";
+            if (row == 10 && col == 12) return "전륜_전 센터링 확장 SOL";
+            if (row == 10 && col == 13) return "전륜_전 센터링 원위치 SOL";
+            if (row == 10 && col == 14) return "전륜_전좌 EQ 잠김 SOL";
+            if (row == 10 && col == 15) return "전륜_전 EQ 풀림 SOL";
 
             //MW13
-            if (row == 11 && col == 0) return "전륜_후-좌 센터링 바 실린더 원위치 SOL";
-            if (row == 11 && col == 1) return "전륜_후-좌 센터링 바 실린더 확장 SOL";
-            if (row == 11 && col == 2) return "전륜_후-우 센터링 바 실린더 원위치 SOL";
-            if (row == 11 && col == 3) return "전륜_후-우 센터링 바 실린더 확장 SOL";
-            if (row == 11 && col == 4) return "전륜_전 이퀄라이저 실린더 잠김 SOL";
-            if (row == 11 && col == 5) return "전륜_전 이퀄라이저 실린더 풀림 SOL";
-            if (row == 11 && col == 6) return "전륜_후 이퀄라이저 실린더 잠김 SOL";
-            if (row == 11 && col == 7) return "전륜_후 이퀄라이저 실린더 풀림 SOL";
-            if (row == 11 && col == 8) return "후륜-좌 센터링 바 실린더 원위치 SOL";
-            if (row == 11 && col == 9) return "후륜-좌 센터링 바 실린더 확장 SOL";
-            if (row == 11 && col == 10) return "후륜-우 센터링 바 실린더 원위치 SOL";
-            if (row == 11 && col == 11) return "후륜-우 센터링 바 실린더 확장 SOL";
-            if (row == 11 && col == 12) return "후륜 이퀄라이저 실린더 잠김 SOL";
-            if (row == 11 && col == 13) return "후륜 이퀄라이저 실린더 풀림 SOL";
+            if (row == 11 && col == 0) return "전륜_후 센터링 확장 SOL";
+            if (row == 11 && col == 1) return "전륜_후좌 센터링 원위치 SOL";
+            if (row == 11 && col == 2) return "전륜_후좌 EQ 잠김 SOL";
+            if (row == 11 && col == 3) return "전륜_후좌 EQ 풀림 SOL";
+            if (row == 11 && col == 4) return "전륜_전우 EQ 잠김 SOL";
+            if (row == 11 && col == 5) return "전륜_전우 EQ 풀림 SOL";
+            if (row == 11 && col == 6) return "전륜_후우 EQ 잠김 SOL";
+            if (row == 11 && col == 7) return "전륜_후우 EQ 풀림 SOL";
+            if (row == 11 && col == 8) return "후륜 센터링 확장 SOL";
+            if (row == 11 && col == 9) return "후륜 센터링 원위치 SOL";
+            if (row == 11 && col == 10) return "후륜좌 EQ 풀림 SOL";
+            if (row == 11 && col == 11) return "후륜좌 EQ 잠김 SOL";
+            if (row == 11 && col == 12) return "후륜우 EQ 잠김 SOL";
+            if (row == 11 && col == 13) return "후륜우 EQ 풀림 SOL";
             if (row == 11 && col == 14) return "";
             if (row == 11 && col == 15) return "";
 
             //MW100
-            if (row == 12 && col == 0) return "1축_X축 운전준비";
+            if (row == 12 && col == 0) return "1축_X축 Ready";
             if (row == 12 && col == 1) return "1축_X축 운전중";
             if (row == 12 && col == 2) return "1축_X축 원점세팅 안됨";
             if (row == 12 && col == 3) return "1축_X축 서보 에러";
@@ -393,7 +396,7 @@ namespace KI_HLADAS
             if (row == 12 && col == 6) return "1축_X축 하한 리밋트 센서";
             if (row == 12 && col == 7) return "1축_X축 기계적원점";
             if (row == 12 && col == 8) return "1축_X축 0포지션위치";
-            if (row == 12 && col == 9) return "";
+            if (row == 12 && col == 9) return "1축_X축 End";
             if (row == 12 && col == 10) return "";
             if (row == 12 && col == 11) return "";
             if (row == 12 && col == 12) return "";
@@ -402,7 +405,7 @@ namespace KI_HLADAS
             if (row == 12 && col == 15) return "";
 
             //MW102
-            if (row == 13 && col == 0) return "2축_Z축 원점위치";
+            if (row == 13 && col == 0) return "2축_Z축 Ready";
             if (row == 13 && col == 1) return "2축_Z축 운전중";
             if (row == 13 && col == 2) return "2축_Z축 원점세팅 안됨";
             if (row == 13 && col == 3) return "2축_Z축 서보 에러";
@@ -411,7 +414,7 @@ namespace KI_HLADAS
             if (row == 13 && col == 6) return "2축_Z축 하한 리밋트 센서";
             if (row == 13 && col == 7) return "2축_Z축 기계적원점";
             if (row == 13 && col == 8) return "2축_Z축 0포지션위치";
-            if (row == 13 && col == 9) return "";
+            if (row == 13 && col == 9) return "2축_Z축 End";
             if (row == 13 && col == 10) return "";
             if (row == 13 && col == 11) return "";
             if (row == 13 && col == 12) return "";
@@ -420,7 +423,7 @@ namespace KI_HLADAS
             if (row == 13 && col == 15) return "";
 
             //MW104
-            if (row == 14 && col == 0) return "3축_Y축 원점위치";
+            if (row == 14 && col == 0) return "3축_Y축 Ready";
             if (row == 14 && col == 1) return "3축_Y축 운전중";
             if (row == 14 && col == 2) return "3축_Y축 원점세팅 안됨";
             if (row == 14 && col == 3) return "3축_Y축 서보 에러";
@@ -429,7 +432,7 @@ namespace KI_HLADAS
             if (row == 14 && col == 6) return "3축_Y축 하한 리밋트 센서";
             if (row == 14 && col == 7) return "3축_Y축 기계적원점";
             if (row == 14 && col == 8) return "3축_Y축 0포지션위치";
-            if (row == 14 && col == 9) return "";
+            if (row == 14 && col == 9) return "3축_Y축 End";
             if (row == 14 && col == 10) return "";
             if (row == 14 && col == 11) return "";
             if (row == 14 && col == 12) return "";
@@ -437,35 +440,35 @@ namespace KI_HLADAS
             if (row == 14 && col == 14) return "";
             if (row == 14 && col == 15) return "";
 
-            //MW105
-            if (row == 15 && col == 0) return "";
-            if (row == 15 && col == 1) return "";
-            if (row == 15 && col == 2) return "";
-            if (row == 15 && col == 3) return "";
-            if (row == 15 && col == 4) return "";
-            if (row == 15 && col == 5) return "";
-            if (row == 15 && col == 6) return "";
-            if (row == 15 && col == 7) return "";
-            if (row == 15 && col == 8) return "";
-            if (row == 15 && col == 9) return "";
+            //MW106
+            if (row == 15 && col == 0) return "4축_X축 Ready";
+            if (row == 15 && col == 1) return "4축_X축 운전중";
+            if (row == 15 && col == 2) return "4축_X축 원점세팅 안됨";
+            if (row == 15 && col == 3) return "4축_X축 서보 에러";
+            if (row == 15 && col == 4) return "4축_X축 위치 인포지션";
+            if (row == 15 && col == 5) return "4축_X축 상한 리밋트 센서";
+            if (row == 15 && col == 6) return "4축_X축 하한 리밋트 센서";
+            if (row == 15 && col == 7) return "4축_X축 기계적원점";
+            if (row == 15 && col == 8) return "4축_X축 0포지션위치";
+            if (row == 15 && col == 9) return "4축_X축 End";
             if (row == 15 && col == 10) return "";
             if (row == 15 && col == 11) return "";
             if (row == 15 && col == 12) return "";
             if (row == 15 && col == 13) return "";
-            if (row == 15 && col == 14) return "4축_X축 원점위치";
-            if (row == 15 && col == 15) return "4축_X축 운전중";
+            if (row == 15 && col == 14) return "";
+            if (row == 15 && col == 15) return "";
 
-            //MW106
-            if (row == 16 && col == 0) return "4축_X축 원점세팅 안됨";
-            if (row == 16 && col == 1) return "4축_X축 서보 에러";
-            if (row == 16 && col == 2) return "4축_X축 위치 인포지션";
-            if (row == 16 && col == 3) return "4축_X축 상한 리밋트 센서";
-            if (row == 16 && col == 4) return "4축_X축 하한 리밋트 센서";
-            if (row == 16 && col == 5) return "4축_X축 기계적원점";
-            if (row == 16 && col == 6) return "4축_X축 0포지션위치";
-            if (row == 16 && col == 7) return "";
-            if (row == 16 && col == 8) return "";
-            if (row == 16 && col == 9) return "";
+            //MW108
+            if (row == 16 && col == 0) return "5축_Z축 Ready";
+            if (row == 16 && col == 1) return "5축_Z축 운전중";
+            if (row == 16 && col == 2) return "5축_Z축 원점세팅 안됨";
+            if (row == 16 && col == 3) return "5축_Z축 서보 에러";
+            if (row == 16 && col == 4) return "5축_Z축 위치 인포지션";
+            if (row == 16 && col == 5) return "5축_Z축 상한 리밋트 센서";
+            if (row == 16 && col == 6) return "5축_Z축 하한 리밋트 센서";
+            if (row == 16 && col == 7) return "5축_Z축 기계적원점";
+            if (row == 16 && col == 8) return "5축_Z축 0포지션위치";
+            if (row == 16 && col == 9) return "5축_Z축 End";
             if (row == 16 && col == 10) return "";
             if (row == 16 && col == 11) return "";
             if (row == 16 && col == 12) return "";
@@ -473,17 +476,17 @@ namespace KI_HLADAS
             if (row == 16 && col == 14) return "";
             if (row == 16 && col == 15) return "";
 
-            //MW108
-            if (row == 17 && col == 0) return "5축_Z축 원점위치";
-            if (row == 17 && col == 1) return "5축_Z축 운전중";
-            if (row == 17 && col == 2) return "5축_Z축 원점세팅 안됨";
-            if (row == 17 && col == 3) return "5축_Z축 서보 에러";
-            if (row == 17 && col == 4) return "5축_Z축 위치 인포지션";
-            if (row == 17 && col == 5) return "5축_Z축 상한 리밋트 센서";
-            if (row == 17 && col == 6) return "5축_Z축 하한 리밋트 센서";
-            if (row == 17 && col == 7) return "5축_Z축 기계적원점";
-            if (row == 17 && col == 8) return "5축_Z축 0포지션위치";
-            if (row == 17 && col == 9) return "";
+            //MW110
+            if (row == 17 && col == 0) return "6축_Y축 Ready";
+            if (row == 17 && col == 1) return "6축_Y축 운전중";
+            if (row == 17 && col == 2) return "6축_Y축 원점세팅 안됨";
+            if (row == 17 && col == 3) return "6축_Y축 서보 에러";
+            if (row == 17 && col == 4) return "6축_Y축 위치 인포지션";
+            if (row == 17 && col == 5) return "6축_Y축 상한 리밋트 센서";
+            if (row == 17 && col == 6) return "6축_Y축 하한 리밋트 센서";
+            if (row == 17 && col == 7) return "6축_Y축 기계적원점";
+            if (row == 17 && col == 8) return "6축_Y축 0포지션위치";
+            if (row == 17 && col == 9) return "6축_Y축 End";
             if (row == 17 && col == 10) return "";
             if (row == 17 && col == 11) return "";
             if (row == 17 && col == 12) return "";
@@ -491,16 +494,16 @@ namespace KI_HLADAS
             if (row == 17 && col == 14) return "";
             if (row == 17 && col == 15) return "";
 
-            //MW110
-            if (row == 18 && col == 0) return "6축_Y축 원점위치";
-            if (row == 18 && col == 1) return "6축_Y축 운전중";
-            if (row == 18 && col == 2) return "6축_Y축 원점세팅 안됨";
-            if (row == 18 && col == 3) return "6축_Y축 서보 에러";
-            if (row == 18 && col == 4) return "6축_Y축 위치 인포지션";
-            if (row == 18 && col == 5) return "6축_Y축 상한 리밋트 센서";
-            if (row == 18 && col == 6) return "6축_Y축 하한 리밋트 센서";
-            if (row == 18 && col == 7) return "6축_Y축 기계적원점";
-            if (row == 18 && col == 8) return "6축_Y축 0포지션위치";
+            //MW112
+            if (row == 18 && col == 0) return "HLT 서보 기동 완료";
+            if (row == 18 && col == 1) return "ADAS 서보 기동 완료";
+            if (row == 18 && col == 2) return "HLT X 위치 도착";
+            if (row == 18 && col == 3) return "HLT Z 위치 도착";
+            if (row == 18 && col == 4) return "HLT Y 위치 도착";
+            if (row == 18 && col == 5) return "ADAS X 위치 도착";
+            if (row == 18 && col == 6) return "ADAS Z 위치 도착";
+            if (row == 18 && col == 7) return "ADAS Y 위치 도착";
+            if (row == 18 && col == 8) return "";
             if (row == 18 && col == 9) return "";
             if (row == 18 && col == 10) return "";
             if (row == 18 && col == 11) return "";
@@ -508,6 +511,42 @@ namespace KI_HLADAS
             if (row == 18 && col == 13) return "";
             if (row == 18 && col == 14) return "";
             if (row == 18 && col == 15) return "";
+
+            //MW114
+            if (row == 19 && col == 0) return "비상 스위치 눌림 알람";
+            if (row == 19 && col == 1) return "서보 1축 에러 알람";
+            if (row == 19 && col == 2) return "서보 2축 에러 알람";
+            if (row == 19 && col == 3) return "서보 3축 에러 알람";
+            if (row == 19 && col == 4) return "서보 4축 에러 알람";
+            if (row == 19 && col == 5) return "서보 5축 에러 알람";
+            if (row == 19 && col == 6) return "서보 6축 에러 알람";
+            if (row == 19 && col == 7) return "서보 1축 부하 제한 알람";
+            if (row == 19 && col == 8) return "서보 2축 부하 제한 알람";
+            if (row == 19 && col == 9) return "서보 3축 부하 제한 알람";
+            if (row == 19 && col == 10) return "서보 4축 부하 제한 알람";
+            if (row == 19 && col == 11) return "서보 5축 부하 제한 알람";
+            if (row == 19 && col == 12) return "서보 6축 부하 제한 알람";
+            if (row == 19 && col == 13) return "서보 1축 간섭위치 알람";
+            if (row == 19 && col == 14) return "서보 2축 간섭위치 알람";
+            if (row == 19 && col == 15) return "서보 3축 간섭위치 알람";
+
+            //MW115
+            if (row == 20 && col == 0) return "서보 4축 간섭위치 알람";
+            if (row == 20 && col == 1) return "서보 5축 간섭위치 알람";
+            if (row == 20 && col == 2) return "서보 6축 간섭위치 알람";
+            if (row == 20 && col == 3) return "진입 장애물 감지 알람";
+            if (row == 20 && col == 4) return "퇴출 장애물 감지 알람";
+            if (row == 20 && col == 5) return "";
+            if (row == 20 && col == 6) return "";
+            if (row == 20 && col == 7) return "";
+            if (row == 20 && col == 8) return "";
+            if (row == 20 && col == 9) return "";
+            if (row == 20 && col == 10) return "";
+            if (row == 20 && col == 11) return "";
+            if (row == 20 && col == 12) return "";
+            if (row == 20 && col == 13) return "";
+            if (row == 20 && col == 14) return "";
+            if (row == 20 && col == 15) return "";
 
             return "";
         }
@@ -556,6 +595,7 @@ namespace KI_HLADAS
             }
             //GWA.STM("SHOW PLC");
 
+            if (_GV.PLCRead == null) return;
             short[] shData = _GV.PLCRead.GetBuffer();
 
 
@@ -577,11 +617,12 @@ namespace KI_HLADAS
             SetLabelColor(13, shData[100]);
             SetLabelColor(14, shData[102]);
             SetLabelColor(15, shData[104]);
-
-            SetLabelColor(16, shData[105]);
-            SetLabelColor(17, shData[106]);
-            SetLabelColor(18, shData[108]);
-            SetLabelColor(19, shData[110]);
+            SetLabelColor(16, shData[106]);
+            SetLabelColor(17, shData[108]);
+            SetLabelColor(18, shData[110]);
+            SetLabelColor(19, shData[112]);
+            SetLabelColor(20, shData[114]);
+            SetLabelColor(21, shData[115]);
 
             textBox1.Text = _GV.PLCRead.Get1XPos().ToString();
             textBox2.Text = _GV.PLCRead.Get1XSpeed().ToString();
@@ -630,11 +671,27 @@ namespace KI_HLADAS
                 return;
             }
 
+            Control ctrl2 = table.GetControlFromPosition(0, row);
+            if (ctrl2 is Label lbl2)
+            {
+                String temp = lbl2.Text;
+                if(temp.IndexOf(":") == -1)
+                {
+                    lbl2.Text = lbl2.Text + ":" + shData.ToString();
+                }
+                else
+                {
+                    temp = temp.Substring(0, temp.IndexOf(":"));
+                    lbl2.Text = temp + ":" + shData.ToString();
+                }
+
+                //lbl2.Text = shData.ToString();
+            }
             for (int i = 1; i < 9 + 8; i++)
             {
                 Control ctrl = table.GetControlFromPosition(i, row);
 
-                bool bOn = GetBit(shData, i - 1);
+                bool bOn = GetBit(shData, i-1 );
 
                 if (ctrl is Label lbl)
                 {
@@ -667,5 +724,16 @@ namespace KI_HLADAS
             return (shData & (1 << nBitPos)) != 0;
         }
 
+        private void BTN_TEST_Click(object sender, EventArgs e)
+        {
+            if(_GV.PLCRead.IsADASManualLP())
+            {
+                GWA.STM("IsADASManualLP TRUE");
+            }
+            else
+            {
+                GWA.STM("IsADASManualLP FALSE");
+            }
+        }
     }
 }
