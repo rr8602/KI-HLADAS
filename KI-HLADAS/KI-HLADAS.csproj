@@ -371,8 +371,12 @@
     <Error Condition="!Exists('..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props'))" />
   </Target>
   <!-- uEye 네이티브 DLL 복사 (IDS 카메라 SDK가 설치된 PC에서만 동작) -->
-  <Target Name="CopySQLiteDll" AfterTargets="Build">
+  <Target Name="CopyDependencies" AfterTargets="Build">
     <Copy SourceFiles="..\Execute\sqlite3.dll" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\KI-HLT_ADAS.db" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\dev.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\setting.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\Calibration.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="CopyUEyeDependencies" AfterTargets="Build" Condition="Exists('C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll')">
     <ItemGroup>

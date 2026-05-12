@@ -134,7 +134,7 @@
             this.stcDeviceYPosition.Font = new System.Drawing.Font("Arial", 39.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.stcDeviceYPosition.ForeColor = System.Drawing.Color.White;
             this.stcDeviceYPosition.HeadColor = System.Drawing.Color.White;
-            this.stcDeviceYPosition.HeadDisplay = 0;
+            this.stcDeviceYPosition.HeadDisplay = 7;
             this.stcDeviceYPosition.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.stcDeviceYPosition.Location = new System.Drawing.Point(1524, 779);
             this.stcDeviceYPosition.Name = "stcDeviceYPosition";

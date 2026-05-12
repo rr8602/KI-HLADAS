@@ -347,7 +347,7 @@ namespace KI_HLADAS
             _GV.PLCRead.SetAutoHLTStart(true);
 
             if (_GV._testThread != null)
-                _GV._testThread.SetState(Constants.STEP_WAIT);
+                _GV._testThread.StopCycle();
         }
 
         private void HLTController_OnCameraConnectionChanged()

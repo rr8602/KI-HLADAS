@@ -255,9 +255,12 @@ namespace KI_HLADAS
             {
                 _nState = Constants.STEP_WAIT;
                 _forceJudge = true;
+                _GV._bMeasureStart = false;
+                _GV._bAlignStart = false;
 
                 _GV.WriteLog("StopCycle: 검사 중지");
                 Broker.testBroker.Publish(Topics.Test.BenchMsg, "STEP_WAIT");
+                Broker.HLTBroker.Publish(Topics.HLT.CandelaValue, -1);
                 _currentIndex = 0;
             }
             catch (Exception ex)
@@ -276,6 +279,7 @@ namespace KI_HLADAS
 
                 _GV.WriteLog("[비상정지] Emergency Stop 감지 — 모든 동작 중단");
                 _GV.PLCRead.SetAutoHLTStart(false);
+                Broker.HLTBroker.Publish(Topics.HLT.CandelaValue, -1);
                 _currentIndex = 0;
 
                 PublishError("비상정지", "비상정지 버튼이 감지되었습니다. 해제 후 재시작하세요.");
@@ -319,6 +323,9 @@ namespace KI_HLADAS
 
         public bool CycleStart(string pModel, bool pHLT, bool pADAS, string vin = "")
         {
+            _GV.WriteLog("=====================================");
+            _GV.WriteLog("START PROGRAM");
+
             if (!CheckCycleStart())
             {
                 return false;
@@ -326,6 +333,7 @@ namespace KI_HLADAS
 
             _GV.PLCRead.SetZero();
             _GV.PLCRead.SetAutoHLTStart(false);
+            Broker.HLTBroker.Publish(Topics.HLT.CandelaValue, 0);
             _GV.PLCRead.SetAutoADAStart(false);
 
             _HLT_Test = pHLT;
@@ -362,6 +370,7 @@ namespace KI_HLADAS
 
                 if (_nState == Constants.STEP_WAIT)
                 {
+                    Broker.HLTBroker.Publish(Topics.HLT.CandelaValue, -1);
                     Broker.testBroker.Publish(Topics.Test.BenchMsg, "STEP_WAIT");
                     Broker.testBroker.Publish(Topics.Test.ModelMsg, "-");
                     Broker.testBroker.Publish(Topics.Test.ProcessMsg, "대기");
@@ -708,8 +717,8 @@ namespace KI_HLADAS
                 InitTest();
                 PublishProcess("검사 시작");
 
-                //SetState(Constants.STEP_ENTER_CAR_CHECK);
-                SetState(Constants.STEP_ADAS_START_CYCLE);
+                SetState(Constants.STEP_ENTER_CAR_CHECK);
+                //SetState(Constants.STEP_ADAS_START_CYCLE);
                 //SetState(Constants.STEP_HLT_MOVE);
             }
             catch (Exception ex)
@@ -799,7 +808,7 @@ namespace KI_HLADAS
                     return;
                 }*/
 
-                // EQ 잠금 LP 확인 (점멸 끝나고 안정적 ON)
+                // EQ 잠금 LP 확인
                 bool eqFree = _GV.PLCRead.IsFrontFLEQCylinderFree()
                              && _GV.PLCRead.IsFrontRLEQCylinderFree()
                              && _GV.PLCRead.IsFrontFREQCylinderFree()
@@ -941,6 +950,9 @@ namespace KI_HLADAS
 
                 // PLC에 전송 + HLT AutoStart edge
                 _GV.PLCRead.FlushAndTrigger(502, 2);
+
+                // PLC가 이동 시작할 때까지 대기
+                Thread.Sleep(500);
 
                 PublishProcess(string.Format("헤드라이트 이동 중 [{0}] ({1}/{2})", GetStepDisplayName(step), _currentIndex + 1, _hltSequence.Count));
 
@@ -1496,6 +1508,9 @@ namespace KI_HLADAS
 
                 _GV.PLCRead.FlushAndTrigger(502, 3);
 
+                // PLC가 이동 시작할 때까지 대기 (InPosition이 false가 되어야 함)
+                Thread.Sleep(500);
+
                 PublishProcess("ADAS 위치 설정 완료");
 
                 SetState(Constants.STEP_ADAS_MOVE_CHECK);
@@ -1833,6 +1848,7 @@ namespace KI_HLADAS
             try
             {
                 PublishProcess("검사 사이클 종료");
+                Broker.HLTBroker.Publish(Topics.HLT.CandelaValue, -1);
                 if (!_ADAS_Test)
                     SetState(Constants.STEP_CENTERING_BACK);
                 else
@@ -1916,7 +1932,7 @@ namespace KI_HLADAS
                     return;
                 }*/
 
-                // EQ 잠금 LP 확인 (점멸 끝나고 안정적 ON)
+                // EQ 잠금 LP 확인
                 bool eqLocked = _GV.PLCRead.IsFrontFLEQCylinderLock()
                              && _GV.PLCRead.IsFrontRLEQCylinderLock()
                              && _GV.PLCRead.IsFrontFREQCylinderLock()

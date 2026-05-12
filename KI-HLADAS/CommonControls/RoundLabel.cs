@@ -21,6 +21,7 @@ namespace KI_HLADAS
 
         private int HEAD_HOR = 5;
         private int HEAD_VER = 6;
+        private int HEAD_DIAG = 7;  // 전/후 대각선 ↗↙
 
         //Fields
         private int borderSize = 0;
@@ -245,7 +246,7 @@ namespace KI_HLADAS
 
             }
 
-            if (headDisplay == HEAD_HOR || headDisplay == HEAD_VER)
+            if (headDisplay == HEAD_HOR || headDisplay == HEAD_VER || headDisplay == HEAD_DIAG)
             {
                 int arrowSize = 12;
                 using (Pen pen = new Pen(headColor, 5))
@@ -304,6 +305,38 @@ namespace KI_HLADAS
 
                         pevent.Graphics.FillPolygon(brush, upArrow);
                         pevent.Graphics.FillPolygon(brush, downArrow);
+                    }
+                    else if (headDisplay == HEAD_DIAG)
+                    {
+                        // ===== 대각선 전/후 화살표 (↗↙) =====
+                        int d = (int)(size * 0.7);
+                        using (Pen diagPen = new Pen(Color.Gold, 5))
+                        using (SolidBrush diagBrush = new SolidBrush(Color.Gold))
+                        {
+                            diagPen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
+                            diagPen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
+
+                            pevent.Graphics.DrawLine(diagPen,
+                                centerX - d, centerY + d,
+                                centerX + d, centerY - d);
+
+                            Point[] frontArrow = new Point[]
+                            {
+                                new Point(centerX + d, centerY - d),
+                                new Point(centerX + d - arrowSize, centerY - d),
+                                new Point(centerX + d, centerY - d + arrowSize)
+                            };
+
+                            Point[] backArrow = new Point[]
+                            {
+                                new Point(centerX - d, centerY + d),
+                                new Point(centerX - d + arrowSize, centerY + d),
+                                new Point(centerX - d, centerY + d - arrowSize)
+                            };
+
+                            pevent.Graphics.FillPolygon(diagBrush, frontArrow);
+                            pevent.Graphics.FillPolygon(diagBrush, backArrow);
+                        }
                     }
                 }
             }

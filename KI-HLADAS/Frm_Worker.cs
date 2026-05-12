@@ -92,6 +92,7 @@ namespace KI_HLADAS
 			Broker.testBroker.Subscribe(Topics.Test.ModelMsg, OnModelMessage);
 			Broker.testBroker.Subscribe(Topics.Test.DirMsg, OnDirMessage);
             Broker.HLTBroker.Subscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+            Broker.HLTBroker.Subscribe(Topics.HLT.CandelaValue, OnCandelaReset);
             
             _timer_aligncopy = new Timer();
             _timer_aligncopy.Interval = 500;
@@ -195,7 +196,8 @@ namespace KI_HLADAS
 			}
 			else if (msg.Command == "Position")
 			{
-				// cm 값 저장 후 현재 단위로 표시 (CrossControl 포함)
+				if (_candelaReset) return;
+
 				double.TryParse(msg.HAngle, out _lastCmX);
 				double.TryParse(msg.VAngle, out _lastCmY);
 				int.TryParse(msg.Candela, out _lastCD);
@@ -367,7 +369,6 @@ namespace KI_HLADAS
 
 			switch (step)
 			{
-				// 측정 시작 → CrossControl 먼저 표시(BringToFront) → 정대 오버레이 숨김
 				case "STEP_HLT_MEASURE":
 				case "STEP_HLT_MEASURE_CHECK":
 					ShowCrossControl();
@@ -377,16 +378,16 @@ namespace KI_HLADAS
 				case "STEP_END_CYCLE":
 					HideAlignOverlay();
 					HideCrossControl();
+					CandelaValue(-1);
 					break;
 
-				// STEP_WAIT: 정대 카메라가 실제로 꺼졌으면 숨김
 				case "STEP_WAIT":
 					if (_hltController != null && !_hltController.IsAlignmentRunning)
 						HideAlignOverlay();
 					HideCrossControl();
+					CandelaValue(-1);
 					break;
 
-				// 정대 모드 진입 → 미러 프레임 수신 허용 (CrossControl은 첫 프레임 도착 시 숨김)
 				case "STEP_HLT_HOME_MOVE":
 				case "STEP_HLT_HOME_MOVE_CHECK":
 				case "STEP_HLT_MOVE":
@@ -417,6 +418,18 @@ namespace KI_HLADAS
             stcDeviceZPosition.Text = nDeviceY.ToString();
         }
 
+        private bool _candelaReset = false;
+
+        private void OnCandelaReset(object data)
+        {
+            if (data is int cd)
+            {
+                if (cd < 0) _candelaReset = true;
+                else _candelaReset = false;
+                CandelaValue(cd);
+            }
+        }
+
         private void CandelaValue(int cd)
         {
             if (this.InvokeRequired)
@@ -445,6 +458,7 @@ namespace KI_HLADAS
 			Broker.testBroker.Unsubscribe(Topics.Test.ModelMsg, OnModelMessage);
 			Broker.testBroker.Unsubscribe(Topics.Test.DirMsg, OnDirMessage);
 			Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, OnHLTPositionMessage);
+			Broker.HLTBroker.Unsubscribe(Topics.HLT.CandelaValue, OnCandelaReset);
 
 			_overlayVisible = false;
 

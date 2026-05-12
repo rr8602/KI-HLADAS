@@ -97,8 +97,6 @@ namespace KI_HLADAS
             if (_nLaterTime == 1)
             {
                 _GV.Create();
-                _GV.WriteLog("=====================================");
-                _GV.WriteLog("START PROGRAM");
             }
 
             if (_nLaterTime == 2)
@@ -192,7 +190,7 @@ namespace KI_HLADAS
 
             adasDlg = new Frm_WorkerAdas();
             adasDlg.StartPosition = FormStartPosition.Manual;
-            adasDlg.Location = new Point(1920 * 2 - 100, 0);
+            adasDlg.Location = new Point(1920 * 2, 0);
             adasDlg.Width = Constants.WorkerViewWidth;
             adasDlg.Height = Constants.WorkerViewHeight;
             adasDlg.Show();
