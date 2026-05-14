@@ -39,6 +39,9 @@ namespace KI_HLADAS
         private void Frm_CameraViewer_Load(object sender, EventArgs e)
         {
             _GV._vStart = true;
+            _isAlignTab = (tabControl.SelectedIndex == 0);
+            if (_GV.PLCRead != null && _isAlignTab)
+                _GV.PLCRead.SetLaserOn(true);
 
             _hltController = GlobalClass.Instance.HLTController;
 
@@ -60,6 +63,9 @@ namespace KI_HLADAS
 
         private void Frm_CameraViewer_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (_GV.PLCRead != null)
+                _GV.PLCRead.SetLaserOn(false);
+
             Broker.HLTBroker.Unsubscribe(Topics.HLT.Msg, OnHLTPositionMessage);
 
             if (_hltController != null)
@@ -79,6 +85,9 @@ namespace KI_HLADAS
             _lastAlignment = null;
             _hasMeasurePos = false;
 
+            if (_GV.PLCRead != null)
+                _GV.PLCRead.SetLaserOn(_isAlignTab);
+
             Bitmap old = picCameraView.Image as Bitmap;
             picCameraView.Image = null;
             if (old != null) old.Dispose();
@@ -92,6 +101,18 @@ namespace KI_HLADAS
         }
 
         #endregion
+
+        private void btnLaserOn_Click(object sender, EventArgs e)
+        {
+            if (_GV.PLCRead != null)
+                _GV.PLCRead.SetLaserOn(true);
+        }
+
+        private void btnLaserOff_Click(object sender, EventArgs e)
+        {
+            if (_GV.PLCRead != null)
+                _GV.PLCRead.SetLaserOn(false);
+        }
 
         private Frm_OffsetAdjust _offsetDlg;
 
@@ -159,6 +180,8 @@ namespace KI_HLADAS
             }
 
             btnOffsetAdjust.Visible = !_isAlignTab;
+            btnLaserOn.Visible = _isAlignTab;
+            btnLaserOff.Visible = _isAlignTab;
 
             if (running)
             {

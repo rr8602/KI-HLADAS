@@ -1035,6 +1035,7 @@ namespace KI_HLADAS
             try
             {
                 _GV.PLCRead.SetAutoHLTStart(false);
+                _GV.PLCRead.SetLaserOn(true);
                 _GV._bAlignStart = true;
                 _ptAlignLastUpdate = DateTime.MinValue; // 이전 방향의 정대 결과를 무효화
                 _alignStepStartTime = DateTime.Now;
@@ -1167,6 +1168,7 @@ namespace KI_HLADAS
             _forceJudge = false;
             _GV._bAlignStart = false;
             _GV._bMeasureStart = true;
+            _GV.PLCRead.SetLaserOn(false);
 
             _GV.PLCRead.SetSpeed(AxleType.HLT_LR, 150);
             _GV.PLCRead.SetSpeed(AxleType.HLT_UD, 400);

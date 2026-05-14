@@ -25,6 +25,8 @@ namespace KI_HLADAS
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblConnectionStatus = new System.Windows.Forms.Label();
             this.btnOffsetAdjust = new System.Windows.Forms.Button();
+            this.btnLaserOff = new System.Windows.Forms.Button();
+            this.btnLaserOn = new System.Windows.Forms.Button();
             this.tabControl.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picCameraView)).BeginInit();
             this.panelControls.SuspendLayout();
@@ -82,6 +84,8 @@ namespace KI_HLADAS
             this.panelControls.Controls.Add(this.lblTitle);
             this.panelControls.Controls.Add(this.lblConnectionStatus);
             this.panelControls.Controls.Add(this.btnOffsetAdjust);
+            this.panelControls.Controls.Add(this.btnLaserOn);
+            this.panelControls.Controls.Add(this.btnLaserOff);
             this.panelControls.Location = new System.Drawing.Point(1320, 24);
             this.panelControls.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.panelControls.Name = "panelControls";
@@ -121,13 +125,45 @@ namespace KI_HLADAS
             this.btnOffsetAdjust.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnOffsetAdjust.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
             this.btnOffsetAdjust.ForeColor = System.Drawing.Color.White;
-            this.btnOffsetAdjust.Location = new System.Drawing.Point(17, 111);
+            this.btnOffsetAdjust.Location = new System.Drawing.Point(17, 102);
             this.btnOffsetAdjust.Name = "btnOffsetAdjust";
             this.btnOffsetAdjust.Size = new System.Drawing.Size(390, 40);
             this.btnOffsetAdjust.TabIndex = 8;
             this.btnOffsetAdjust.Text = "오프셋 조정";
             this.btnOffsetAdjust.UseVisualStyleBackColor = false;
             this.btnOffsetAdjust.Click += new System.EventHandler(this.btnOffsetAdjust_Click);
+            // 
+            // btnLaserOff
+            // 
+            this.btnLaserOff.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(85)))));
+            this.btnLaserOff.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLaserOff.FlatAppearance.BorderSize = 0;
+            this.btnLaserOff.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLaserOff.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.btnLaserOff.ForeColor = System.Drawing.Color.White;
+            this.btnLaserOff.Location = new System.Drawing.Point(217, 102);
+            this.btnLaserOff.Name = "btnLaserOff";
+            this.btnLaserOff.Size = new System.Drawing.Size(190, 40);
+            this.btnLaserOff.TabIndex = 10;
+            this.btnLaserOff.Text = "Laser OFF";
+            this.btnLaserOff.UseVisualStyleBackColor = false;
+            this.btnLaserOff.Click += new System.EventHandler(this.btnLaserOff_Click);
+            // 
+            // btnLaserOn
+            // 
+            this.btnLaserOn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(120)))), ((int)(((byte)(60)))));
+            this.btnLaserOn.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLaserOn.FlatAppearance.BorderSize = 0;
+            this.btnLaserOn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLaserOn.Font = new System.Drawing.Font("맑은 고딕", 11F, System.Drawing.FontStyle.Bold);
+            this.btnLaserOn.ForeColor = System.Drawing.Color.White;
+            this.btnLaserOn.Location = new System.Drawing.Point(17, 102);
+            this.btnLaserOn.Name = "btnLaserOn";
+            this.btnLaserOn.Size = new System.Drawing.Size(190, 40);
+            this.btnLaserOn.TabIndex = 9;
+            this.btnLaserOn.Text = "Laser ON";
+            this.btnLaserOn.UseVisualStyleBackColor = false;
+            this.btnLaserOn.Click += new System.EventHandler(this.btnLaserOn_Click);
             // 
             // Frm_CameraViewer
             // 
@@ -161,5 +197,7 @@ namespace KI_HLADAS
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblConnectionStatus;
         private System.Windows.Forms.Button btnOffsetAdjust;
+        private System.Windows.Forms.Button btnLaserOn;
+        private System.Windows.Forms.Button btnLaserOff;
     }
 }
