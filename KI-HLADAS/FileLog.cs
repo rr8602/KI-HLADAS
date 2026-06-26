@@ -20,12 +20,14 @@ namespace KI_HLADAS
 			m_strName = strName;
 			m_strLogFileName = strName + ".log";
 		}
+
 		public String GetName() { return m_strName; }
 
 		public void SetNewDate()
 		{
 			m_strLogPath = "";
 		}
+
 		public void WriteLog(String strLog)
 		{
 			if (m_strName.Equals(""))
@@ -37,8 +39,8 @@ namespace KI_HLADAS
 			{
 				m_strLogPath = GetLogPath();
 			}
-			WriteFile(strLog);
 
+			WriteFile(strLog);
 		}
 
 		private String GetLogPath()

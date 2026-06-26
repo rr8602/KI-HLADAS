@@ -37,9 +37,8 @@ namespace KI_HLADAS
         private void BTN_SET_POSITION_Click(object sender, EventArgs e)
         {
 			HLT_MSG msg = new HLT_MSG();
-			msg.Command = "Position";
-			msg.XPos = editXPos.Text;
-			msg.YPos = editYPos.Text;
+			msg.XPosCM = editXPos.Text;
+			msg.YPosCM = editYPos.Text;
 
 			Broker.HLTBroker.Publish(Topics.HLT.Msg, msg);
         }

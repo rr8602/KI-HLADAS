@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -25,7 +25,7 @@ namespace KI_HLADAS
 			{
 				const int WS_CAPTION = 0x00C00000;
 				CreateParams cp = base.CreateParams;
-				cp.Style &= ~WS_CAPTION; // WS_CAPTION 비트 제거 → 타이틀바 제거
+				cp.Style &= ~WS_CAPTION;
 				return cp;
 			}
 		}
@@ -40,21 +40,20 @@ namespace KI_HLADAS
 
 		private void BTN_SETTING_Click(object sender, EventArgs e)
 		{
-			BTN_MODEL.SetCheck(false);
 			BTN_SETTING.SetCheck(true);
-
+			BTN_MODEL.SetCheck(false);
 			if (settingDlg != null) settingDlg.Show();
 			if (modelDlg != null) modelDlg.Hide();
 		}
 
 		private void BTN_MODEL_Click(object sender, EventArgs e)
 		{
-			BTN_MODEL.SetCheck(true);
 			BTN_SETTING.SetCheck(false);
-
+			BTN_MODEL.SetCheck(true);
 			if (settingDlg != null) settingDlg.Hide();
 			if (modelDlg != null) modelDlg.Show();
 		}
+
 		private void CreateDlgs()
 		{
 			int nWidth = 40;
@@ -73,7 +72,6 @@ namespace KI_HLADAS
 			modelDlg.Location = new Point(10, 50);
 			modelDlg.Width = Constants.SubViewWidth - nWidth;
 			modelDlg.Height = Constants.SubViewHeight - 65;
-
 		}
 
 		private void Frm_Config_FormClosing(object sender, FormClosingEventArgs e)
@@ -90,7 +88,6 @@ namespace KI_HLADAS
 				modelDlg.Close();
 				modelDlg.Dispose();
 				modelDlg = null;
-
 			}
 		}
 	}

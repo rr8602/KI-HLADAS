@@ -1,4 +1,4 @@
-﻿namespace KI_HLADAS
+namespace KI_HLADAS
 {
 	partial class Frm_Config
 	{
@@ -31,9 +31,9 @@
 			this.BTN_SETTING = new KI_HLADAS.CButton();
 			this.BTN_MODEL = new KI_HLADAS.CButton();
 			this.SuspendLayout();
-			// 
+			//
 			// BTN_SETTING
-			// 
+			//
 			this.BTN_SETTING.BackColor = System.Drawing.Color.Transparent;
 			this.BTN_SETTING.BorderColor = System.Drawing.Color.Gray;
 			this.BTN_SETTING.BorderSize = ((uint)(1u));
@@ -53,9 +53,9 @@
 			this.BTN_SETTING.Text = "Setting";
 			this.BTN_SETTING.UseVisualStyleBackColor = false;
 			this.BTN_SETTING.Click += new System.EventHandler(this.BTN_SETTING_Click);
-			// 
+			//
 			// BTN_MODEL
-			// 
+			//
 			this.BTN_MODEL.BackColor = System.Drawing.Color.Transparent;
 			this.BTN_MODEL.BorderColor = System.Drawing.Color.Gray;
 			this.BTN_MODEL.BorderSize = ((uint)(1u));
@@ -75,9 +75,9 @@
 			this.BTN_MODEL.Text = "Model";
 			this.BTN_MODEL.UseVisualStyleBackColor = false;
 			this.BTN_MODEL.Click += new System.EventHandler(this.BTN_MODEL_Click);
-			// 
+			//
 			// Frm_Config
-			// 
+			//
 			this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(1260, 797);

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -60,7 +61,43 @@ namespace KI_HLADAS
 
 		public static String strName = "";
 
-		public static void STM(String strMsg)
+
+        public static void CaptureScreenAreaToPictureBox(PictureBox pictureBox, Rectangle area)
+        {
+            Bitmap bmp = new Bitmap(area.Width, area.Height);
+
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.CopyFromScreen(area.X, area.Y, 0, 0, area.Size);
+            }
+
+            if (pictureBox.Image != null)
+                pictureBox.Image.Dispose();
+
+            pictureBox.Image = bmp;
+            pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+        }
+
+
+        public static void CaptureFormToPictureBox(PictureBox pictureBox, Form form)
+        {
+            Rectangle bounds = form.Bounds; // 폼의 스크린 좌표와 크기 가져오기
+            Bitmap bmp = new Bitmap(bounds.Width, bounds.Height);
+
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size);
+            }
+
+            if (pictureBox.Image != null)
+                pictureBox.Image.Dispose();
+
+            pictureBox.Image = bmp;
+            pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+        }
+
+
+        public static void STM(String strMsg)
 		{
 
 			COPYDATASTRUCT cds;
@@ -77,10 +114,23 @@ namespace KI_HLADAS
 		{
 			MoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);
 		}
-		//public static void SendMsg(IntPtr hWnd, uint Msg, uint wParam, uint lParam)
-		//{
-		//	SendMessage(hWnd, Msg, wParam, lParam);
-		//}
+        //public static void SendMsg(IntPtr hWnd, uint Msg, uint wParam, uint lParam)
+        //{
+        //	SendMessage(hWnd, Msg, wParam, lParam);
+        //}
 
-	}
+        const uint WM_CLOSE = 0x0010;
+
+        [DllImport("user32.dll")]
+        static extern bool PostMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
+
+        public static void CloseRegVehicle()
+        {
+            IntPtr hWnd = FindWindow(null, "KI-RegVehicle");
+            if (hWnd != IntPtr.Zero)
+            {
+                PostMessage(hWnd, (int)WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            }
+        }
+    }
 }

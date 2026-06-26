@@ -3,6 +3,14 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# 빌드 결과물 (exe, dll, xml 문서)
+*.exe
+*.dll
+*.xml
+
+# 빌드 출력 폴더
+Execute/
+
 # User-specific files
 *.rsuser
 *.suo
@@ -361,3 +369,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# 문서/다이어그램 파일
+*.md
+*.pptx
+*.drawio

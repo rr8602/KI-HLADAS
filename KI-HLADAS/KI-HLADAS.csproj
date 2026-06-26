@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>x64</PlatformTarget>
+    <PlatformTarget>x86</PlatformTarget>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
@@ -33,14 +33,22 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>CAR.ico</ApplicationIcon>
+    <ApplicationIcon>BHM.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="HslCommunication, Version=12.6.3.0, Culture=neutral, PublicKeyToken=3d72ad3b6b5ec0e3, processorArchitecture=MSIL">
       <HintPath>..\packages\HslCommunication.12.6.3\lib\net451\HslCommunication.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    <Reference Include="OpenCvSharp">
+      <HintPath>lib\OpenCvSharp.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="uEyeDotNet">
+      <HintPath>lib\uEyeDotNet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -55,6 +63,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ADAS\icsNeoClass.cs" />
+    <Compile Include="ADAS\UDSClient.cs" />
     <Compile Include="CommonControls\CButton.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -73,6 +83,12 @@
     </Compile>
     <Compile Include="DBController.cs" />
     <Compile Include="FileLog.cs" />
+    <Compile Include="AdminModel.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminModel.Designer.cs">
+      <DependentUpon>AdminModel.cs</DependentUpon>
+    </Compile>
     <Compile Include="Frm_Calibration.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -139,6 +155,12 @@
     <Compile Include="Frm_PLCOut.Designer.cs">
       <DependentUpon>Frm_PLCOut.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_Result.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_Result.Designer.cs">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
+    </Compile>
     <Compile Include="Frm_TestMain.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -150,6 +172,18 @@
     </Compile>
     <Compile Include="Frm_Virtual.Designer.cs">
       <DependentUpon>Frm_Virtual.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Frm_DevSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_OffsetAdjust.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_OffsetAdjust.Designer.cs">
+      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Frm_DevSettings.Designer.cs">
+      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
     </Compile>
     <Compile Include="Frm_Worker.cs">
       <SubType>Form</SubType>
@@ -169,9 +203,53 @@
     <Compile Include="Frm_WorkerHLT.Designer.cs">
       <DependentUpon>Frm_WorkerHLT.cs</DependentUpon>
     </Compile>
+    <Compile Include="Frm_HLTResult.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_HLTResult.Designer.cs">
+      <DependentUpon>Frm_HLTResult.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Frm_HLTViewAlign.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include=".Designer.cs">
+      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_HLTViewMeasure.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_HLTViewMeasure.Designer.cs">
+      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Frm_CameraViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Frm_CameraViewer.Designer.cs">
+      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ClientSocket.cs" />
+    <Compile Include="HLT\DoubleBufferedPictureBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="HLT\DisplayUnitConverter.cs" />
+    <Compile Include="HLT\HLTConfig.cs" />
+    <Compile Include="HLT\HLTController.cs" />
+    <Compile Include="HLT\HLTMessagePublisher.cs" />
+    <Compile Include="HLT\Camera\IDSCamera.cs" />
+    <Compile Include="HLT\Helpers\BitmapHelper.cs" />
+    <Compile Include="HLT\Helpers\CameraDisplayHelper.cs" />
+    <Compile Include="HLT\Helpers\BitmapMatConverter.cs" />
+    <Compile Include="HLT\Helpers\HLTDataManager.cs" />
+    <Compile Include="HLT\Helpers\IniFileHelper.cs" />
+    <Compile Include="HLT\ImageProcessing\HeadlampAligner.cs" />
+    <Compile Include="HLT\ImageProcessing\HeadlampAnalyzer.cs" />
+    <Compile Include="HLT\Models\CalibrationData.cs" />
     <Compile Include="GlobalClass.cs" />
     <Compile Include="GWA.cs" />
+    <Compile Include="IniConfig.cs" />
     <Compile Include="MsgBroker.cs" />
+    <Compile Include="Navigator.cs" />
     <Compile Include="PLCRead.cs" />
     <Compile Include="PLCWrite.cs" />
     <Compile Include="Program.cs" />
@@ -179,8 +257,13 @@
     <Compile Include="Foundation\_SQLiteController.cs" />
     <Compile Include="SocketClient.cs" />
     <Compile Include="SocketServer.cs" />
+    <Compile Include="TestThread.cs" />
+    <Compile Include="ThemeManager.cs" />
     <Compile Include="VirtualData.cs" />
     <Compile Include="Foundation\_XGTController.cs" />
+    <EmbeddedResource Include="AdminModel.resx">
+      <DependentUpon>AdminModel.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Frm_Calibration.resx">
       <DependentUpon>Frm_Calibration.cs</DependentUpon>
     </EmbeddedResource>
@@ -189,6 +272,18 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_CalibrationHLT.resx">
       <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_CameraViewer.resx">
+      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_DevSettings.resx">
+      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_HLTViewAlign.resx">
+      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_HLTViewMeasure.resx">
+      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_Config.resx">
       <DependentUpon>Frm_Config.cs</DependentUpon>
@@ -201,9 +296,13 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_MainFrame.resx">
       <DependentUpon>Frm_MainFrame.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_Notice.resx">
       <DependentUpon>Frm_Notice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Frm_OffsetAdjust.resx">
+      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Frm_PLC.resx">
       <DependentUpon>Frm_PLC.cs</DependentUpon>
@@ -264,4 +363,25 @@
     <Content Include="CAR.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props" Condition="Exists('..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>이 프로젝트는 NuGet 패키지를 참조하고 있습니다. NuGet 패키지 복원을 사용하여 다운로드하세요. 자세한 내용은 http://go.microsoft.com/fwlink/?LinkID=322105를 참조하세요.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\OpenCvSharp4.runtime.win.4.8.0.20230708\build\net48\OpenCvSharp4.runtime.win.props'))" />
+  </Target>
+  <!-- uEye 네이티브 DLL 복사 (IDS 카메라 SDK가 설치된 PC에서만 동작) -->
+  <Target Name="CopyDependencies" AfterTargets="Build">
+    <Copy SourceFiles="..\Execute\sqlite3.dll" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\KI-HLT_ADAS.db" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\dev.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\setting.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\Execute\Data\Calibration.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyUEyeDependencies" AfterTargets="Build" Condition="Exists('C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll')">
+    <ItemGroup>
+      <UEyeDlls Include="C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UEyeDlls)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
