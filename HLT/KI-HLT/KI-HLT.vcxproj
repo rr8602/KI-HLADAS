@@ -1,0 +1,358 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{D2FFCC5E-9F79-4A10-BE10-A66FCF739AB2}</ProjectGuid>
+    <RootNamespace>KIHLT</RootNamespace>
+    <Keyword>MFCProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(OPENCV_DIR)\include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>D:\OPENCV\install\lib</AdditionalLibraryDirectories>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(OPENCV_DIR)\include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalLibraryDirectories>D:\OPENCV\Build32\install\lib;$(OPENCV_DIR)\x86\vc10\lib</AdditionalLibraryDirectories>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="Image\+버튼-1.bmp" />
+    <None Include="Image\+버튼-2.bmp" />
+    <None Include="Image\-버튼-1.bmp" />
+    <None Include="Image\-버튼-2.bmp" />
+    <None Include="Image\1등식-1.bmp" />
+    <None Include="Image\1등식-2.bmp" />
+    <None Include="Image\2등식01.bmp" />
+    <None Include="Image\2등식02.bmp" />
+    <None Include="Image\4등식01.bmp" />
+    <None Include="Image\4등식02.bmp" />
+    <None Include="Image\Background\AlignLeft.bmp" />
+    <None Include="Image\Background\AlignRight.bmp" />
+    <None Include="Image\Background\CarList.bmp" />
+    <None Include="Image\Background\Config.bmp" />
+    <None Include="Image\Background\Find.bmp" />
+    <None Include="Image\Background\HighCalc.bmp" />
+    <None Include="Image\Background\InCam.bmp" />
+    <None Include="Image\Background\LowCalc.bmp" />
+    <None Include="Image\Background\MeasureLeft.bmp" />
+    <None Include="Image\Background\MeasureRight.bmp" />
+    <None Include="Image\Background\Result.bmp" />
+    <None Include="image\bitmap2.bmp" />
+    <None Include="Image\first.bmp" />
+    <None Include="Image\KHLT-1700S그래픽\교정\kor\영상보기-1.bmp" />
+    <None Include="Image\KHLT-1700S그래픽\교정\kor\영상보기-2.bmp" />
+    <None Include="Image\skip1.bmp" />
+    <None Include="Image\skip2.bmp" />
+    <None Include="Image\검사결과 버튼.bmp" />
+    <None Include="Image\검사결과버튼누름.bmp" />
+    <None Include="Image\검사결과비활성.bmp" />
+    <None Include="Image\검사시작버튼01.bmp" />
+    <None Include="Image\검사시작버튼02.bmp" />
+    <None Include="Image\검색버튼.bmp" />
+    <None Include="Image\검색버튼누름.bmp" />
+    <None Include="Image\공통\+버튼-1.bmp" />
+    <None Include="Image\공통\+버튼-2.bmp" />
+    <None Include="Image\공통\-버튼-1.bmp" />
+    <None Include="Image\공통\-버튼-2.bmp" />
+    <None Include="Image\공통\다음-1.bmp" />
+    <None Include="Image\공통\다음-2.bmp" />
+    <None Include="Image\공통\닫기-1.bmp" />
+    <None Include="Image\공통\닫기-2.bmp" />
+    <None Include="Image\공통\영상보기-1.bmp" />
+    <None Include="Image\공통\영상보기-2.bmp" />
+    <None Include="Image\공통\이전-1.bmp" />
+    <None Include="Image\공통\이전-2.bmp" />
+    <None Include="Image\교정\영점-1.bmp" />
+    <None Include="Image\교정\영점-2.bmp" />
+    <None Include="Image\날짜란.bmp" />
+    <None Include="Image\다음-1.bmp" />
+    <None Include="Image\다음-2.bmp" />
+    <None Include="Image\닫기-1.bmp" />
+    <None Include="Image\닫기-2.bmp" />
+    <None Include="Image\달력\ok01.bmp" />
+    <None Include="Image\달력\ok02.bmp" />
+    <None Include="Image\달력\배경.bmp" />
+    <None Include="Image\달력\오른쪽01.bmp" />
+    <None Include="Image\달력\오른쪽02.bmp" />
+    <None Include="Image\달력\왼쪽01.bmp" />
+    <None Include="Image\달력\왼쪽02.bmp" />
+    <None Include="Image\리스트창.bmp" />
+    <None Include="Image\보고서버튼.bmp" />
+    <None Include="Image\보고서버튼누름.bmp" />
+    <None Include="Image\삭제버튼.bmp" />
+    <None Include="Image\삭제버튼누름.bmp" />
+    <None Include="Image\상향등01.bmp" />
+    <None Include="Image\상향등02.bmp" />
+    <None Include="Image\이전-1.bmp" />
+    <None Include="Image\이전-2.bmp" />
+    <None Include="Image\자료검색01.bmp" />
+    <None Include="Image\자료검색02.bmp" />
+    <None Include="Image\자료검색\날짜검색01.bmp" />
+    <None Include="Image\자료검색\날짜검색02.bmp" />
+    <None Include="Image\자료검색\삭제01.bmp" />
+    <None Include="Image\자료검색\삭제02.bmp" />
+    <None Include="Image\자료검색\오늘날짜01.bmp" />
+    <None Include="Image\자료검색\오늘날짜02.bmp" />
+    <None Include="Image\자료검색\재전송01.bmp" />
+    <None Include="Image\자료검색\재전송02.bmp" />
+    <None Include="Image\자료검색\차량검색01.bmp" />
+    <None Include="Image\자료검색\차량검색02.bmp" />
+    <None Include="Image\자료검색\확인01.bmp" />
+    <None Include="Image\자료검색\확인02.bmp" />
+    <None Include="Image\재전송버튼.bmp" />
+    <None Include="Image\재전송버튼누름.bmp" />
+    <None Include="Image\종료버튼.bmp" />
+    <None Include="Image\종료버튼누름.bmp" />
+    <None Include="Image\차량리스트\1등식-1.bmp" />
+    <None Include="Image\차량리스트\1등식-2.bmp" />
+    <None Include="Image\차량리스트\2등식01.bmp" />
+    <None Include="Image\차량리스트\2등식02.bmp" />
+    <None Include="Image\차량리스트\4등식01.bmp" />
+    <None Include="Image\차량리스트\4등식02.bmp" />
+    <None Include="Image\차량리스트\검사결과 버튼.bmp" />
+    <None Include="Image\차량리스트\검사결과버튼누름.bmp" />
+    <None Include="Image\차량리스트\검사결과비활성.bmp" />
+    <None Include="Image\차량리스트\검사시작버튼01.bmp" />
+    <None Include="Image\차량리스트\검사시작버튼02.bmp" />
+    <None Include="Image\차량리스트\검색버튼.bmp" />
+    <None Include="Image\차량리스트\검색버튼누름.bmp" />
+    <None Include="Image\차량리스트\날짜란.bmp" />
+    <None Include="Image\차량리스트\리스트창.bmp" />
+    <None Include="Image\차량리스트\보고서버튼.bmp" />
+    <None Include="Image\차량리스트\보고서버튼누름.bmp" />
+    <None Include="Image\차량리스트\삭제버튼.bmp" />
+    <None Include="Image\차량리스트\삭제버튼누름.bmp" />
+    <None Include="Image\차량리스트\상향등01.bmp" />
+    <None Include="Image\차량리스트\상향등02.bmp" />
+    <None Include="Image\차량리스트\자료검색01.bmp" />
+    <None Include="Image\차량리스트\자료검색02.bmp" />
+    <None Include="Image\차량리스트\재전송버튼.bmp" />
+    <None Include="Image\차량리스트\재전송버튼누름.bmp" />
+    <None Include="Image\차량리스트\종료버튼.bmp" />
+    <None Include="Image\차량리스트\종료버튼누름.bmp" />
+    <None Include="Image\차량리스트\하향등01.bmp" />
+    <None Include="Image\차량리스트\하향등02.bmp" />
+    <None Include="Image\차량리스트\환경설정01.bmp" />
+    <None Include="Image\차량리스트\환경설정02.bmp" />
+    <None Include="Image\초기화면\skip1.bmp" />
+    <None Include="Image\초기화면\skip2.bmp" />
+    <None Include="Image\하향등01.bmp" />
+    <None Include="Image\하향등02.bmp" />
+    <None Include="Image\환경설정01.bmp" />
+    <None Include="Image\환경설정02.bmp" />
+    <None Include="Image\환경설정\저장01.bmp" />
+    <None Include="Image\환경설정\저장02.bmp" />
+    <None Include="Image\환경설정\취소01.bmp" />
+    <None Include="Image\환경설정\취소02.bmp" />
+    <None Include="ReadMe.txt" />
+    <None Include="res\KI-HLT.ico" />
+    <None Include="res\KI-HLTDoc.ico" />
+    <None Include="res\KIHLT.rc2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CalendarDlg.h" />
+    <ClInclude Include="CamInner.h" />
+    <ClInclude Include="CamOuter.h" />
+    <ClInclude Include="CamShow.h" />
+    <ClInclude Include="CHeadlampFC.h" />
+    <ClInclude Include="CHeadlampPA.h" />
+    <ClInclude Include="CIDSCamSet.h" />
+    <ClInclude Include="ColorButton.h" />
+    <ClInclude Include="ColorStatic.h" />
+    <ClInclude Include="CommThread.h" />
+    <ClInclude Include="DataSet.H" />
+    <ClInclude Include="DataStruct.h" />
+    <ClInclude Include="DBMng.h" />
+    <ClInclude Include="DBTable.h" />
+    <ClInclude Include="DefineHeader.h" />
+    <ClInclude Include="DlgBoardComm.h" />
+    <ClInclude Include="DlgInCam.h" />
+    <ClInclude Include="DlgManual.h" />
+    <ClInclude Include="DlgModelParam.h" />
+    <ClInclude Include="DlgOutCam.h" />
+    <ClInclude Include="DlgParamAlign.h" />
+    <ClInclude Include="DlgParamSet.h" />
+    <ClInclude Include="DlgSimulator.h" />
+    <ClInclude Include="DlgStdSet.h" />
+    <ClInclude Include="Globaldata.h" />
+    <ClInclude Include="hlm_defines.h" />
+    <ClInclude Include="ImageProcess.h" />
+    <ClInclude Include="InputCarDlg.h" />
+    <ClInclude Include="KI-HLT.h" />
+    <ClInclude Include="KI-HLTDoc.h" />
+    <ClInclude Include="KI-HLTView.h" />
+    <ClInclude Include="MainFrm.h" />
+    <ClInclude Include="MyStatic.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="SerialBoard.h" />
+    <ClInclude Include="SerialBoardNew.h" />
+    <ClInclude Include="SerialComm.h" />
+    <ClInclude Include="shockwaveflash1.h" />
+    <ClInclude Include="StaticEx.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="SubList.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="TcpClient.h" />
+    <ClInclude Include="TcpManager.h" />
+    <ClInclude Include="uEye.h" />
+    <ClInclude Include="ViewAlign.h" />
+    <ClInclude Include="ViewCalcHigh.h" />
+    <ClInclude Include="ViewCalcLow.h" />
+    <ClInclude Include="ViewCamSet.h" />
+    <ClInclude Include="ViewConfig.h" />
+    <ClInclude Include="ViewFind.h" />
+    <ClInclude Include="ViewInit.h" />
+    <ClInclude Include="ViewMain.h" />
+    <ClInclude Include="ViewMesure.h" />
+    <ClInclude Include="ViewMng.h" />
+    <ClInclude Include="ViewResult.h" />
+    <ClInclude Include="xLog.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CalendarDlg.cpp" />
+    <ClCompile Include="CamInner.cpp" />
+    <ClCompile Include="CamOuter.cpp" />
+    <ClCompile Include="CamShow.cpp" />
+    <ClCompile Include="CHeadlampFC.cpp" />
+    <ClCompile Include="CHeadlampPA.cpp" />
+    <ClCompile Include="CIDSCamSet.cpp" />
+    <ClCompile Include="ColorButton.cpp" />
+    <ClCompile Include="ColorStatic.cpp" />
+    <ClCompile Include="CommThread.cpp" />
+    <ClCompile Include="DataSet.cpp" />
+    <ClCompile Include="DBMng.cpp" />
+    <ClCompile Include="DlgBoardComm.cpp" />
+    <ClCompile Include="DlgInCam.cpp" />
+    <ClCompile Include="DlgManual.cpp" />
+    <ClCompile Include="DlgModelParam.cpp" />
+    <ClCompile Include="DlgOutCam.cpp" />
+    <ClCompile Include="DlgParamAlign.cpp" />
+    <ClCompile Include="DlgParamSet.cpp" />
+    <ClCompile Include="DlgSimulator.cpp" />
+    <ClCompile Include="DlgStdSet.cpp" />
+    <ClCompile Include="ImageProcess.cpp" />
+    <ClCompile Include="InputCarDlg.cpp" />
+    <ClCompile Include="KI-HLT.cpp" />
+    <ClCompile Include="KI-HLTDoc.cpp" />
+    <ClCompile Include="KI-HLTView.cpp" />
+    <ClCompile Include="MainFrm.cpp" />
+    <ClCompile Include="MyStatic.cpp" />
+    <ClCompile Include="SerialBoard.cpp" />
+    <ClCompile Include="SerialBoardNew.cpp" />
+    <ClCompile Include="SerialComm.cpp" />
+    <ClCompile Include="shockwaveflash1.cpp" />
+    <ClCompile Include="StaticEx.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SubList.cpp" />
+    <ClCompile Include="TcpClient.cpp" />
+    <ClCompile Include="TcpManager.cpp" />
+    <ClCompile Include="ViewAlign.cpp" />
+    <ClCompile Include="ViewCalcHigh.cpp" />
+    <ClCompile Include="ViewCalcLow.cpp" />
+    <ClCompile Include="ViewCamSet.cpp" />
+    <ClCompile Include="ViewConfig.cpp" />
+    <ClCompile Include="ViewFind.cpp" />
+    <ClCompile Include="ViewInit.cpp" />
+    <ClCompile Include="ViewMain.cpp" />
+    <ClCompile Include="ViewMesure.cpp" />
+    <ClCompile Include="ViewMng.cpp" />
+    <ClCompile Include="ViewResult.cpp" />
+    <ClCompile Include="xLog.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="KI-HLT.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ProjectExtensions>
+    <VisualStudio>
+      <UserProperties RESOURCE_FILE="KI-HLT.rc" _x007B_D27CDB6E-AE6D-11CF-96B8-444553540000_x007D_="CShockwaveflash1" />
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>

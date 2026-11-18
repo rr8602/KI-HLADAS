@@ -46,6 +46,15 @@ namespace KI_HLADAS.HLT.Camera
         private int _height;
         private bool _isMono;
 
+        static Bitmap _bmpMono = new Bitmap(100, 100, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+        private static int _widthMono = 100;
+        private static int _heightMono = 100;
+
+        static Bitmap _bmpRgb = new Bitmap(100, 100, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+        private static int _widthRgb = 100;
+        private static int _heightRgb = 100;
+
+
         private Stopwatch _sw = Stopwatch.StartNew();
         private long _lastTicks = 0;
 
@@ -983,6 +992,51 @@ namespace KI_HLADAS.HLT.Camera
                 Marshal.Copy(data, 0, bd.Scan0, Math.Min(data.Length, bd.Stride * height));
                 bmp.UnlockBits(bd);
                 return bmp;
+            }
+        }
+
+        public static Bitmap CreateBitmapFromRawEx(byte[] data, int width, int height, bool isMono)
+        {
+            if (isMono)
+            {
+                if(width != _widthMono || height != _heightMono)
+                {
+                    _widthMono = width;
+                    _heightMono = height;
+                    _bmpMono = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+                }
+               
+                BitmapData bd = _bmpMono.LockBits(
+                    new Rectangle(0, 0, width, height),
+                    ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+                if (bd.Stride == width)
+                    Marshal.Copy(data, 0, bd.Scan0, width * height);
+                else
+                    for (int y = 0; y < height; y++)
+                        Marshal.Copy(data, y * width, bd.Scan0 + y * bd.Stride, width);
+                _bmpMono.UnlockBits(bd);
+                ColorPalette pal = _bmpMono.Palette;
+                for (int i = 0; i < 256; i++)
+                    pal.Entries[i] = System.Drawing.Color.FromArgb(i, i, i);
+                _bmpMono.Palette = pal;
+                return _bmpMono;
+            }
+            else
+            {
+                if (width != _widthRgb || height != _heightRgb)
+                {
+                    _bmpRgb = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                    _widthRgb = width;
+                    _heightRgb = height;
+
+                }
+                
+                BitmapData bd = _bmpRgb.LockBits(
+                    new Rectangle(0, 0, width, height),
+                    ImageLockMode.WriteOnly, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                Marshal.Copy(data, 0, bd.Scan0, Math.Min(data.Length, bd.Stride * height));
+                _bmpRgb.UnlockBits(bd);
+                return _bmpRgb;
             }
         }
 

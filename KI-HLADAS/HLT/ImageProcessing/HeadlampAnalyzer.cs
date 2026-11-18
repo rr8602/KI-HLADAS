@@ -1,19 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using OpenCvSharp;
 using KI_HLADAS.HLT.Helpers;
 using KI_HLADAS.HLT.Models;
+using KI_HLADAS.Models;
 
 namespace KI_HLADAS.HLT.ImageProcessing
 {
-    public enum BeamType
-    {
-        LowBeam = 0,
-        HighBeam = 1
-    }
-
     public class AnalysisResult
     {
         public OpenCvSharp.Point HotPoint { get; set; }
@@ -40,29 +35,27 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
     public class HeadlampAnalyzer : IDisposable
     {
-        private const int RANSAC_TRY_NUM = 200;
+        private readonly FileLog _log;
+
+        public HeadlampAnalyzer(FileLog log)
+        {
+            _log = log;
+        }
+
         private const int RANSAC_MIN_SAMPLES = 6;
+        private const int _ransacTryNum = 200;
 
         private Mat _currentImage;
         private Mat _grayImage;
         private bool _disposed;
 
-        private int _hpAvgWindowLen = 5;
-        private int _hpAvgSampleNum = 0;
-        private double _hpThAvg = 30.0;
-        private Point2f _avgHotPos;
+        // 빔별 Lock 파라미터 (AdminModel DB에서 로드)
+        private int _highLockConfirmFrames = 5;
+        private float _highLockThreshold = 30f;
+        private int _lowLockConfirmFrames = 5;
+        private float _lowLockThreshold = 30f;
 
-        private int _cpAvgWindowLen = 5;
-        private int _cpAvgSampleNum = 0;
-        private double _cpThAvg = 30.0;
-        private Point2f _avgCrossPoint;
-
-        private int _lineAvgWindowLen = 5;
-        private int[] _lineAvgSampleNum = new int[2];
-        private double _lineThAvg = 20.0;
-        private LineSegment[] _avgLines = new LineSegment[2];
-
-        private ST_MODEL _currentModel;
+        private ModelData _currentModel;
         private bool _hasModel;
 
         private Point2f _previousMeasurementPoint;
@@ -75,6 +68,22 @@ namespace KI_HLADAS.HLT.ImageProcessing
         private int _autoOffsetFrameCount = 0;
         private const int AUTO_OFFSET_MIN_FRAMES = 5;
 
+        // ROI 파라미터 (모델에서 로드)
+        private int _hpMargin = 0;
+        // [ColumnScan 비활성] 현장 테스트에서 컷오프 라인 미검출 — 알고리즘/파라미터 검증 필요
+        // private int _csHMargin = 0;
+        // private int _csVRange = 0;
+        // private int _csEdgeGrad = 20;
+        // private int _profileLogCount = 0;
+
+        // 현재 분석 beam type (GetOffsetX/Y 분기용)
+        private bool _isHighBeam = false;
+
+        public bool LockEnabled { get; set; } = true;
+
+        // [ColumnScan 비활성]
+        // public bool UseColumnScan { get; set; } = true;
+
         public int ImageWidth
         {
             get { return _currentImage != null ? _currentImage.Width : 0; }
@@ -85,48 +94,40 @@ namespace KI_HLADAS.HLT.ImageProcessing
             get { return _currentImage != null ? _currentImage.Height : 0; }
         }
 
-        public void ApplyModelParameter(ST_MODEL model)
+        public void ApplyModelParameter(ModelData model)
         {
             _currentModel = model;
-            _hasModel = true;
-            SetHotPointFilterParams(model.ADM_HP_FILTER_CNT, model.ADM_HP_THRESHOLD);
-            SetCrossPointFilterParams(model.ADM_CL_FILTER_CNT, model.ADM_CL_THRESHOLD);
-            SetLineFilterParams(model.ADM_CL_FILTER_CNT, model.ADM_CL_THRESHOLD);
+            _hasModel = model != null && model.HasModel;
+            if (model?.Algorithm == null) { ResetFilters(); return; }
+            var alg = model.Algorithm;
+            _highLockConfirmFrames = alg.HpFilterCnt > 0 ? alg.HpFilterCnt : 5;
+            _highLockThreshold = alg.HpThreshold > 0 ? (float)alg.HpThreshold : 30f;
+            _lowLockConfirmFrames = alg.ClFilterCnt > 0 ? alg.ClFilterCnt : 5;
+            _lowLockThreshold = alg.ClThreshold > 0 ? (float)alg.ClThreshold : 30f;
+            _hpMargin = alg.HpMargin;
             ResetFilters();
         }
 
-        public void SetHotPointFilterParams(int windowLen, double threshold)
+        /// <summary>
+        /// 빔 전환 시 호출 — 해당 빔의 Lock 파라미터를 ApplyLock에 적용
+        /// </summary>
+        public void ApplyBeamLockParams(bool isHighBeam)
         {
-            _hpAvgWindowLen = windowLen;
-            _hpThAvg = threshold;
-            _hpAvgSampleNum = 0;
-        }
-
-        public void SetCrossPointFilterParams(int windowLen, double threshold)
-        {
-            _cpAvgWindowLen = windowLen;
-            _cpThAvg = threshold;
-            _cpAvgSampleNum = 0;
-        }
-
-        public void SetLineFilterParams(int windowLen, double threshold)
-        {
-            _lineAvgWindowLen = windowLen;
-            _lineThAvg = threshold;
-            _lineAvgSampleNum[0] = 0;
-            _lineAvgSampleNum[1] = 0;
-            _avgLines[0] = null;
-            _avgLines[1] = null;
+            if (isHighBeam)
+            {
+                LockConfirmFrames = _highLockConfirmFrames;
+                LockThreshold = _highLockThreshold;
+            }
+            else
+            {
+                LockConfirmFrames = _lowLockConfirmFrames;
+                LockThreshold = _lowLockThreshold;
+            }
+            ResetLock();
         }
 
         public void ResetFilters()
         {
-            _hpAvgSampleNum = 0;
-            _cpAvgSampleNum = 0;
-            _lineAvgSampleNum[0] = 0;
-            _lineAvgSampleNum[1] = 0;
-            _avgLines[0] = null;
-            _avgLines[1] = null;
             _hasPreviousValue = false;
             _previousValueFailCount = 0;
             _autoOffsetCalculated = false;
@@ -206,6 +207,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return (hotPoint, (int)originalMaxVal);
         }*/
 
+        // 이미지에서 가장 밝은 점(헤드램프 중심) 위치와 밝기값 반환
+        // 5×5 합 필터로 단일 픽셀 노이즈 무시, 가장 밝은 5×5 영역 중심을 Hot Point로 선택
         public (OpenCvSharp.Point position, int value) FindHotPoint(int margin = 0)
         {
             if (_grayImage == null)
@@ -229,15 +232,15 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 }
             }
 
-            // 🔥 5x5 합 필터
+            // 5x5 합 필터
             Mat sumMat = new Mat();
 
-            // 🔥 normalize = false 추가!
+            // normalize = false 추가!
             Cv2.BoxFilter(
                 searchArea,
                 sumMat,
                 MatType.CV_32F,
-                new OpenCvSharp.Size(5, 5),
+                new OpenCvSharp.Size(7, 7),
                 normalize: false
             );
 
@@ -253,12 +256,134 @@ namespace KI_HLADAS.HLT.ImageProcessing
             if (margin > 0 && searchArea != _grayImage)
                 searchArea.Dispose();
 
-            // 원본 이미지에서 해당 위치의 실제 픽셀값 (0~255)
-            //int originalPixelValue = (int)_grayImage.At<byte>(hotPoint.Y, hotPoint.X);
-
             return (hotPoint, (int)maxVal);
         }
 
+        // ─── SearchLampCenter 방식 (테스트용) ───────────────────────────────
+        // 되돌리려면 AnalyzeHighBeam()에서 FindHotPoint()로 교체하면 됨
+
+        /// <summary>
+        /// 현재 그레이 이미지의 최대 밝기 (0~255). Auto Exposure 제어 신호용.
+        /// 검출 성공/실패와 무관하게 항상 측정 가능.
+        /// </summary>
+        public int GetMaxBrightness()
+        {
+            if (_grayImage == null) return 0;
+            Cv2.MinMaxLoc(_grayImage, out _, out double max);
+            return (int)max;
+        }
+
+        // 오케스트레이터: 마스킹 → 히스토그램 임계화 → Open → BoundaryCenter
+        public (OpenCvSharp.Point position, int value) FindHotPointCpp()
+        {
+            if (_grayImage == null)
+                return (new OpenCvSharp.Point(0, 0), 0);
+
+            int margin = _hpMargin > 0 ? _hpMargin : 40;
+            var masked = MaskMargin(_grayImage, margin);
+            var binImg = ThresholdByHistogram(masked, 1.3);
+            masked.Dispose();
+
+            var sOpenK = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(5, 5));
+            Cv2.MorphologyEx(binImg, binImg, MorphTypes.Open, sOpenK);
+            sOpenK.Dispose();
+
+            var (cx, cy) = CalcBoundaryCenter(binImg, 50, 225);
+            binImg.Dispose();
+
+            if (cx < 0) return (new OpenCvSharp.Point(0, 0), 0);
+
+            using (var sumMat = new Mat())
+            {
+                Cv2.BoxFilter(_grayImage, sumMat, MatType.CV_32F,
+                    new OpenCvSharp.Size(7, 7), normalize: false);
+                int val = (int)sumMat.At<float>(cy, cx);
+                return (new OpenCvSharp.Point(cx, cy), val);
+            }
+        }
+
+        // 가장자리 margin px를 0으로 마스킹한 복사본 반환
+        private Mat MaskMargin(Mat src, int margin)
+        {
+            var dst = src.Clone();
+            int W = dst.Width, H = dst.Height;
+            dst.RowRange(0, margin).SetTo(Scalar.Black);
+            dst.RowRange(H - margin, H).SetTo(Scalar.Black);
+            dst.ColRange(0, margin).SetTo(Scalar.Black);
+            dst.ColRange(W - margin, W).SetTo(Scalar.Black);
+            return dst;
+        }
+
+        // 히스토그램 상위 topPercent% 임계값 × 0.90으로 이진화
+        private Mat ThresholdByHistogram(Mat grayImg, double topPercent)
+        {
+            int th = (int)(GetPercentileThreshold(grayImg, topPercent) * 0.90);
+            if (th <= 0) th = 1;
+            var dst = new Mat();
+            Cv2.Threshold(grayImg, dst, th, 255, ThresholdTypes.Binary);
+            return dst;
+        }
+
+        // 4px 간격 샘플링으로 히스토그램을 구한 뒤 상위 percent% 경계 픽셀값 반환
+        private int GetPercentileThreshold(Mat grayImg, double percent)
+        {
+            int[] hist = new int[256];
+            int count = 0;
+            for (int y = 0; y < grayImg.Rows; y += 4)
+                for (int x = 0; x < grayImg.Cols; x += 4)
+                { hist[grayImg.At<byte>(y, x)]++; count++; }
+
+            int target = (int)((100.0 - percent) / 100.0 * count);
+            int cumul = 0;
+            for (int i = 0; i < 256; i++)
+            {
+                cumul += hist[i];
+                if (cumul >= target) return i > 0 ? i : 1;
+            }
+            return 1;
+        }
+
+        // ConnectedComponents로 ROI 내 모든 블롭의 경계 사각형 중심 반환
+        // roiMargin: 가장자리 제외 px, minArea: 최소 블롭 면적
+        private (int cx, int cy) CalcBoundaryCenter(Mat binImg, int roiMargin, int minArea)
+        {
+            int W = binImg.Width, H = binImg.Height;
+            var labels    = new Mat();
+            var stats     = new Mat();
+            var centroids = new Mat();
+            int numLabels = Cv2.ConnectedComponentsWithStats(binImg, labels, stats, centroids);
+            labels.Dispose(); centroids.Dispose();
+
+            int bdLeft = W, bdTop = H, bdRight = 0, bdBottom = 0;
+            for (int i = 1; i < numLabels; i++) // i=0은 배경
+            {
+                int left   = stats.At<int>(i, 0);
+                int top    = stats.At<int>(i, 1);
+                int sw     = stats.At<int>(i, 2);
+                int sh     = stats.At<int>(i, 3);
+                int area   = stats.At<int>(i, 4);
+                int right  = left + sw;
+                int bottom = top  + sh;
+
+                if (left < roiMargin || top < roiMargin || right > W - roiMargin || bottom > H - roiMargin) continue;
+                if (area < minArea) continue;
+
+                if (bdLeft   > left)   bdLeft   = left;
+                if (bdTop    > top)    bdTop    = top;
+                if (bdRight  < right)  bdRight  = right;
+                if (bdBottom < bottom) bdBottom = bottom;
+            }
+
+            stats.Dispose();
+            if (bdRight <= bdLeft || bdBottom <= bdTop) return (-1, -1);
+            return ((bdLeft + bdRight) / 2, (bdTop + bdBottom) / 2);
+        }
+
+        // ────────────────────────────────────────────────────────────────────
+
+        // Sobel Y 필터로 이미지 전체에서 수평 엣지(밝기 변화 지점) 좌표 목록 반환
+        // threshold 이상인 픽셀만 엣지로 인정 → 미세 노이즈 제거
+        // FindCutoffLines(RANSAC)의 입력 데이터 (Column-Scan 방식에서는 미사용)
         public List<OpenCvSharp.Point> FindHorizontalEdges(int threshold = 30)
         {
             if (_grayImage == null)
@@ -303,6 +428,10 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return edges;
         }
 
+        // [구버전] RANSAC 방식으로 컷오프 직선 2개 탐지
+        // 랜덤 2점 → 직선 후보 → inlier 최대 → 최소자승 정밀화 → 첫 직선 inlier 제거 → 두 번째 직선
+        // 현재는 FindCutoffLinesColumnScan(Column-Scan v2)으로 대체됨
+        // 원복 시: AnalyzeLowBeam에서 호출 라인 변경
         public List<LineSegment> FindCutoffLines(double tolerance = 3.0, int maxLines = 2)
         {
             var lines = new List<LineSegment>();
@@ -319,7 +448,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 LineSegment bestLine = null;
                 int bestInlierCount = 0;
 
-                for (int iter = 0; iter < RANSAC_TRY_NUM; iter++)
+                for (int iter = 0; iter < _ransacTryNum; iter++)
                 {
                     int idx1 = random.Next(remainingEdges.Count);
                     int idx2 = random.Next(remainingEdges.Count);
@@ -440,140 +569,9 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return new Point2f((float)x, (float)y);
         }
 
-        private OpenCvSharp.Point ApplyHotPointFilter(OpenCvSharp.Point current)
+        public AnalysisResult AnalyzeLowBeam(LampSide lampPosition, CutoffAlgorithm? algorithm = null)
         {
-            if (_hpAvgWindowLen < 1 || _hpThAvg < 0.0)
-                return current;
-
-            if (_hpAvgSampleNum < _hpAvgWindowLen)
-                _hpAvgSampleNum++;
-
-            if (_hpAvgSampleNum == 1)
-            {
-                _avgHotPos = new Point2f(current.X, current.Y);
-            }
-            else
-            {
-                double dist = Math.Sqrt(
-                    (_avgHotPos.X - current.X) * (_avgHotPos.X - current.X) +
-                    (_avgHotPos.Y - current.Y) * (_avgHotPos.Y - current.Y));
-
-                if (dist <= _hpThAvg)
-                {
-                    _avgHotPos.X = (float)((_avgHotPos.X * (_hpAvgSampleNum - 1) + current.X) / _hpAvgSampleNum);
-                    _avgHotPos.Y = (float)((_avgHotPos.Y * (_hpAvgSampleNum - 1) + current.Y) / _hpAvgSampleNum);
-                }
-                else
-                {
-                    _avgHotPos = new Point2f(current.X, current.Y);
-                    _hpAvgSampleNum = 1;
-                }
-            }
-
-            return new OpenCvSharp.Point((int)_avgHotPos.X, (int)_avgHotPos.Y);
-        }
-
-        private Point2f ApplyCrossPointFilter(Point2f current)
-        {
-            if (_cpAvgWindowLen < 1 || _cpThAvg < 0.0)
-                return current;
-
-            if (_cpAvgSampleNum < _cpAvgWindowLen)
-                _cpAvgSampleNum++;
-
-            if (_cpAvgSampleNum == 1)
-            {
-                _avgCrossPoint = current;
-            }
-            else
-            {
-                double dist = Math.Sqrt(
-                    (_avgCrossPoint.X - current.X) * (_avgCrossPoint.X - current.X) +
-                    (_avgCrossPoint.Y - current.Y) * (_avgCrossPoint.Y - current.Y));
-
-                if (dist <= _cpThAvg)
-                {
-                    _avgCrossPoint.X = (float)((_avgCrossPoint.X * (_cpAvgSampleNum - 1) + current.X) / _cpAvgSampleNum);
-                    _avgCrossPoint.Y = (float)((_avgCrossPoint.Y * (_cpAvgSampleNum - 1) + current.Y) / _cpAvgSampleNum);
-                }
-                else
-                {
-                    _avgCrossPoint = current;
-                    _cpAvgSampleNum = 1;
-                }
-            }
-
-            return _avgCrossPoint;
-        }
-
-        private LineSegment ApplyLineFilter(LineSegment current, int lineIndex)
-        {
-            if (lineIndex < 0 || lineIndex >= 2)
-                return current;
-
-            if (_lineAvgWindowLen < 1 || _lineThAvg < 0.0)
-                return current;
-
-            if (_lineAvgSampleNum[lineIndex] < _lineAvgWindowLen)
-                _lineAvgSampleNum[lineIndex]++;
-
-            if (_lineAvgSampleNum[lineIndex] == 1 || _avgLines[lineIndex] == null)
-            {
-                _avgLines[lineIndex] = new LineSegment
-                {
-                    A = current.A,
-                    B = current.B,
-                    C = current.C,
-                    Left = current.Left,
-                    Right = current.Right,
-                    InlierCount = current.InlierCount,
-                    AverageDistance = current.AverageDistance
-                };
-            }
-            else
-            {
-                var avg = _avgLines[lineIndex];
-                double distLeft = Math.Sqrt(
-                    (avg.Left.X - current.Left.X) * (avg.Left.X - current.Left.X) +
-                    (avg.Left.Y - current.Left.Y) * (avg.Left.Y - current.Left.Y));
-                double distRight = Math.Sqrt(
-                    (avg.Right.X - current.Right.X) * (avg.Right.X - current.Right.X) +
-                    (avg.Right.Y - current.Right.Y) * (avg.Right.Y - current.Right.Y));
-
-                if (distLeft <= _lineThAvg && distRight <= _lineThAvg)
-                {
-                    int n = _lineAvgSampleNum[lineIndex];
-                    avg.A = (avg.A * (n - 1) + current.A) / n;
-                    avg.B = (avg.B * (n - 1) + current.B) / n;
-                    avg.C = (avg.C * (n - 1) + current.C) / n;
-                    avg.Left = new OpenCvSharp.Point(
-                        (int)((avg.Left.X * (n - 1) + current.Left.X) / n),
-                        (int)((avg.Left.Y * (n - 1) + current.Left.Y) / n));
-                    avg.Right = new OpenCvSharp.Point(
-                        (int)((avg.Right.X * (n - 1) + current.Right.X) / n),
-                        (int)((avg.Right.Y * (n - 1) + current.Right.Y) / n));
-                }
-                else
-                {
-                    _avgLines[lineIndex] = new LineSegment
-                    {
-                        A = current.A,
-                        B = current.B,
-                        C = current.C,
-                        Left = current.Left,
-                        Right = current.Right,
-                        InlierCount = current.InlierCount,
-                        AverageDistance = current.AverageDistance
-                    };
-                    _lineAvgSampleNum[lineIndex] = 1;
-                }
-            }
-
-            return _avgLines[lineIndex];
-        }
-
-        public AnalysisResult AnalyzeLowBeam(LampPosition lampPosition, CutoffAlgorithm? algorithm = null)
-        {
+            _isHighBeam = false;
             var result = new AnalysisResult();
 
             if (_grayImage == null)
@@ -584,28 +582,20 @@ namespace KI_HLADAS.HLT.ImageProcessing
             }
 
             CutoffAlgorithm useAlgorithm = algorithm.HasValue ? algorithm.Value :
-                (_hasModel ? (CutoffAlgorithm)_currentModel.ADM_CUTOFF_TYPE : CutoffAlgorithm.None);
+                (_hasModel ? (CutoffAlgorithm)_currentModel.Algorithm.CutoffType : CutoffAlgorithm.None);
 
-            var (hotPoint, hotPointValue) = FindHotPoint();
-            result.HotPoint = ApplyHotPointFilter(hotPoint);
+            var (hotPoint, hotPointValue) = FindHotPointCpp();
+            result.HotPoint = hotPoint;
             result.HotPointValue = hotPointValue;
 
             var cutoffLines = FindCutoffLines();
             result.CutoffLines = cutoffLines;
 
-            System.Diagnostics.Debug.WriteLine(string.Format(
-                "[CutoffDebug] Algorithm={0}, CutoffLines={1}, HasModel={2}, ADM_CUTOFF_TYPE={3}, CrossPoints={4}, HotPoint=({5},{6})",
-                useAlgorithm, cutoffLines.Count, _hasModel, _currentModel.ADM_CUTOFF_TYPE,
-                result.CrossPoints.Count,
-                result.HotPoint.X, result.HotPoint.Y));
-
             if (cutoffLines.Count >= 2)
             {
                 var crossPoint = FindCrossPoint(cutoffLines[0], cutoffLines[1]);
                 if (crossPoint.X != 0 || crossPoint.Y != 0)
-                {
-                    result.CrossPoints.Add(ApplyCrossPointFilter(crossPoint));
-                }
+                    result.CrossPoints.Add(crossPoint);
             }
 
             switch (useAlgorithm)
@@ -633,6 +623,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         public AnalysisResult AnalyzeHighBeam()
         {
+            _isHighBeam = true;
             var result = new AnalysisResult();
 
             if (_grayImage == null)
@@ -642,8 +633,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
                 return result;
             }
 
-            var (hotPoint, hotPointValue) = FindHotPoint();
-            result.HotPoint = ApplyHotPointFilter(hotPoint);
+            var (hotPoint, hotPointValue) = FindHotPointCpp();
+            result.HotPoint = hotPoint;
             result.HotPointValue = hotPointValue;
 
             // High beam: 측정점 = Hot Point (ApplyLock으로 프레임 간 떨림 억제)
@@ -655,8 +646,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
         }
 
         // 공통 Lock 필터 — 미세 떨림 무시, 연속 N프레임 변화만 반영
-        private const float LOCK_THRESHOLD = 15f;
-        private const int LOCK_CONFIRM_FRAMES = 5;
+        public float LockThreshold { get; set; } = 40f;
+        public int LockConfirmFrames { get; set; } = 2;
         private Point2f _lockedPoint = new Point2f(0, 0);
         private bool _pointLocked = false;
         private int _lockBreakCount = 0;
@@ -664,6 +655,8 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
         private Point2f ApplyLock(Point2f raw)
         {
+            if (!LockEnabled) return raw;
+
             if (!_pointLocked)
             {
                 _lockedPoint = raw;
@@ -675,11 +668,11 @@ namespace KI_HLADAS.HLT.ImageProcessing
             float dx = Math.Abs(raw.X - _lockedPoint.X);
             float dy = Math.Abs(raw.Y - _lockedPoint.Y);
 
-            if (dx > LOCK_THRESHOLD || dy > LOCK_THRESHOLD)
+            if (dx > LockThreshold || dy > LockThreshold)
             {
                 _lockBreakCount++;
                 _lockCandidate = raw;
-                if (_lockBreakCount >= LOCK_CONFIRM_FRAMES)
+                if (_lockBreakCount >= LockConfirmFrames)
                 {
                     _lockedPoint = _lockCandidate;
                     _lockBreakCount = 0;
@@ -699,7 +692,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             _lockBreakCount = 0;
         }
 
-        private AnalysisResult CalculateAlgoNone(AnalysisResult result, LampPosition lampPosition)
+        private AnalysisResult CalculateAlgoNone(AnalysisResult result, LampSide lampPosition)
         {
             int offsetX = GetOffsetX(lampPosition);
             int offsetY = GetOffsetY(lampPosition);
@@ -715,7 +708,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return result;
         }
 
-        private AnalysisResult CalculateAlgoEdge(AnalysisResult result, LampPosition lampPosition)
+        private AnalysisResult CalculateAlgoEdge(AnalysisResult result, LampSide lampPosition)
         {
             System.Diagnostics.Debug.WriteLine($"[EDGE] CutoffLines={result.CutoffLines.Count} CrossPoints={result.CrossPoints.Count} Locked={_pointLocked}");
             if (result.CutoffLines.Count >= 2 && result.CrossPoints.Count > 0)
@@ -738,7 +731,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return result;
         }
 
-        private AnalysisResult CalculateAlgoFog(AnalysisResult result, LampPosition lampPosition)
+        private AnalysisResult CalculateAlgoFog(AnalysisResult result, LampSide lampPosition)
         {
             if (result.CutoffLines.Count > 0)
             {
@@ -765,7 +758,7 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return result;
         }
 
-        private AnalysisResult CalculateAlgoCombined(AnalysisResult result, LampPosition lampPosition)
+        private AnalysisResult CalculateAlgoCombined(AnalysisResult result, LampSide lampPosition)
         {
             if (!_autoOffsetCalculated)
             {
@@ -799,18 +792,24 @@ namespace KI_HLADAS.HLT.ImageProcessing
             return result;
         }
 
-        private int GetOffsetX(LampPosition lampPosition)
+        private int GetOffsetX(LampSide lampPosition)
         {
             if (!_hasModel) return 0;
-            return lampPosition == LampPosition.Left ?
-                _currentModel.ADM_OFFSET_LX : _currentModel.ADM_OFFSET_RX;
+            var a = _currentModel.Algorithm;
+            if (_isHighBeam)
+                return lampPosition == LampSide.Left ? a.OffsetHighLX : a.OffsetHighRX;
+            else
+                return lampPosition == LampSide.Left ? a.OffsetLowLX : a.OffsetLowRX;
         }
 
-        private int GetOffsetY(LampPosition lampPosition)
+        private int GetOffsetY(LampSide lampPosition)
         {
             if (!_hasModel) return 0;
-            return lampPosition == LampPosition.Left ?
-                _currentModel.ADM_OFFSET_LY : _currentModel.ADM_OFFSET_RY;
+            var a = _currentModel.Algorithm;
+            if (_isHighBeam)
+                return lampPosition == LampSide.Left ? a.OffsetHighLY : a.OffsetHighRY;
+            else
+                return lampPosition == LampSide.Left ? a.OffsetLowLY : a.OffsetLowRY;
         }
 
         private AnalysisResult HandlePreviousValue(AnalysisResult currentResult)
@@ -849,6 +848,142 @@ namespace KI_HLADAS.HLT.ImageProcessing
 
             return currentResult;
         }
+
+        #region ColumnScan 비활성 — 현장 테스트에서 컷오프 라인 미검출, 알고리즘/파라미터 검증 필요
+        /*
+        // ─── Column-Scan 기반 컷오프 라인 탐지 (v2) ────────────────────────
+        // 원복: AnalyzeLowBeam의 FindCutoffLinesColumnScan 호출을 FindCutoffLines로 교체
+
+        // 진입점: 프로파일 추출 → 꺾임점 탐지 → 두 직선 피팅 순서로 호출
+        public List<LineSegment> FindCutoffLinesColumnScan(int hotY)
+        {
+            var profile = ExtractBoundaryProfile(hotY);
+            if (profile.Count < RANSAC_MIN_SAMPLES * 2)
+                return new List<LineSegment>();
+
+            int kinkX = FindKinkX(profile);
+            return FitTwoSegments(profile, kinkX);
+        }
+
+        // 열(column)별로 "위는 밝고 아래는 어두운" 경계 Y좌표 1개씩 추출
+        // hotY 기준 위아래 1/3 범위만 탐색해 이미지 전체 노이즈를 원천 차단
+        // 각 열에서 grad = 위픽셀 - 아래픽셀이 가장 큰 위치 = 밝->어둠 경계
+        // gap=3 사용: 정상 노출 이미지에서 점진적 경계도 검출 가능
+        private List<OpenCvSharp.Point> ExtractBoundaryProfile(int hotY)
+        {
+            var profile = new List<OpenCvSharp.Point>();
+            if (_grayImage == null) return profile;
+
+            int W      = _grayImage.Width;
+            int H      = _grayImage.Height;
+            int vRange = _csVRange > 0 ? _csVRange : H / 3;
+            int gap    = 3;
+            int yFrom  = Math.Max(gap,     hotY - vRange);
+            int yTo    = Math.Min(H - 1 - gap, hotY + vRange);
+            int xFrom  = Math.Max(0,     _csHMargin);
+            int xTo    = Math.Min(W - 1, W - _csHMargin);
+
+            for (int x = xFrom; x < xTo; x++)
+            {
+                int bestY   = -1;
+                int maxGrad = _csEdgeGrad;
+
+                for (int y = yFrom; y <= yTo; y++)
+                {
+                    int grad = _grayImage.At<byte>(y - gap, x) - _grayImage.At<byte>(y + gap, x);
+                    if (grad > maxGrad) { maxGrad = grad; bestY = y; }
+                }
+
+                if (bestY > 0)
+                    profile.Add(new OpenCvSharp.Point(x, bestY));
+            }
+
+            if (_profileLogCount < 3)
+            {
+                _log.WriteLog(string.Format(
+                    "[CutoffScan] hotY={0}, yRange=[{1}~{2}], xRange=[{3}~{4}], edgeGrad={5}, profileCount={6}",
+                    hotY, yFrom, yTo, xFrom, xTo, _csEdgeGrad, profile.Count));
+                _profileLogCount++;
+            }
+
+            return profile;
+        }
+
+        // 꺾임점(kink) X좌표 탐지
+        // 슬라이딩 윈도우로 좌/우 기울기를 계산해 기울기 변화가 가장 큰 지점 = 꺾임점
+        // 수평선(기울기≈0)에서 경사선(기울기>0)으로 전환되는 X
+        private int FindKinkX(List<OpenCvSharp.Point> profile)
+        {
+            var sorted = profile.OrderBy(p => p.X).ToList();
+            int n = sorted.Count;
+            if (n < 10) return sorted[n / 2].X;
+
+            int    win     = Math.Max(5, n / 20);
+            int    bestIdx = n / 2;
+            double maxChg  = 0;
+
+            for (int i = win; i < n - win; i++)
+            {
+                double sL  = ComputeSlope(sorted, i - win, i);
+                double sR  = ComputeSlope(sorted, i,       i + win);
+                double chg = Math.Abs(sR - sL);
+                if (chg > maxChg) { maxChg = chg; bestIdx = i; }
+            }
+
+            return sorted[bestIdx].X;
+        }
+
+        // 두 점 사이의 Y/X 기울기 계산 (FindKinkX 전용 헬퍼)
+        private double ComputeSlope(List<OpenCvSharp.Point> pts, int from, int to)
+        {
+            double dx = pts[to].X - pts[from].X;
+            return dx > 0.1 ? (double)(pts[to].Y - pts[from].Y) / dx : 0;
+        }
+
+        // 꺾임점 기준으로 좌/우 그룹 분리 후 각각 직선 피팅
+        // 좌측(수평 구간) + 우측(경사 구간) 두 LineSegment 반환
+        private List<LineSegment> FitTwoSegments(List<OpenCvSharp.Point> profile, int kinkX)
+        {
+            var lines    = new List<LineSegment>();
+            var leftPts  = profile.Where(p => p.X <= kinkX).ToList();
+            var rightPts = profile.Where(p => p.X >  kinkX).ToList();
+
+            var seg1 = BuildColumnSegment(leftPts);
+            var seg2 = BuildColumnSegment(rightPts);
+
+            if (seg1 != null) lines.Add(seg1);
+            if (seg2 != null) lines.Add(seg2);
+
+            return lines;
+        }
+
+        // 점 목록 → LineSegment 변환
+        // FitLineToPoints(최소자승법)로 직선 계수 계산 후 좌우 끝점 설정
+        private LineSegment BuildColumnSegment(List<OpenCvSharp.Point> pts)
+        {
+            if (pts.Count < RANSAC_MIN_SAMPLES) return null;
+
+            var fit = FitLineToPoints(pts);
+            if (Math.Abs(fit.b) < 1e-6) return null;
+
+            int minX = pts.Min(p => p.X);
+            int maxX = pts.Max(p => p.X);
+
+            return new LineSegment
+            {
+                A               = fit.a,
+                B               = fit.b,
+                C               = fit.c,
+                Left            = new OpenCvSharp.Point(minX, (int)(-(fit.a * minX + fit.c) / fit.b)),
+                Right           = new OpenCvSharp.Point(maxX, (int)(-(fit.a * maxX + fit.c) / fit.b)),
+                InlierCount     = pts.Count,
+                AverageDistance = 0
+            };
+        }
+        */
+        #endregion
+
+        // ────────────────────────────────────────────────────────────────────
 
         public void Dispose()
         {

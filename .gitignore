@@ -374,3 +374,9 @@ FodyWeavers.xsd
 *.md
 *.pptx
 *.drawio
+
+# 대용량/백업/참조 파일
+*.zip
+.claude/
+KI-HLT1500K_KGM_261024*/
+HLT/

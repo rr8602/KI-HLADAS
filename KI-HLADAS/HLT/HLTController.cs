@@ -1,37 +1,34 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Threading;
 using KI_HLADAS.HLT.Camera;
 using KI_HLADAS.HLT.ImageProcessing;
 using KI_HLADAS.HLT.Models;
-using KI_HLADAS.HLT.Helpers;
+using KI_HLADAS.Models;
+using KI_HLADAS.Repositories;
+using KI_HLADAS.Services;
 
 namespace KI_HLADAS.HLT
 {
-    public enum InspectionState
-    {
-        Idle,
-        Aligning,
-        AlignmentComplete,
-        Measuring,
-        MeasurementComplete
-    }
-
     public class HLTController : IDisposable
     {
-
-
         public  IDSCamera _alignmentCamera;
         public  IDSCamera _measurementCamera;
         private HeadlampAnalyzer _analyzer;
         public HeadlampAnalyzer Analyzer => _analyzer;
         private HeadlampAligner _aligner;
-
-        private HLTDataManager _dataManager;
+        private readonly FileLog _log;
 
         private CalibrationData _calibration;
-        public ST_MODEL _currentModel;
+        private CalibrationRepository _calibrationRepo;
+        public ModelService ModelService { get; private set; }
+        private string _dataPath;
+        private ModelData _currentModel;
+
+        /// <summary>카메라 뷰어 창 열림 상태 (폼 간 공유)</summary>
+        public bool ViewerActive { get; set; }
 
         public event Action<byte[], int, int, bool> AlignCameraFrameReceived;
         public event Action<byte[], int, int, bool> MeasureCameraFrameReceived;
@@ -51,7 +48,23 @@ namespace KI_HLADAS.HLT
         private bool _disposed;
 
         // HotPoint 최소 밝기 기준 (이 이하면 노이즈로 판단, 프레임 무시)
-        private const int HOTPOINT_MIN_BRIGHTNESS = 40;
+        // FindHotPointCpp는 BoxFilter 7×7 합산값(0~12495)을 반환
+        private const int HOTPOINT_MIN_BRIGHTNESS = 80;
+
+        // ── Auto Exposure (Ratio → Binary Search) ──
+        public bool UseAutoExposure { get; set; } = false;
+        private const double AE_EXPOSURE_MIN = 0.1;    // 최소 노출 (ms)
+        private const double AE_EXPOSURE_MAX = 100;     // 최대 노출 (ms)
+        private const int AE_SKIP_FRAMES = 4;           // 노출 변경 후 무시할 프레임 수 (파이프라인 ~3프레임)
+        private const int AE_DEAD_LOW = 30;             // dead band 하한 (maxPixel)
+        private const int AE_DEAD_HIGH = 240;           // dead band 상한 (maxPixel)
+        private const int AE_PIXEL_TARGET = 140;        // 목표 maxPixel
+        private int _aeSkipCount = 0;
+        private const int EXPOSURE_SETTLE_FRAMES = 4;     // 노출 변경 후 카메라 안정화 대기 프레임
+        private volatile int _exposureSkipCount = 0;
+        private double _aeBrightExp = -1;               // 너무 밝았던 노출값
+        private double _aeDarkExp = -1;                 // 너무 어두웠던 노출값
+
         private InspectionState _currentState;
 
         public bool IsAlignmentRunning { get { return _alignmentRunning; } }
@@ -71,13 +84,76 @@ namespace KI_HLADAS.HLT
             }
         }
 
-        public BeamType CurrentBeamType { get; set; }
+        private BeamType _currentBeamType;
+        public BeamType CurrentBeamType
+        {
+            get { return _currentBeamType; }
+            set
+            {
+                _currentBeamType = value;
+                _analyzer?.ApplyBeamLockParams(value == BeamType.HighBeam);
+            }
+        }
 
-        public LampPosition CurrentLampPosition { get; set; }
+        public LampSide CurrentLampSide { get; set; }
 
-        public HeadlampSide CurrentSide { get; set; }
+        public LampSide CurrentSide { get; set; }
 
         public CutoffAlgorithm CurrentAlgorithm { get; set; }
+
+        /// <summary>
+        /// 검사 스텝에 따라 BeamType/LampSide 설정 + 서보 목표 좌표 반환
+        /// </summary>
+        public (short x, short y, short z) GetTestPosition(HLTTestStep step, int hltCenter, int hltStdHeight)
+        {
+            bool isHigh = (step == HLTTestStep.HighLeft || step == HLTTestStep.HighRight);
+            bool isLeft = (step == HLTTestStep.HighLeft || step == HLTTestStep.LowLeft);
+
+            CurrentBeamType = isHigh ? BeamType.HighBeam : BeamType.LowBeam;
+            CurrentLampSide = isLeft ? LampSide.Left : LampSide.Right;
+            CurrentSide = CurrentLampSide;
+
+            var srv = _currentModel.Servo;
+            int horDist = isHigh ? srv.HighHorDist : srv.LowHorDist;
+            int verDist = isHigh ? srv.HighVerDist : srv.LowVerDist;
+            int depDist = isHigh ? srv.HighDepDist : srv.LowDepDist;
+
+            short x = (short)(isLeft
+                ? hltCenter - (horDist / 2)
+                : hltCenter + (horDist / 2));
+            short z = (short)(verDist - hltStdHeight);
+            short y = (short)depDist;
+
+            return (x, y, z);
+        }
+
+        /// <summary>측정 모드 진입 시 빔 종류에 맞는 노출값 적용</summary>
+        public bool SetMeasurementExposureForStep(bool isHigh)
+        {
+            var alg = _currentModel.Algorithm;
+            double exp = isHigh
+                ? (alg.HighExposure > 0 ? alg.HighExposure : 3.8)
+                : (alg.Exposure > 0 ? alg.Exposure : 17.0);
+            return SetMeasurementExposure(exp);
+        }
+
+        /// <summary>정대 모드 진입 시 빔 종류에 맞는 노출값 적용</summary>
+        public void SetAlignmentExposureForStep(bool isHigh)
+        {
+            var alg = _currentModel.Algorithm;
+            double exp = isHigh ? alg.AlignExposureHigh : alg.AlignExposureLow;
+            if (exp > 0) SetAlignmentExposure(exp);
+        }
+
+        /// <summary>ADAS 서보 목표 위치 계산</summary>
+        public (short x, short y, short z) GetADASTestPosition(int adasStdHeight)
+        {
+            var srv = _currentModel.Servo;
+            short x = (short)srv.AebsHorDist;
+            short z = (short)(srv.AebsVerDist - adasStdHeight);
+            short y = (short)srv.AebsNearDist;
+            return (x, y, z);
+        }
 
         public CalibrationData Calibration
         {
@@ -92,21 +168,21 @@ namespace KI_HLADAS.HLT
             _calibration = cal;
         }
 
-        public ST_MODEL CurrentModel
+        public ModelData CurrentModel
         {
             get { return _currentModel; }
-            set { _currentModel = value; _analyzer.ApplyModelParameter(_currentModel); }
         }
 
-        public HLTController()
+        public HLTController(FileLog log)
         {
-            _analyzer = new HeadlampAnalyzer();
+            _log = log;
+            _analyzer = new HeadlampAnalyzer(log);
             _aligner = new HeadlampAligner();
             _calibration = CalibrationData.CreateDefault();
-            _currentModel = new ST_MODEL();
+            _currentModel = new ModelData();
             CurrentBeamType = BeamType.LowBeam;
-            CurrentLampPosition = LampPosition.Left;
-            CurrentSide = HeadlampSide.Left;
+            CurrentLampSide = LampSide.Left;
+            CurrentSide = LampSide.Left;
             CurrentAlgorithm = CutoffAlgorithm.None;
             _currentState = InspectionState.Idle;
         }
@@ -115,11 +191,16 @@ namespace KI_HLADAS.HLT
         {
             try
             {
-                _dataManager = new HLTDataManager(dataPath);
-                _dataManager.LoadCalibration();
-                _calibration = _dataManager.Calibration;
+                _dataPath = dataPath ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+                if (!Directory.Exists(_dataPath))
+                    Directory.CreateDirectory(_dataPath);
 
-                _currentModel = new ST_MODEL();
+                string mdbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KI-HLT_ADAS.mdb");
+                _calibrationRepo = new CalibrationRepository(mdbPath);
+                ModelService = new ModelService(new CarModelRepository(mdbPath));
+                LoadCalibrationFromDb();
+
+                _currentModel = new ModelData();
                 _analyzer.ApplyModelParameter(_currentModel);
             }
             catch (Exception ex)
@@ -128,23 +209,117 @@ namespace KI_HLADAS.HLT
             }
         }
 
+        private void LoadCalibrationFromDb()
+        {
+            try
+            {
+                var model = _calibrationRepo.Load();
+                _calibration = CalibrationData.FromModel(model);
+            }
+            catch (Exception)
+            {
+                _calibration = CalibrationData.CreateDefault();
+            }
+        }
+
         public void LoadModel(string modelName)
         {
-            _currentModel = GlobalClass.Instance.DBController.GetModel(modelName);
+            _currentModel = ModelService.Load(modelName);
             _analyzer.ApplyModelParameter(_currentModel);
+            ApplyModelExposure();
+        }
+
+        private void ApplyModelExposure()
+        {
+            bool isHigh = CurrentBeamType == BeamType.HighBeam;
+            var alg = _currentModel.Algorithm;
+            double measureExp = isHigh ? alg.HighExposure : alg.Exposure;
+            if (measureExp > 0) SetMeasurementExposure(measureExp);
+            double alignExp = isHigh ? alg.AlignExposureHigh : alg.AlignExposureLow;
+            if (alignExp > 0) SetAlignmentExposure(alignExp);
         }
 
         /// <summary>
-        /// INI에서 캘리브레이션 재로드. 기존 객체 참조를 유지하면서 값만 갱신.
+        /// 런타겟 기준값을 DB에 저장하고 현재 모델을 갱신한다.
+        /// </summary>
+        /// <returns>성공 true, 모델 없음/DB 오류 false</returns>
+        public bool SetRunTarget(string modelName, bool isLeft, int u, int d, int l, int r)
+        {
+            try
+            {
+                var spec = _currentModel.GetJudgment(false, isLeft);
+                spec.HighLimit = u;
+                spec.LowLimit = d;
+                spec.LeftLimit = l;
+                spec.RightLimit = r;
+                ModelService.SaveJudgment(spec);
+
+                LoadModel(modelName);
+                GWA.STM("런타겟 적용 완료: " + modelName);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        #region 모델 데이터 접근 API
+
+        public bool HasModel => _currentModel.HasModel;
+        public string ModelName => _currentModel.Meta.ModelName;
+
+        public (int x, int y) GetOffset(bool isHigh, bool isLeft)
+        {
+            var a = _currentModel.Algorithm;
+            if (isHigh)
+                return isLeft ? (a.OffsetHighLX, a.OffsetHighLY) : (a.OffsetHighRX, a.OffsetHighRY);
+            return isLeft ? (a.OffsetLowLX, a.OffsetLowLY) : (a.OffsetLowRX, a.OffsetLowRY);
+        }
+
+        public void SetOffset(bool isHigh, int x, int y)
+        {
+            var a = _currentModel.Algorithm;
+            if (isHigh) { a.OffsetHighLX = x; a.OffsetHighLY = y; a.OffsetHighRX = x; a.OffsetHighRY = y; }
+            else        { a.OffsetLowLX  = x; a.OffsetLowLY  = y; a.OffsetLowRX  = x; a.OffsetLowRY  = y; }
+        }
+
+        public void AdjustOffset(bool isHigh, int dx, int dy)
+        {
+            var a = _currentModel.Algorithm;
+            if (isHigh) { a.OffsetHighLX += dx; a.OffsetHighLY += dy; a.OffsetHighRX += dx; a.OffsetHighRY += dy; }
+            else        { a.OffsetLowLX  += dx; a.OffsetLowLY  += dy; a.OffsetLowRX  += dx; a.OffsetLowRY  += dy; }
+        }
+
+        public void SaveOffset()
+        {
+            ModelService.SaveAlgorithm(_currentModel.Algorithm);
+        }
+
+        public JudgmentSpec GetJudgment(bool isHigh, bool isLeft)
+        {
+            return _currentModel.GetJudgment(isHigh, isLeft);
+        }
+
+        #endregion
+
+        /// <summary>
+        /// DB에서 캘리브레이션 재로드. 기존 객체 참조를 유지하면서 값만 갱신.
         /// </summary>
         public void ReloadCalibration()
         {
-            if (_dataManager == null) return;
+            if (_calibrationRepo == null) return;
 
-            _dataManager.LoadCalibration();
-            var loaded = _dataManager.Calibration;
-            if (loaded != null)
+            try
+            {
+                var model = _calibrationRepo.Load();
+                var loaded = CalibrationData.FromModel(model);
                 loaded.CopyTo(_calibration);
+            }
+            catch (Exception)
+            {
+                // 로드 실패 시 기존 데이터 유지
+            }
         }
 
         #region 카메라 연결/해제 공통 헬퍼
@@ -319,6 +494,7 @@ namespace KI_HLADAS.HLT
             if (ok)
             {
                 _lastMeasureExposure = exposureMs;
+                _exposureSkipCount = EXPOSURE_SETTLE_FRAMES;
                 if (ExposureChanged != null) ExposureChanged(exposureMs);
             }
             return ok;
@@ -338,6 +514,26 @@ namespace KI_HLADAS.HLT
         public double GetAlignmentExposure() => GetCameraParam(_alignmentCamera, c => c.GetExposureTime(), 0);
         public bool SetAlignmentGamma(int gamma) => SetCameraParam(_alignmentCamera, c => c.SetGamma(gamma));
 
+        public void ApplyDevConfig(Config.DevConfig config)
+        {
+            // 초기 연결 시 하향등 설정 적용 (기본 beam type = Low)
+            SetMeasurementGain(config.DevMeasureLowGain);
+            SetMeasurementBlackLevel(config.DevMeasureLowBlackLevel);
+            if (config.DevMeasureLowExposure > 0) SetMeasurementExposure(config.DevMeasureLowExposure);
+            SetMeasurementGamma(100);
+            // 초기 연결 시 하향등 설정 적용 (기본 beam type = Low)
+            SetAlignmentGain(config.DevAlignLowGain);
+            SetAlignmentBlackLevel(config.DevAlignLowBlackLevel);
+            if (config.DevAlignLowExposure > 0) SetAlignmentExposure(config.DevAlignLowExposure);
+            SetAlignmentGamma(config.DevAlignLowGamma);
+            if (_analyzer != null)
+            {
+                // 초기 연결 시 하향등 설정 적용 (기본 beam type = Low)
+                _analyzer.LockThreshold = config.DevLockLowThreshold;
+                _analyzer.LockConfirmFrames = config.DevLockLowConfirmFrames;
+            }
+        }
+
         #endregion
 
         public void StartMeasurement()
@@ -356,6 +552,7 @@ namespace KI_HLADAS.HLT
                     RaiseError("측정 카메라 Acquisition 시작 실패");
 
                 _measurementRunning = true;
+                _lastMeasureExposure = GetMeasurementExposure();
                 CurrentState = InspectionState.Measuring;
             }
             catch (Exception ex)
@@ -459,7 +656,11 @@ namespace KI_HLADAS.HLT
             try
             {
                 _aligner.SetImage(image);
-                AlignmentResult alignResult = _aligner.SearchLampCenter();
+                bool isHighEx = CurrentBeamType == BeamType.HighBeam;
+                var algEx = _currentModel.Algorithm;
+                int marginXEx = isHighEx ? algEx.AlignMarginHighX : algEx.AlignMarginLowX;
+                int marginYEx = isHighEx ? algEx.AlignMarginHighY : algEx.AlignMarginLowY;
+                AlignmentResult alignResult = _aligner.SearchLampCenter(marginXEx, marginYEx);
 
                 if (AlignAnalysisCompletedEx != null)
                 {
@@ -487,7 +688,11 @@ namespace KI_HLADAS.HLT
             try
             {
                 _aligner.SetImage(image);
-                AlignmentResult alignResult = _aligner.SearchLampCenter();
+                bool isHigh = CurrentBeamType == BeamType.HighBeam;
+                var alg = _currentModel.Algorithm;
+                int marginX = isHigh ? alg.AlignMarginHighX : alg.AlignMarginLowX;
+                int marginY = isHigh ? alg.AlignMarginHighY : alg.AlignMarginLowY;
+                AlignmentResult alignResult = _aligner.SearchLampCenter(marginX, marginY);
 
                 if (AlignAnalysisCompleted != null)
                 {
@@ -511,6 +716,7 @@ namespace KI_HLADAS.HLT
         private void PerformMeasurementAnalysis(Bitmap image)
         {
             if (_isAnalyzing || _disposed || _analyzer == null) return;
+            if (_exposureSkipCount > 0) { _exposureSkipCount--; return; }
             _isAnalyzing = true;
 
             try
@@ -525,14 +731,16 @@ namespace KI_HLADAS.HLT
                 }
                 else
                 {
-                    analysisResult = _analyzer.AnalyzeLowBeam(CurrentLampPosition);
+                    analysisResult = _analyzer.AnalyzeLowBeam(CurrentLampSide);
                 }
+
+                if (UseAutoExposure)
+                    AdjustExposure(_analyzer.GetMaxBrightness());
 
                 if (!analysisResult.IsValid || analysisResult.HotPointValue < HOTPOINT_MIN_BRIGHTNESS)
                 {
-                    System.Diagnostics.Debug.WriteLine(string.Format(
-                        "[HLT] Analysis SKIP — HotPointValue={0} (min={1})",
-                        analysisResult.HotPointValue, HOTPOINT_MIN_BRIGHTNESS));
+                    if (MeasureAnalysisCompleted != null)
+                        MeasureAnalysisCompleted(analysisResult);
                     return;
                 }
 
@@ -557,6 +765,72 @@ namespace KI_HLADAS.HLT
             {
                 _isAnalyzing = false;
             }
+        }
+
+        /// <summary>
+        /// 이미지 max pixel 기반 노출 자동 조절.
+        /// Phase 1: 공격적 비율로 빠르게 접근 (포화→×0.15, 어두움→×3)
+        /// Phase 2: 밝/어 경계 양쪽 확보 후 이분탐색으로 정밀 수렴
+        /// 프레임 스킵으로 카메라 파이프라인 지연 극복.
+        /// </summary>
+        private void AdjustExposure(int maxPixel)
+        {
+            if (_aeSkipCount > 0) { _aeSkipCount--; return; }
+
+            double cur = _lastMeasureExposure;
+            if (cur <= 0) return;
+
+            if (maxPixel >= AE_DEAD_LOW && maxPixel <= AE_DEAD_HIGH)
+            {
+                _aeBrightExp = -1;
+                _aeDarkExp = -1;
+                return;
+            }
+
+            bool tooBright = maxPixel > AE_DEAD_HIGH;
+            if (tooBright) _aeBrightExp = cur;
+            else           _aeDarkExp = cur;
+
+            double newExp;
+
+            if (_aeBrightExp > 0 && _aeDarkExp > 0)
+            {
+                // 양쪽 경계 확보 → 이분탐색
+                newExp = (_aeDarkExp + _aeBrightExp) / 2.0;
+                if (Math.Abs(_aeBrightExp - _aeDarkExp) < 0.05)
+                {
+                    WriteLog(string.Format(
+                        "[AE] Converged. exp={0:F3}", newExp));
+                    _aeBrightExp = -1;
+                    _aeDarkExp = -1;
+                    return;
+                }
+            }
+            else if (tooBright)
+            {
+                // 포화(≥250): 85% 감소 / 약간 밝음: 50% 감소
+                newExp = (maxPixel >= 250) ? cur * 0.15 : cur * 0.5;
+            }
+            else
+            {
+                // 어두움: 비례 증가 (최대 3배 제한)
+                double ratio = Math.Min((double)AE_PIXEL_TARGET / Math.Max(maxPixel, 1), 3.0);
+                newExp = cur * ratio;
+            }
+
+            newExp = Math.Max(AE_EXPOSURE_MIN, Math.Min(AE_EXPOSURE_MAX, newExp));
+
+            WriteLog(string.Format(
+                "[AE] maxPx={0}, cur={1:F3}, new={2:F3}", maxPixel, cur, newExp));
+
+            SetMeasurementExposure(newExp);
+            _aeSkipCount = AE_SKIP_FRAMES;
+        }
+
+        private void WriteLog(string msg)
+        {
+            _log.WriteLog(msg);
+            GWA.STM(msg);
         }
 
         private void RaiseError(string message)

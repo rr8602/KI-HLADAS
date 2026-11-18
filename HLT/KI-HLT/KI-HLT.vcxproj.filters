@@ -1,0 +1,758 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="소스 파일">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="헤더 파일">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="리소스 파일">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="소스 파일\View">
+      <UniqueIdentifier>{d870b84d-b970-4e14-aac4-3a1f6ff41999}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Socket">
+      <UniqueIdentifier>{962ad0cd-4c05-4fa6-a912-c3ba4e9a0928}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\DB">
+      <UniqueIdentifier>{c32ea572-850b-4303-8d2d-cb14a3db8df1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\SerialComm">
+      <UniqueIdentifier>{06c530ed-f6bc-4510-ba42-cf1b3a0d6578}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Camera">
+      <UniqueIdentifier>{151d4585-1007-477e-b401-7ad4f5c6f95f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\DLG">
+      <UniqueIdentifier>{b922670c-72bb-4f23-a9a6-1fa03ba0776d}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+    <None Include="res\KIHLT.rc2">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="res\KI-HLTDoc.ico">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="res\KI-HLT.ico">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\리스트창.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\날짜란.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검색버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검색버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\2등식01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\2등식02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\4등식01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\4등식02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\skip1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\skip2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검사결과버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검사결과비활성.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검사시작버튼01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검사시작버튼02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\보고서버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\보고서버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\삭제버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\삭제버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\상향등01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\상향등02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\재전송버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\재전송버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\종료버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\종료버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\하향등01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\하향등02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\검사결과 버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\닫기-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\닫기-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\날짜검색01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\날짜검색02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\삭제01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\삭제02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\오늘날짜01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\오늘날짜02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\재전송01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\재전송02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\차량검색01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\차량검색02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\확인01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\자료검색\확인02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정\저장01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정\저장02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정\취소01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\환경설정\취소02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\ok01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\ok02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\배경.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\오른쪽01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\오른쪽02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\왼쪽01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\달력\왼쪽02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="image\bitmap2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\이전-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\이전-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\+버튼-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\+버튼-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\-버튼-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\-버튼-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\다음-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\다음-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\KHLT-1700S그래픽\교정\kor\영상보기-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\KHLT-1700S그래픽\교정\kor\영상보기-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\교정\영점-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\교정\영점-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\1등식-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\1등식-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\리스트창.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\날짜란.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검색버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검색버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\2등식01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\2등식02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\4등식01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\4등식02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\초기화면\skip1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\초기화면\skip2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검사결과버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검사결과비활성.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검사시작버튼01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검사시작버튼02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\보고서버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\보고서버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\삭제버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\삭제버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\상향등01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\상향등02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\자료검색01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\자료검색02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\재전송버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\재전송버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\종료버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\종료버튼누름.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\하향등01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\하향등02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\환경설정01.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\환경설정02.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\검사결과 버튼.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\닫기-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\닫기-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\이전-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\이전-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\+버튼-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\+버튼-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\-버튼-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\-버튼-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\다음-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\다음-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\영상보기-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\공통\영상보기-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\1등식-1.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\차량리스트\1등식-2.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\AlignLeft.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\AlignRight.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\CarList.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\Config.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\Find.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\HighCalc.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\InCam.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\LowCalc.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\MeasureLeft.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\MeasureRight.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\Background\Result.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Image\first.bmp">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="KI-HLT.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="stdafx.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="MainFrm.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="KI-HLTDoc.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="KI-HLTView.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="xLog.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewMain.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewMng.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Globaldata.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewInit.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewAlign.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewConfig.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewFind.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewMesure.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewResult.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="TcpClient.h">
+      <Filter>소스 파일\Socket</Filter>
+    </ClInclude>
+    <ClInclude Include="DataSet.H">
+      <Filter>소스 파일\DB</Filter>
+    </ClInclude>
+    <ClInclude Include="DBMng.h">
+      <Filter>소스 파일\DB</Filter>
+    </ClInclude>
+    <ClInclude Include="DBTable.h">
+      <Filter>소스 파일\DB</Filter>
+    </ClInclude>
+    <ClInclude Include="CommThread.h">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClInclude>
+    <ClInclude Include="SerialComm.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DefineHeader.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewCalcHigh.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewCalcLow.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="MyStatic.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="InputCarDlg.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SubList.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ColorStatic.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewCamSet.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ColorButton.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="shockwaveflash1.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgSimulator.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgStdSet.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="StaticEx.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ImageProcess.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CamOuter.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgOutCam.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DataStruct.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CIDSCamSet.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="uEye.h">
+      <Filter>소스 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CamInner.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CamShow.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SerialBoard.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CalendarDlg.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CHeadlampPA.h">
+      <Filter>소스 파일\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="hlm_defines.h">
+      <Filter>소스 파일\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgInCam.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgBoardComm.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgParamSet.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgManual.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CHeadlampFC.h">
+      <Filter>소스 파일\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="TcpManager.h">
+      <Filter>소스 파일\Socket</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgParamAlign.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="DlgModelParam.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SerialBoardNew.h">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="KI-HLT.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="MainFrm.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="KI-HLTView.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="xLog.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewMng.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewAlign.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewFind.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewConfig.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewInit.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewMain.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewMesure.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewResult.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="TcpClient.cpp">
+      <Filter>소스 파일\Socket</Filter>
+    </ClCompile>
+    <ClCompile Include="DataSet.cpp">
+      <Filter>소스 파일\DB</Filter>
+    </ClCompile>
+    <ClCompile Include="DBMng.cpp">
+      <Filter>소스 파일\DB</Filter>
+    </ClCompile>
+    <ClCompile Include="CommThread.cpp">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClCompile>
+    <ClCompile Include="SerialComm.cpp">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClCompile>
+    <ClCompile Include="MyStatic.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="InputCarDlg.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SubList.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ColorStatic.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewCalcHigh.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewCamSet.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewCalcLow.cpp">
+      <Filter>소스 파일\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ColorButton.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="shockwaveflash1.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="StaticEx.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ImageProcess.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CamOuter.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CIDSCamSet.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CamInner.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CamShow.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="CalendarDlg.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SerialBoard.cpp">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgBoardComm.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgStdSet.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgInCam.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgOutCam.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgSimulator.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgParamSet.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgManual.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="CHeadlampFC.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="TcpManager.cpp">
+      <Filter>소스 파일\Socket</Filter>
+    </ClCompile>
+    <ClCompile Include="KI-HLTDoc.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgParamAlign.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="CHeadlampPA.cpp">
+      <Filter>소스 파일\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="DlgModelParam.cpp">
+      <Filter>소스 파일\DLG</Filter>
+    </ClCompile>
+    <ClCompile Include="SerialBoardNew.cpp">
+      <Filter>소스 파일\SerialComm</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="KI-HLT.rc">
+      <Filter>리소스 파일</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>

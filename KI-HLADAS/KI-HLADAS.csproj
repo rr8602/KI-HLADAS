@@ -24,10 +24,10 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
+    <PlatformTarget>x86</PlatformTarget>
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
+    <OutputPath>..\Execute\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -50,6 +50,15 @@
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.6.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=6.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.6.0.1\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=6.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.6.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -63,291 +72,338 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <!-- ADAS -->
     <Compile Include="ADAS\icsNeoClass.cs" />
     <Compile Include="ADAS\UDSClient.cs" />
-    <Compile Include="CommonControls\CButton.cs">
+    <!-- Controls -->
+    <Compile Include="Controls\CButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CommonControls\CCalendar.cs">
+    <Compile Include="Controls\CCalendar.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="CommonControls\RoundLabel.cs">
+    <Compile Include="Controls\RoundLabel.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CommonControls\ToggleButton.cs">
+    <Compile Include="Controls\ToggleButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="CommonStruct.cs" />
-    <Compile Include="CrossControl.cs">
+    <Compile Include="Controls\CrossControl.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="DBController.cs" />
-    <Compile Include="FileLog.cs" />
-    <Compile Include="AdminModel.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="AdminModel.Designer.cs">
-      <DependentUpon>AdminModel.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Calibration.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Calibration.Designer.cs">
-      <DependentUpon>Frm_Calibration.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_CalibrationADAS.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_CalibrationADAS.Designer.cs">
-      <DependentUpon>Frm_CalibrationADAS.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_CalibrationHLT.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_CalibrationHLT.Designer.cs">
-      <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Config.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Config.Designer.cs">
-      <DependentUpon>Frm_Config.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_ConfigModel.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_ConfigModel.Designer.cs">
-      <DependentUpon>Frm_ConfigModel.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_ConfigSetting.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_ConfigSetting.Designer.cs">
-      <DependentUpon>Frm_ConfigSetting.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_MainFrame.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_MainFrame.Designer.cs">
-      <DependentUpon>Frm_MainFrame.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Notice.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Notice.Designer.cs">
-      <DependentUpon>Frm_Notice.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_PLC.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_PLC.Designer.cs">
-      <DependentUpon>Frm_PLC.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_PLCIn.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_PLCIn.Designer.cs">
-      <DependentUpon>Frm_PLCIn.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_PLCOut.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_PLCOut.Designer.cs">
-      <DependentUpon>Frm_PLCOut.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Result.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Result.Designer.cs">
-      <DependentUpon>Frm_Result.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_TestMain.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_TestMain.Designer.cs">
-      <DependentUpon>Frm_TestMain.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Virtual.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Virtual.Designer.cs">
-      <DependentUpon>Frm_Virtual.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_DevSettings.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_OffsetAdjust.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_OffsetAdjust.Designer.cs">
-      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_DevSettings.Designer.cs">
-      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_Worker.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_Worker.Designer.cs">
-      <DependentUpon>Frm_Worker.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_WorkerAdas.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_WorkerAdas.Designer.cs">
-      <DependentUpon>Frm_WorkerAdas.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_WorkerHLT.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_WorkerHLT.Designer.cs">
-      <DependentUpon>Frm_WorkerHLT.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_HLTResult.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_HLTResult.Designer.cs">
-      <DependentUpon>Frm_HLTResult.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_HLTViewAlign.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include=".Designer.cs">
-      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_HLTViewMeasure.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_HLTViewMeasure.Designer.cs">
-      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Frm_CameraViewer.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Frm_CameraViewer.Designer.cs">
-      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
-    </Compile>
-    <Compile Include="ClientSocket.cs" />
-    <Compile Include="HLT\DoubleBufferedPictureBox.cs">
+    <!-- Root -->
+    <Compile Include="Constants.cs" />
+    <!-- root MsgBroker.cs → Messaging/MsgBroker.cs로 이동 -->
+    <Compile Include="Program.cs" />
+    <Compile Include="SocketClient.cs" />
+    <Compile Include="SocketServer.cs" />
+    <!-- Models -->
+    <Compile Include="Models\Enums.cs" />
+    <Compile Include="Models\CalibrationModel.cs" />
+    <Compile Include="Models\CarModel.cs" />
+    <Compile Include="Models\ModelData.cs" />
+    <Compile Include="Models\ServoPosition.cs" />
+    <Compile Include="Models\JudgmentSpec.cs" />
+    <Compile Include="Models\AlgorithmParam.cs" />
+    <Compile Include="Models\VehicleData.cs" />
+    <Compile Include="Models\HltResult.cs" />
+    <Compile Include="Models\AdasResult.cs" />
+    <!-- Repositories -->
+    <Compile Include="Repositories\BaseRepository.cs" />
+    <Compile Include="Repositories\CarModelRepository.cs" />
+    <Compile Include="Repositories\HltResultRepository.cs" />
+    <Compile Include="Repositories\AdasResultRepository.cs" />
+    <Compile Include="Repositories\CalibrationRepository.cs" />
+    <!-- Migration -->
+    <Compile Include="Migration\SqliteMigrator.cs" />
+    <!-- Services -->
+    <Compile Include="Services\ModelService.cs" />
+    <Compile Include="Services\MeasurementJudge.cs" />
+    <Compile Include="Services\ResultService.cs" />
+    <Compile Include="Services\PLCService.cs" />
+
+
+    <!-- Config -->
+    <Compile Include="Config\AppConfig.cs" />
+    <Compile Include="Config\DevConfig.cs" />
+    <!-- Messaging -->
+    <Compile Include="Messaging\MsgBroker.cs" />
+    <Compile Include="Messaging\Topics.cs" />
+    <Compile Include="Messaging\Messages.cs" />
+    <!-- PLC -->
+    <Compile Include="PLC\PLCRead.cs" />
+    <Compile Include="PLC\AxleType.cs" />
+    <Compile Include="PLC\PLCWrite.cs" />
+    <Compile Include="PLC\PLCSafety.cs" />
+    <Compile Include="PLC\_XGTController.cs" />
+    <!-- Sequence -->
+    <Compile Include="Sequence\TestThread.cs" />
+    <!-- Utils -->
+    <Compile Include="Utils\FileLog.cs" />
+    <Compile Include="Utils\GWA.cs" />
+    <Compile Include="Utils\ThemeManager.cs" />
+    <Compile Include="Utils\ClientSocket.cs" />
+    <!-- HLT -->
+    <Compile Include="Controls\DoubleBufferedPictureBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="HLT\DisplayUnitConverter.cs" />
-    <Compile Include="HLT\HLTConfig.cs" />
     <Compile Include="HLT\HLTController.cs" />
     <Compile Include="HLT\HLTMessagePublisher.cs" />
     <Compile Include="HLT\Camera\IDSCamera.cs" />
     <Compile Include="HLT\Helpers\BitmapHelper.cs" />
     <Compile Include="HLT\Helpers\CameraDisplayHelper.cs" />
     <Compile Include="HLT\Helpers\BitmapMatConverter.cs" />
-    <Compile Include="HLT\Helpers\HLTDataManager.cs" />
-    <Compile Include="HLT\Helpers\IniFileHelper.cs" />
     <Compile Include="HLT\ImageProcessing\HeadlampAligner.cs" />
     <Compile Include="HLT\ImageProcessing\HeadlampAnalyzer.cs" />
     <Compile Include="HLT\Models\CalibrationData.cs" />
-    <Compile Include="GlobalClass.cs" />
-    <Compile Include="GWA.cs" />
-    <Compile Include="IniConfig.cs" />
-    <Compile Include="MsgBroker.cs" />
-    <Compile Include="Navigator.cs" />
-    <Compile Include="PLCRead.cs" />
-    <Compile Include="PLCWrite.cs" />
-    <Compile Include="Program.cs" />
+    <!-- Forms/Main -->
+    <Compile Include="Forms\Settings\AdminModel.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Settings\AdminModel.Designer.cs">
+      <DependentUpon>AdminModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Main\Frm_MainFrame.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Main\Frm_MainFrame.Designer.cs">
+      <DependentUpon>Frm_MainFrame.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Main\Navigator.cs" />
+    <!-- Forms/Worker -->
+    <Compile Include="Forms\Worker\Frm_Worker.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Worker\Frm_Worker.Designer.cs">
+      <DependentUpon>Frm_Worker.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Worker\Frm_WorkerAdas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Worker\Frm_WorkerAdas.Designer.cs">
+      <DependentUpon>Frm_WorkerAdas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Worker\Frm_WorkerHLT.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Worker\Frm_WorkerHLT.Designer.cs">
+      <DependentUpon>Frm_WorkerHLT.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Notice -->
+    <Compile Include="Forms\Notice\Frm_Notice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Notice\Frm_Notice.Designer.cs">
+      <DependentUpon>Frm_Notice.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Test -->
+    <Compile Include="Forms\Test\Frm_TestMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Test\Frm_TestMain.Designer.cs">
+      <DependentUpon>Frm_TestMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Test\Frm_BeamSwitch.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Test\Frm_BeamSwitch.Designer.cs">
+      <DependentUpon>Frm_BeamSwitch.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Result -->
+    <Compile Include="Forms\Result\Frm_Result.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Result\Frm_Result.Designer.cs">
+      <DependentUpon>Frm_Result.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Result\Frm_HLTResult.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Result\Frm_HLTResult.Designer.cs">
+      <DependentUpon>Frm_HLTResult.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Settings -->
+    <Compile Include="Forms\Settings\Frm_ConfigModel.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_ConfigModel.Designer.cs">
+      <DependentUpon>Frm_ConfigModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_ConfigSetting.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_ConfigSetting.Designer.cs">
+      <DependentUpon>Frm_ConfigSetting.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_DevSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_DevSettings.Designer.cs">
+      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_Config.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Settings\Frm_Config.Designer.cs">
+      <DependentUpon>Frm_Config.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Calibration -->
+    <Compile Include="Forms\Calibration\Frm_CalibrationHLT.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Calibration\Frm_CalibrationHLT.Designer.cs">
+      <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Calibration\Frm_CalibrationADAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Calibration\Frm_CalibrationADAS.Designer.cs">
+      <DependentUpon>Frm_CalibrationADAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Calibration\Frm_Calibration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Calibration\Frm_Calibration.Designer.cs">
+      <DependentUpon>Frm_Calibration.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Viewer -->
+    <Compile Include="Forms\Viewer\Frm_CameraViewer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Viewer\Frm_CameraViewer.Designer.cs">
+      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Viewer\Frm_HLTViewAlign.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Viewer\Frm_HLTViewAlign.Designer.cs">
+      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Viewer\Frm_HLTViewMeasure.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Viewer\Frm_HLTViewMeasure.Designer.cs">
+      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Debug -->
+    <Compile Include="Forms\Debug\Frm_PLC.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Debug\Frm_PLC.Designer.cs">
+      <DependentUpon>Frm_PLC.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Debug\Frm_PLCIn.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Debug\Frm_PLCIn.Designer.cs">
+      <DependentUpon>Frm_PLCIn.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Debug\Frm_PLCOut.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Debug\Frm_PLCOut.Designer.cs">
+      <DependentUpon>Frm_PLCOut.cs</DependentUpon>
+    </Compile>
+    <!-- Forms/Common -->
+    <Compile Include="Forms\Common\Frm_RunTarget.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\Frm_RunTarget.Designer.cs">
+      <DependentUpon>Frm_RunTarget.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Common\Frm_OffsetAdjust.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\Frm_OffsetAdjust.Designer.cs">
+      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
+    </Compile>
+    <!-- Properties -->
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Foundation\_SQLiteController.cs" />
-    <Compile Include="SocketClient.cs" />
-    <Compile Include="SocketServer.cs" />
-    <Compile Include="TestThread.cs" />
-    <Compile Include="ThemeManager.cs" />
-    <Compile Include="VirtualData.cs" />
-    <Compile Include="Foundation\_XGTController.cs" />
-    <EmbeddedResource Include="AdminModel.resx">
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <!-- EmbeddedResources -->
+    <EmbeddedResource Include="Forms\Settings\AdminModel.resx">
       <DependentUpon>AdminModel.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Calibration.resx">
-      <DependentUpon>Frm_Calibration.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_CalibrationADAS.resx">
-      <DependentUpon>Frm_CalibrationADAS.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_CalibrationHLT.resx">
-      <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_CameraViewer.resx">
-      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_DevSettings.resx">
-      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_HLTViewAlign.resx">
-      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_HLTViewMeasure.resx">
-      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Config.resx">
-      <DependentUpon>Frm_Config.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_ConfigModel.resx">
-      <DependentUpon>Frm_ConfigModel.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_ConfigSetting.resx">
-      <DependentUpon>Frm_ConfigSetting.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_MainFrame.resx">
+    <EmbeddedResource Include="Forms\Main\Frm_MainFrame.resx">
       <DependentUpon>Frm_MainFrame.cs</DependentUpon>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Notice.resx">
-      <DependentUpon>Frm_Notice.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_OffsetAdjust.resx">
-      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_PLC.resx">
-      <DependentUpon>Frm_PLC.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_PLCIn.resx">
-      <DependentUpon>Frm_PLCIn.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_PLCOut.resx">
-      <DependentUpon>Frm_PLCOut.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_TestMain.resx">
-      <DependentUpon>Frm_TestMain.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Virtual.resx">
-      <DependentUpon>Frm_Virtual.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Frm_Worker.resx">
+    <EmbeddedResource Include="Forms\Worker\Frm_Worker.resx">
       <DependentUpon>Frm_Worker.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Frm_WorkerAdas.resx">
+    <EmbeddedResource Include="Forms\Worker\Frm_WorkerAdas.resx">
       <DependentUpon>Frm_WorkerAdas.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Frm_WorkerHLT.resx">
+    <EmbeddedResource Include="Forms\Worker\Frm_WorkerHLT.resx">
       <DependentUpon>Frm_WorkerHLT.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Notice\Frm_Notice.resx">
+      <DependentUpon>Frm_Notice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Test\Frm_TestMain.resx">
+      <DependentUpon>Frm_TestMain.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Settings\Frm_ConfigModel.resx">
+      <DependentUpon>Frm_ConfigModel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Settings\Frm_ConfigSetting.resx">
+      <DependentUpon>Frm_ConfigSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Settings\Frm_DevSettings.resx">
+      <DependentUpon>Frm_DevSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Settings\Frm_Config.resx">
+      <DependentUpon>Frm_Config.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Calibration\Frm_CalibrationHLT.resx">
+      <DependentUpon>Frm_CalibrationHLT.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Calibration\Frm_CalibrationADAS.resx">
+      <DependentUpon>Frm_CalibrationADAS.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Calibration\Frm_Calibration.resx">
+      <DependentUpon>Frm_Calibration.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Viewer\Frm_CameraViewer.resx">
+      <DependentUpon>Frm_CameraViewer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Viewer\Frm_HLTViewAlign.resx">
+      <DependentUpon>Frm_HLTViewAlign.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Viewer\Frm_HLTViewMeasure.resx">
+      <DependentUpon>Frm_HLTViewMeasure.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Debug\Frm_PLC.resx">
+      <DependentUpon>Frm_PLC.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Debug\Frm_PLCIn.resx">
+      <DependentUpon>Frm_PLCIn.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Debug\Frm_PLCOut.resx">
+      <DependentUpon>Frm_PLCOut.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Common\Frm_OffsetAdjust.resx">
+      <DependentUpon>Frm_OffsetAdjust.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -372,11 +428,7 @@
   </Target>
   <!-- uEye 네이티브 DLL 복사 (IDS 카메라 SDK가 설치된 PC에서만 동작) -->
   <Target Name="CopyDependencies" AfterTargets="Build">
-    <Copy SourceFiles="..\Execute\sqlite3.dll" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="..\Execute\KI-HLT_ADAS.db" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="..\Execute\Data\dev.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="..\Execute\Data\setting.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="..\Execute\Data\Calibration.ini" DestinationFolder="$(OutputPath)Data\" SkipUnchangedFiles="true" />
+    <!-- DB/ini/sqlite3은 Execute\ 가 OutputPath이므로 복사 불필요 -->
   </Target>
   <Target Name="CopyUEyeDependencies" AfterTargets="Build" Condition="Exists('C:\Program Files\IDS\uEye\develop\bin\ueye_api.dll')">
     <ItemGroup>
