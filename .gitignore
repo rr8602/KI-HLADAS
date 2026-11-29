@@ -380,3 +380,29 @@ FodyWeavers.xsd
 .claude/
 KI-HLT1500K_KGM_261024*/
 HLT/
+
+# Claude Code / AI & secrets
+.audit-key
+*.credentials.json
+.env
+.env.*
+
+# Documents & spreadsheets
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.pdf
+*.hwp
+*.hwpx
+
+# Databases & binaries
+*.db
+*.mdb
+*.accdb
+*.sqlite
+*.sqlite3
+
+# Equipment captures & icons
+*.bmp
+*.ico
